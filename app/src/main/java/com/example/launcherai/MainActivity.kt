@@ -21,6 +21,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
@@ -237,6 +238,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val shortcutCreateLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                handleShortcutCreateResult(result.data!!)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -259,6 +267,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupSystemWindowInsets() {
+        val layoutDesktop = findViewById<View>(R.id.layoutDesktop)
         val barHomeSearch = findViewById<View>(R.id.barHomeSearch)
         val barDrawerSearchContainer = findViewById<View>(R.id.barDrawerSearchContainer)
 
@@ -268,6 +277,13 @@ class MainActivity : AppCompatActivity() {
                 insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
             dragLayer.updateMandatorySystemGestureInsets(
                 insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())
+            )
+
+            layoutDesktop?.setPadding(
+                layoutDesktop.paddingLeft,
+                statusInsets.top,
+                layoutDesktop.paddingRight,
+                layoutDesktop.paddingBottom
             )
 
             barHomeSearch?.let { bar ->
@@ -310,6 +326,41 @@ class MainActivity : AppCompatActivity() {
             handleHomeButtonPressed()
         }
         handleTestCommand(intent)
+        handleShortcutNovaAction(intent)
+    }
+
+    private fun handleShortcutNovaAction(intent: Intent?) {
+        val actionName = intent?.getStringExtra(
+            com.example.launcherai.ui.LauncherActionShortcutActivity.EXTRA_NOVA_ACTION
+        ) ?: return
+        val novaAction = try { NovaAction.valueOf(actionName) } catch (_: Exception) { return }
+        executeNamedAction(NamedAction(kind = NamedAction.Kind.NOVA_ACTION, label = novaAction.title, novaAction = novaAction))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun handleShortcutCreateResult(data: Intent) {
+        val shortcutIntent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT, Intent::class.java)
+        } else {
+            data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
+        } ?: return
+        val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: "Shortcut"
+        val curScreenId = workspace.getCurrentPageScreenId()
+        val activeCell = workspace.getActiveCellLayout()
+        val spot = activeCell?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+        val item = WorkspaceItemEntity(
+            itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
+            packageName = shortcutIntent.component?.packageName ?: packageName,
+            className = shortcutIntent.component?.className ?: "",
+            title = name,
+            screenId = curScreenId,
+            cellX = spot[0],
+            cellY = spot[1],
+            spanX = 1,
+            spanY = 1
+        )
+        viewModel.addWorkspaceItem(item)
+        Toast.makeText(this, "Added $name", Toast.LENGTH_SHORT).show()
     }
 
     private fun handleHomeButtonPressed() {
@@ -382,6 +433,7 @@ class MainActivity : AppCompatActivity() {
             openAppDrawer()
         }
         handleTestCommand(intent)
+        handleShortcutNovaAction(intent)
     }
 
     private fun checkFirstRunWizard(): Boolean {
@@ -704,6 +756,8 @@ class MainActivity : AppCompatActivity() {
             hostViewProvider = { dragLayer })
         reloadGestureHandlerFromPrefs()
 
+        setupFeedPageOverlayAndSwipe()
+
         dragLayer.gestureHandler = gestureHandler
         dragLayer.isAppDrawerOpen = {
             ::layoutAppDrawerOverlay.isInitialized && layoutAppDrawerOverlay.visibility == View.VISIBLE
@@ -726,6 +780,291 @@ class MainActivity : AppCompatActivity() {
         if (!::gestureHandler.isInitialized) return
         val prefs = getSharedPreferences(GesturePreferences.PREFS_NAME, Context.MODE_PRIVATE)
         gestureHandler.reloadFromPreferences(prefs)
+    }
+
+    private var feedTouchStartX = 0f
+    private var feedTouchStartY = 0f
+    private var trackingFeedSwipe = false
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (::workspace.isInitialized &&
+            !dragController.isDragging &&
+            activeResizeFrame == null &&
+            (!::folderOverlay.isInitialized || folderOverlay.visibility != View.VISIBLE) &&
+            (!::layoutAppDrawerOverlay.isInitialized || layoutAppDrawerOverlay.visibility != View.VISIBLE)
+        ) {
+            val feedOverlay = findViewById<View>(R.id.layoutFeedPageOverlay)
+            val isFeedOpen = feedOverlay != null && feedOverlay.visibility == View.VISIBLE
+            val density = resources.displayMetrics.density
+            if (!isFeedOpen && workspace.getCurrentPage() == 0) {
+                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                val enabled = prefs.getBoolean(
+                    com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_SHOW_BEFORE_FIRST,
+                    true
+                )
+                if (enabled) {
+                    val edgeOnly = prefs.getBoolean(
+                        com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_EDGE_SWIPE,
+                        true
+                    )
+                    when (ev.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> {
+                            feedTouchStartX = ev.rawX
+                            feedTouchStartY = ev.rawY
+                            trackingFeedSwipe = !edgeOnly || feedTouchStartX <= 56f * density
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            if (trackingFeedSwipe) {
+                                val dx = ev.rawX - feedTouchStartX
+                                val dy = kotlin.math.abs(ev.rawY - feedTouchStartY)
+                                if (dx > 64f * density && dx > dy * 1.5f) {
+                                    trackingFeedSwipe = false
+                                    openFeedPage()
+                                    return true
+                                }
+                            }
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> trackingFeedSwipe = false
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun setupFeedPageOverlayAndSwipe() {
+        val feedOverlay = findViewById<LinearLayout>(R.id.layoutFeedPageOverlay) ?: return
+        val density = resources.displayMetrics.density
+
+        var startX = 0f
+        var startY = 0f
+
+        feedOverlay.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = event.rawX
+                    startY = event.rawY
+                }
+                MotionEvent.ACTION_UP -> {
+                    val dx = event.rawX - startX
+                    val dy = kotlin.math.abs(event.rawY - startY)
+                    if (dx < -72f * density && kotlin.math.abs(dx) > dy * 1.3f) {
+                        closeFeedPage()
+                        return@setOnTouchListener true
+                    }
+                }
+            }
+            false
+        }
+
+        findViewById<View>(R.id.btnOpenFeedSettings)?.setOnClickListener {
+            startActivity(Intent(this, com.example.launcherai.ui.FeedPageSettingsActivity::class.java))
+        }
+
+        findViewById<View>(R.id.cardFeedGoogle)?.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_WEB_SEARCH))
+            } catch (_: Exception) {
+                Toast.makeText(this, "Google Feed unavailable", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        findViewById<EditText>(R.id.etFeedSearch)?.setOnEditorActionListener { tv, _, _ ->
+            val q = tv.text?.toString()?.trim().orEmpty()
+            if (q.isNotEmpty()) {
+                startActivity(Intent(this, NovaAiChatActivity::class.java).putExtra("query", q))
+            }
+            true
+        }
+    }
+
+    private fun openFeedPage() {
+        val feedOverlay = findViewById<LinearLayout>(R.id.layoutFeedPageOverlay) ?: return
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_SHOW_BEFORE_FIRST, true)) {
+            return
+        }
+
+        bindFeedPageContentAndStyle()
+        val width = resources.displayMetrics.widthPixels.toFloat()
+        feedOverlay.visibility = View.VISIBLE
+        feedOverlay.translationX = -width
+        feedOverlay.alpha = 0f
+        feedOverlay.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(240)
+            .withEndAction {
+                if (prefs.getBoolean(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_SHOW_KEYBOARD, false)) {
+                    val et = findViewById<EditText>(R.id.etFeedSearch)
+                    et?.requestFocus()
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                    @Suppress("DEPRECATION")
+                    imm?.showSoftInput(et, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+            .start()
+    }
+
+    private fun closeFeedPage() {
+        val feedOverlay = findViewById<LinearLayout>(R.id.layoutFeedPageOverlay) ?: return
+        if (feedOverlay.visibility != View.VISIBLE) return
+        val width = resources.displayMetrics.widthPixels.toFloat()
+        feedOverlay.animate()
+            .translationX(-width)
+            .alpha(0f)
+            .setDuration(200)
+            .withEndAction {
+                feedOverlay.visibility = View.GONE
+                feedOverlay.translationX = 0f
+                feedOverlay.alpha = 1f
+            }
+            .start()
+    }
+
+    private fun bindFeedPageContentAndStyle() {
+        val feedOverlay = findViewById<LinearLayout>(R.id.layoutFeedPageOverlay) ?: return
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        val density = resources.displayMetrics.density
+
+        val baseStyle = com.example.launcherai.ui.SurfaceStyleConfig.loadSurfaceStyle(
+            this,
+            com.example.launcherai.ui.SurfaceStyleConfig.SurfaceId.LAUNCHER_AI
+        )
+        val themeChoice = prefs.getString(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_THEME, "Follow Launcher mode")
+        val surfaceColor = when (themeChoice) {
+            "Light" -> Color.parseColor("#FAF6F2")
+            "Dark" -> Color.parseColor("#1D1A22")
+            else -> baseStyle.surfaceColor
+        }
+        val textColor = when (themeChoice) {
+            "Light" -> Color.parseColor("#231F20")
+            "Dark" -> Color.WHITE
+            else -> baseStyle.effectiveTextColor()
+        }
+        val accentColor = baseStyle.effectiveAccentColor()
+        val cardColor = ColorUtils.blendARGB(surfaceColor, textColor, 0.10f)
+
+        feedOverlay.setBackgroundColor(surfaceColor)
+        findViewById<TextView>(R.id.tvFeedFrequentAppsHeader)?.setTextColor(accentColor)
+        findViewById<TextView>(R.id.tvFeedShortcutsHeader)?.setTextColor(accentColor)
+        findViewById<TextView>(R.id.btnOpenFeedSettings)?.setTextColor(accentColor)
+
+        // Feed search bar
+        val barFeedSearch = findViewById<View>(R.id.barFeedSearch)
+        if (barFeedSearch != null) {
+            val sbCfg = com.example.launcherai.ui.SearchBarConfig.load(
+                prefs,
+                com.example.launcherai.ui.SearchBarConfig.MODE_NOVA_NOW
+            )
+            applySearchBarConfigToViews(
+                barView = barFeedSearch,
+                logoView = findViewById(R.id.ivFeedSearchLogo),
+                textView = findViewById(R.id.etFeedSearch),
+                actionsContainer = findViewById(R.id.containerFeedBarActions),
+                config = sbCfg
+            )
+        }
+
+        // Frequently used apps
+        val showApps = prefs.getBoolean(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_FREQUENT_APPS, true)
+        val layoutApps = findViewById<View>(R.id.layoutFeedFrequentApps)
+        val gridApps = findViewById<GridLayout>(R.id.gridFeedFrequentApps)
+        layoutApps?.visibility = if (showApps) View.VISIBLE else View.GONE
+        if (showApps && gridApps != null) {
+            gridApps.removeAllViews()
+            val topApps = viewModel.installedApps.value.take(5)
+            val iconSize = (48 * density).toInt()
+            for (app in topApps) {
+                val col = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+                    layoutParams = GridLayout.LayoutParams().apply {
+                        width = 0
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    }
+                    setOnClickListener {
+                        closeFeedPage()
+                        AppManager.launchApp(this@MainActivity, app)
+                    }
+                }
+                val iv = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+                    setImageDrawable(app.icon)
+                }
+                val tv = TextView(this).apply {
+                    text = app.label
+                    textSize = 11f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(textColor)
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * density).toInt() }
+                }
+                col.addView(iv)
+                col.addView(tv)
+                gridApps.addView(col)
+            }
+        }
+
+        // Suggested shortcuts
+        val showShortcuts = prefs.getBoolean(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_FREQUENT_SHORTCUTS, true)
+        val rows = prefs.getInt(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_SHORTCUT_ROWS, 1).coerceIn(1, 4)
+        val layoutShortcuts = findViewById<View>(R.id.layoutFeedShortcuts)
+        val gridShortcuts = findViewById<GridLayout>(R.id.gridFeedShortcuts)
+        layoutShortcuts?.visibility = if (showShortcuts) View.VISIBLE else View.GONE
+        if (showShortcuts && gridShortcuts != null) {
+            gridShortcuts.removeAllViews()
+            val allShortcuts = listOf(
+                Pair("Launcher Settings") { startActivity(Intent(this, com.example.launcherai.ui.LauncherSettingsActivity::class.java)) },
+                Pair("Launcher AI") { startActivity(Intent(this, NovaAiChatActivity::class.java)) },
+                Pair("App Drawer") { closeFeedPage(); openAppDrawer() },
+                Pair("Wallpaper") {
+                    try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Set wallpaper")) } catch (_: Exception) {}
+                },
+                Pair("Home Settings") { startActivity(Intent(this, com.example.launcherai.ui.HomeScreenSettingsActivity::class.java)) },
+                Pair("Search Settings") { startActivity(Intent(this, com.example.launcherai.ui.SearchSettingsActivity::class.java)) },
+                Pair("Folders") { startActivity(Intent(this, com.example.launcherai.ui.FolderSettingsActivity::class.java)) },
+                Pair("Dock") { startActivity(Intent(this, com.example.launcherai.ui.DockSettingsActivity::class.java)) }
+            ).take(rows * 2)
+
+            for ((label, action) in allShortcuts) {
+                val pill = TextView(this).apply {
+                    text = label
+                    textSize = 13f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setTextColor(textColor)
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = 14f * density
+                        setColor(cardColor)
+                    }
+                    layoutParams = GridLayout.LayoutParams().apply {
+                        width = 0
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+                    }
+                    setOnClickListener { action() }
+                }
+                gridShortcuts.addView(pill)
+            }
+        }
+
+        // Additional Google feed card
+        val additionalProvider = prefs.getString(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_ADDITIONAL_PROVIDER, "Google") ?: "Google"
+        val cardGoogle = findViewById<LinearLayout>(R.id.cardFeedGoogle)
+        cardGoogle?.visibility = if (additionalProvider == "None") View.GONE else View.VISIBLE
+        cardGoogle?.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 16f * density
+            setColor(cardColor)
+        }
+        findViewById<TextView>(R.id.tvFeedGoogleTitle)?.setTextColor(textColor)
+        findViewById<TextView>(R.id.tvFeedGoogleAction)?.setTextColor(accentColor)
     }
 
     private fun executeGestureAction(action: GestureAction) {
@@ -1476,6 +1815,8 @@ class MainActivity : AppCompatActivity() {
                     dismissActiveResizeFrame()
                 } else if (folderOverlay.visibility == View.VISIBLE) {
                     closeFolderOverlay()
+                } else if (findViewById<View>(R.id.layoutFeedPageOverlay)?.visibility == View.VISIBLE) {
+                    closeFeedPage()
                 } else if (layoutAppDrawerOverlay.visibility == View.VISIBLE) {
                     closeAppDrawer()
                 } else if (dragController.isDragging) {
@@ -1683,6 +2024,19 @@ class MainActivity : AppCompatActivity() {
             WidgetPickerDialog(this, null, isTapSelectMode = false) { providerInfo, spanX, spanY ->
                 requestAddWidget(providerInfo, spanX, spanY)
             }
+        dialog.onShortcutSelected = { resolveInfo ->
+            val ai = resolveInfo.activityInfo
+            if (ai != null) {
+                val intent = Intent(Intent.ACTION_CREATE_SHORTCUT).apply {
+                    setClassName(ai.packageName, ai.name)
+                }
+                try {
+                    shortcutCreateLauncher.launch(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Cannot create shortcut", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         dialog.onStartWidgetDrag = { widget, bitmap, rawX, rawY ->
             val loc = IntArray(2)
             dragLayer.getLocationOnScreen(loc)

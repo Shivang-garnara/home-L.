@@ -31,14 +31,12 @@ object SystemBarHelper {
     ) {
         val window = activity.window ?: return
 
-        WindowCompat.setDecorFitsSystemWindows(window, !transparentBars)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        if (transparentBars) {
-            @Suppress("DEPRECATION")
-            window.statusBarColor = Color.TRANSPARENT
-            @Suppress("DEPRECATION")
-            window.navigationBarColor = Color.TRANSPARENT
-        }
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             @Suppress("DEPRECATION")
@@ -54,6 +52,8 @@ object SystemBarHelper {
         if (hideNavigationBar) {
             controller.hide(WindowInsetsCompat.Type.navigationBars())
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            controller.show(WindowInsetsCompat.Type.navigationBars())
         }
     }
 

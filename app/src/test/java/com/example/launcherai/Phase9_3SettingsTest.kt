@@ -17,7 +17,7 @@ class Phase9_3SettingsTest {
         Pair("rowLookFeel", "look & feel icon preferences, popup menu, and notification bar options"),
         Pair("rowGesturesInputs", "gestures & inputs define secondary home button action, along with swipe, tap, and pinch gestures on home screen"),
         Pair("rowFeedPage", "feed page control and customize the feed pages at the edge of your home screen"),
-        Pair("rowNotificationBadges", "notification badges choose from dynamic badges, notification dots, or numeric dots")
+        Pair("rowSelectDefaultLauncher", "select default launcher choose your default home app")
     )
 
     private fun filterRows(query: String): List<String> {

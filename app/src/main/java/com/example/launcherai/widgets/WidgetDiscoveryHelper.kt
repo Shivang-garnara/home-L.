@@ -37,7 +37,8 @@ data class WidgetModel(
     val minHeightDp: Int,
     val previewDrawable: Drawable?,
     val description: String? = null,
-    val isConfigurable: Boolean = false
+    val isConfigurable: Boolean = false,
+    val shortcutResolveInfo: android.content.pm.ResolveInfo? = null
 )
 
 /**
@@ -343,7 +344,7 @@ object WidgetDiscoveryHelper {
         val pm = context.packageManager
         val density = context.resources.displayMetrics.density
 
-        return groupAndSortProviders(
+        val resultGroups = groupAndSortProviders(
             providers = providers,
             appLabelProvider = { pkg ->
                 try {
@@ -395,7 +396,56 @@ object WidgetDiscoveryHelper {
                     Rect()
                 }
             }
-        ).filter { it.appName.isNotBlank() && it.widgets.isNotEmpty() }
+        ).filter { it.appName.isNotBlank() && it.widgets.isNotEmpty() }.toMutableList()
+
+        // Also discover ACTION_CREATE_SHORTCUT activities (including LauncherAI's own shortcuts)
+        val shortcutIntent = android.content.Intent(android.content.Intent.ACTION_CREATE_SHORTCUT)
+        val shortcuts = try {
+            pm.queryIntentActivities(shortcutIntent, 0)
+        } catch (_: Exception) {
+            emptyList()
+        }
+        val groupByPkg = resultGroups.associateBy { it.packageName }.toMutableMap()
+        for (ri in shortcuts) {
+            val pkg = ri.activityInfo?.packageName ?: continue
+            val label = try { ri.loadLabel(pm).toString() } catch (_: Exception) { ri.activityInfo.name }
+            val icon = try { ri.loadIcon(pm) } catch (_: Exception) { null }
+            val shortcutModel = WidgetModel(
+                providerInfo = AppWidgetProviderInfo(),
+                label = label,
+                appName = try {
+                    pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                } catch (_: Exception) { pkg },
+                packageName = pkg,
+                spanX = 1,
+                spanY = 1,
+                minWidthDp = 48,
+                minHeightDp = 48,
+                previewDrawable = icon,
+                description = "Shortcut",
+                isConfigurable = true,
+                shortcutResolveInfo = ri
+            )
+            val existing = groupByPkg[pkg]
+            if (existing != null) {
+                val updated = existing.copy(widgets = existing.widgets + shortcutModel)
+                groupByPkg[pkg] = updated
+                val idx = resultGroups.indexOfFirst { it.packageName == pkg }
+                if (idx >= 0) resultGroups[idx] = updated
+            } else {
+                val appIcon = try { pm.getApplicationIcon(pkg) } catch (_: Exception) { icon }
+                val newGroup = AppWidgetGroup(
+                    packageName = pkg,
+                    appName = shortcutModel.appName,
+                    appIcon = appIcon,
+                    widgets = listOf(shortcutModel),
+                    isExpanded = false
+                )
+                groupByPkg[pkg] = newGroup
+                resultGroups.add(newGroup)
+            }
+        }
+        return resultGroups.sortedBy { it.appName.lowercase() }
     }
 }
 

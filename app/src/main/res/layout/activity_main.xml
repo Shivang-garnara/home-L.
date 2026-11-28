@@ -365,4 +365,7 @@
     <!-- FOLDER POPUP OVERLAY WINDOW -->
     <include layout="@layout/layout_folder_window" />
 
+    <!-- FEED PAGE OVERLAY (BEFORE FIRST PAGE) -->
+    <include layout="@layout/layout_feed_page" />
+
 </com.example.launcherai.ui.DragLayer>

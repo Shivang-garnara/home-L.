@@ -58,6 +58,7 @@ class WidgetPickerDialog(
     private var activeToast: Toast? = null
 
     var onStartWidgetDrag: ((widget: WidgetModel, previewBitmap: Bitmap, rawX: Float, rawY: Float) -> Unit)? = null
+    var onShortcutSelected: ((android.content.pm.ResolveInfo) -> Unit)? = null
     var onDragMoveListener: ((Float, Float) -> Unit)? = null
     var onDragEndListener: ((Float, Float) -> Unit)? = null
     var onDragCancelListener: (() -> Unit)? = null
@@ -410,6 +411,19 @@ class WidgetPickerDialog(
                         downRawY = event.rawY
                     }
                     false
+                }
+
+                if (widget.shortcutResolveInfo != null) {
+                    container.setOnClickListener {
+                        dismiss()
+                        onShortcutSelected?.invoke(widget.shortcutResolveInfo)
+                    }
+                    container.setOnLongClickListener {
+                        dismiss()
+                        onShortcutSelected?.invoke(widget.shortcutResolveInfo)
+                        true
+                    }
+                    return
                 }
 
                 if (isTapSelectMode) {

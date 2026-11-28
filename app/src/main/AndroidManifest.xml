@@ -51,9 +51,11 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:taskAffinity=""
             android:launchMode="singleTask"
             android:clearTaskOnLaunch="true"
             android:stateNotNeeded="true"
+            android:configChanges="density|smallestScreenSize|screenSize|screenLayout|orientation|navigation|keyboardHidden|keyboard|mnc|mcc"
             android:windowSoftInputMode="adjustPan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -94,6 +96,33 @@
             android:name=".ui.SurfaceStyleActivity"
             android:exported="false"
             android:label="Surface Style" />
+
+        <!-- Built-in Shortcut Creators (matching Nova Launcher's CREATE_SHORTCUT) -->
+        <activity
+            android:name=".ui.LauncherActionShortcutActivity"
+            android:exported="true"
+            android:label="LauncherAI action">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.ActivitiesShortcutActivity"
+            android:exported="true"
+            android:label="Activities">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Feed Page Settings Activity -->
+        <activity
+            android:name=".ui.FeedPageSettingsActivity"
+            android:exported="false"
+            android:label="Feed page" />
 
         <!-- Home Screen Settings Activity -->
         <activity
@@ -234,6 +263,19 @@
             android:name=".network.EndpointsActivity"
             android:exported="true"
             android:label="@string/endpoints_inspector_title" />
+
+        <!-- Built-in LauncherAI Search Bar AppWidget -->
+        <receiver
+            android:name=".widgets.LauncherSearchWidgetProvider"
+            android:exported="true"
+            android:label="Search">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/launcher_search_widget_info" />
+        </receiver>
 
         <!-- Package Lifecycle Broadcast Receiver -->
         <receiver

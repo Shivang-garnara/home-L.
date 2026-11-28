@@ -82,7 +82,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
             Pair(binding.rowLookFeel, "Look & feel Icon preferences, popup menu, and notification bar options"),
             Pair(binding.rowGesturesInputs, "Gestures & inputs Home button long press menu swipe up down left right double tap pinch in out rotate two finger screen lock"),
             Pair(binding.rowFeedPage, "Feed page Control and customize the feed pages at the edge of your home screen"),
-            Pair(binding.rowNotificationBadges, "Notification badges Choose from dynamic badges, notification dots, or numeric dots")
+            Pair(binding.rowSelectDefaultLauncher, "Select default launcher Choose your default home app")
         )
 
         rows.forEach { (view, keywords) ->
@@ -367,6 +367,11 @@ class LauncherSettingsActivity : AppCompatActivity() {
         }
 
         binding.bannerNotDefault.visibility = if (SettingsFilterUtils.shouldShowDefaultBanner(isDefault)) View.VISIBLE else View.GONE
+        binding.tvSelectDefaultLauncherSummary.text = if (isDefault) {
+            "Current: LauncherAI"
+        } else {
+            "Choose your default home app"
+        }
     }
 
     private fun requestDefaultLauncher() {
@@ -491,12 +496,23 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
         // Row 9: Feed page
         binding.rowFeedPage.setOnClickListener {
-            showUnavailableScreen("Feed page", R.drawable.ic_settings_feed)
+            startActivity(Intent(this, FeedPageSettingsActivity::class.java))
         }
 
-        // Row 11: Notification badges
-        binding.rowNotificationBadges.setOnClickListener {
-            showUnavailableScreen("Notification badges", R.drawable.ic_settings_badges)
+        // Row 10: Select default launcher
+        binding.rowSelectDefaultLauncher.setOnClickListener {
+            openDefaultLauncherPicker()
+        }
+    }
+
+    private fun openDefaultLauncherPicker() {
+        try {
+            val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            requestDefaultLauncher()
         }
     }
 
