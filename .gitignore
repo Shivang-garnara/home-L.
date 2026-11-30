@@ -15,6 +15,15 @@
 local.properties
 gradle-daemon-jvm.properties
 /.idea/
+/app/debug/
 /app/release/
+debug/
 release/
 /.kotlin
+
+# Executables & Build Outputs
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
