@@ -27,10 +27,6 @@ import com.example.launcherai.databinding.ActivitySetupBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/**
- * First-Run Setup Wizard matching Nova Launcher 8.9.6 reference screens 01, 04, 05, 06, 07, 08.
- * Features controlled step progression, lifecycle-safe step persistence, and native RoleManager default chooser integration.
- */
 class SetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySetupBinding
@@ -41,18 +37,21 @@ class SetupActivity : AppCompatActivity() {
     ) { isGranted ->
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("key_contact_search", isGranted).apply()
-        binding.tglContactSearch.isChecked = isGranted
-        if (!isGranted) {
-            binding.tvContactSearchSub.text = "Permission denied. Contact search disabled until granted in System Settings."
+        if (::binding.isInitialized) {
+            binding.tglContactSearch.isChecked = isGranted
+            if (!isGranted) {
+                binding.tvContactSearchSub.text = "Permission denied. Contact search disabled until granted in System Settings."
+            }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false)
         binding = ActivitySetupBinding.inflate(layoutInflater)
+        super.onCreate(savedInstanceState)
+        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         setContentView(binding.root)
+        SystemBarHelper.applyEdgeToEdgeInsets(binding.root, binding.headerSetupBar)
 
         initStepListeners()
         setupBackHandler()
@@ -80,10 +79,12 @@ class SetupActivity : AppCompatActivity() {
     ) { _ ->
         val action = pendingActionAfterChooser
         pendingActionAfterChooser = PendingActionAfterChooser.NONE
-        when (action) {
-            PendingActionAfterChooser.ADVANCE_TO_STEP_2 -> goNextStep()
-            PendingActionAfterChooser.GO_HOME_FINAL -> completeSetupAndGoHome()
-            else -> {}
+        if (::binding.isInitialized) {
+            when (action) {
+                PendingActionAfterChooser.ADVANCE_TO_STEP_2 -> goNextStep()
+                PendingActionAfterChooser.GO_HOME_FINAL -> completeSetupAndGoHome()
+                else -> {}
+            }
         }
     }
 
@@ -416,6 +417,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun updateStepVisibility(step: Int) {
+        if (!::binding.isInitialized) return
         currentStep = step
         SetupFlowUtils.saveSetupCurrentStep(this, step)
 

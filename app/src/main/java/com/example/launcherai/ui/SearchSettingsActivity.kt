@@ -67,7 +67,8 @@ class SearchSettingsActivity : AppCompatActivity() {
         binding = ActivitySearchSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = true)
+        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        SystemBarHelper.applyStatusBarInsets(binding.root)
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         binding.btnBack.setOnClickListener { finish() }

@@ -63,8 +63,10 @@ class LookFeelSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
         binding = ActivityLookFeelSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBarHelper.applyEdgeToEdgeInsets(binding.root, binding.headerContainer)
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 

@@ -61,7 +61,8 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         binding = ActivitySearchBarSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = true)
+        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        SystemBarHelper.applyStatusBarInsets(binding.root)
         prefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
         mode = intent.getStringExtra(EXTRA_MODE) ?: SearchBarConfig.MODE_DESKTOP
         config = SearchBarConfig.load(prefs, mode)

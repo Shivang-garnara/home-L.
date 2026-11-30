@@ -39,7 +39,7 @@ class DockSettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_NovaLight)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false)
+        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
         binding = ActivityDockSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
