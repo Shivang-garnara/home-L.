@@ -139,7 +139,6 @@ class SetupIconStyleFragment : Fragment() {
         val context = requireContext()
         val activeColor = ContextCompat.getColor(context, R.color.setup_swatch_cyan)
         val inactiveColor = ContextCompat.getColor(context, R.color.setup_text_secondary)
-        val moreDefaultBg = ContextCompat.getColor(context, R.color.setup_more_btn_bg)
         val textWhite = ContextCompat.getColor(context, R.color.white)
 
         val normalized = shape.trim().lowercase()
@@ -147,17 +146,23 @@ class SetupIconStyleFragment : Fragment() {
         // Reset all shapes to unselected state
         binding.ivShapeRound.isSelected = false
         binding.checkShapeRound.visibility = View.GONE
+        binding.tvShapeRound.setTextColor(inactiveColor)
 
         binding.ivShapeSquircle.isSelected = false
         binding.checkShapeSquircle.visibility = View.GONE
+        binding.tvShapeSquircle.setTextColor(inactiveColor)
 
         binding.ivShapeRoundedSquare.isSelected = false
         binding.checkShapeRoundedSquare.visibility = View.GONE
+        binding.tvShapeRoundedSquare.setTextColor(inactiveColor)
 
-        binding.ivShapeFlower.imageTintList = ColorStateList.valueOf(inactiveColor)
+        binding.ivShapeFlower.setImageResource(R.drawable.ic_setup_shape_flower)
+        binding.ivShapeFlower.imageTintList = null
         binding.checkShapeFlower.visibility = View.GONE
+        binding.tvShapeFlower.setTextColor(inactiveColor)
 
-        binding.ivShapeMoreBg.backgroundTintList = ColorStateList.valueOf(moreDefaultBg)
+        binding.ivShapeMoreBg.backgroundTintList = null
+        binding.ivShapeMoreBg.setBackgroundResource(R.drawable.bg_setup_more_shapes_btn)
         binding.tvShapeMore.setTextColor(textWhite)
         binding.tvShapeMore.text = getString(R.string.setup_shape_more)
 
@@ -165,21 +170,32 @@ class SetupIconStyleFragment : Fragment() {
             "round" -> {
                 binding.ivShapeRound.isSelected = true
                 binding.checkShapeRound.visibility = View.VISIBLE
+                binding.tvShapeRound.setTextColor(activeColor)
             }
             "squircle" -> {
                 binding.ivShapeSquircle.isSelected = true
                 binding.checkShapeSquircle.visibility = View.VISIBLE
+                binding.tvShapeSquircle.setTextColor(activeColor)
             }
             "rounded square" -> {
                 binding.ivShapeRoundedSquare.isSelected = true
                 binding.checkShapeRoundedSquare.visibility = View.VISIBLE
+                binding.tvShapeRoundedSquare.setTextColor(activeColor)
             }
             "flower" -> {
-                binding.ivShapeFlower.imageTintList = ColorStateList.valueOf(activeColor)
+                binding.ivShapeFlower.setImageResource(R.drawable.ic_setup_shape_flower_selected)
                 binding.checkShapeFlower.visibility = View.VISIBLE
+                binding.tvShapeFlower.setTextColor(activeColor)
             }
             else -> {
-                binding.ivShapeMoreBg.backgroundTintList = ColorStateList.valueOf(activeColor)
+                val moreSizePx = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._42sdp)
+                binding.ivShapeMoreBg.backgroundTintList = null
+                binding.ivShapeMoreBg.background = IconShapeMasker.createShapeThumbnail(
+                    context,
+                    shape,
+                    moreSizePx,
+                    activeColor
+                )
                 binding.tvShapeMore.setTextColor(activeColor)
                 binding.tvShapeMore.text = shape
             }
