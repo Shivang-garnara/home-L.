@@ -5,10 +5,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
+import android.widget.PopupWindow
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
+import com.example.launcherai.R
 import com.example.launcherai.databinding.FragmentSetupAppDrawerBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ class SetupAppDrawerFragment : Fragment() {
 
     private var _binding: FragmentSetupAppDrawerBinding? = null
     private val binding get() = _binding!!
+    private var activePopup: PopupWindow? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,13 +45,31 @@ class SetupAppDrawerFragment : Fragment() {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
         // Dropdown: App Drawer Style (Vertical, List, Horizontal)
-        val currentStyle = prefs.getString("key_app_drawer_style", "Vertical") ?: "Vertical"
-        binding.ddAppDrawerStyle.text = "$currentStyle ▾"
+        val styleVertical = getString(R.string.setup_drawer_style_vertical)
+        val styleList = getString(R.string.setup_drawer_style_list)
+        val styleHorizontal = getString(R.string.setup_drawer_style_horizontal)
 
-        binding.ddAppDrawerStyle.setOnClickListener {
-            showSingleChoiceDropdown("App Drawer Style", arrayOf("Vertical", "List", "Horizontal")) { chosen ->
-                binding.ddAppDrawerStyle.text = "$chosen ▾"
-                prefs.edit().putString("key_app_drawer_style", chosen).apply()
+        val currentStyle = prefs.getString("key_app_drawer_style", "Vertical") ?: "Vertical"
+        binding.ddAppDrawerStyle.text = when (currentStyle) {
+            "List" -> styleList
+            "Horizontal" -> styleHorizontal
+            else -> styleVertical
+        }
+
+        binding.ddAppDrawerStyle.setOnClickListener { anchor ->
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(
+                this,
+                anchor,
+                arrayOf(styleVertical, styleList, styleHorizontal)
+            ) { chosen ->
+                binding.ddAppDrawerStyle.text = chosen
+                val value = when (chosen) {
+                    styleList -> "List"
+                    styleHorizontal -> "Horizontal"
+                    else -> "Vertical"
+                }
+                prefs.edit().putString("key_app_drawer_style", value).apply()
             }
         }
 
@@ -87,17 +107,9 @@ class SetupAppDrawerFragment : Fragment() {
         }
     }
 
-    private fun showSingleChoiceDropdown(title: String, options: Array<String>, onSelected: (String) -> Unit) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setItems(options) { _, which ->
-                onSelected(options[which])
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
     override fun onDestroyView() {
+        activePopup?.dismiss()
+        activePopup = null
         super.onDestroyView()
         _binding = null
     }

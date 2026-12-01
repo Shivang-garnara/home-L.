@@ -22,4 +22,49 @@
     <string name="set_as_default_launcher_title">Set as Default Launcher?</string>
     <string name="set_as_default">Set As Default</string>
     <string name="search">Search</string>
+
+    <!-- Setup Search Screen -->
+    <string name="setup_search_mode">Mode</string>
+    <string name="setup_search_mode_immersive">Immersive</string>
+    <string name="setup_search_mode_standard">Standard</string>
+    <string name="setup_shortcut_search_title">Shortcut Search</string>
+    <string name="setup_shortcut_search_desc">Quickly find apps, contacts, and shortcuts with fast and private on-device search.</string>
+    <string name="setup_contact_search_title">Contact Search</string>
+    <string name="setup_contact_search_desc">Allow contact permission to find contacts instantly in LauncherAI Search. Your contact information stays private and never leaves your device.</string>
+    <string name="setup_contact_permission_denied">Permission denied. Contact search disabled until granted in System Settings.</string>
+    <string name="setup_home_screen">Home Screen</string>
+    <string name="setup_app_drawer">App drawer</string>
+    <string name="setup_search_bar_placement">Search bar placement</string>
+    <string name="setup_placement_dock_below">Dock (Below icons)</string>
+    <string name="setup_placement_dock_above">Dock (Above icons)</string>
+    <string name="setup_placement_top">Top</string>
+    <string name="setup_placement_bottom">Bottom</string>
+    <string name="setup_placement_hidden">Hidden</string>
+
+    <!-- Setup App Drawer Screen -->
+    <string name="setup_app_drawer_title">App Drawer</string>
+    <string name="setup_app_drawer_style">App drawer style</string>
+    <string name="setup_drawer_style_vertical">Vertical</string>
+    <string name="setup_drawer_style_list">List</string>
+    <string name="setup_drawer_style_horizontal">Horizontal</string>
+    <string name="setup_show_keyboard_title">Show keyboard</string>
+    <string name="setup_show_keyboard_desc">Show the keyboard instantly when opening the app drawer.</string>
+    <string name="setup_frequent_apps_title">Frequently used apps</string>
+    <string name="setup_frequent_apps_desc">Access your favorite apps quickly from the top.</string>
+    <string name="setup_frequent_shortcuts_title">Frequently used shortcuts</string>
+    <string name="setup_frequent_shortcuts_desc">Access your favorite shortcuts quickly from the top row.</string>
+    <string name="setup_smart_folders_title">Smart folders</string>
+    <string name="setup_smart_folders_desc">Keep your home screen neat with auto-organized folders.</string>
+
+    <!-- Setup Icon Style Screen -->
+    <string name="setup_icon_style_title">Icon Style</string>
+    <string name="setup_icon_size">Icon Size</string>
+    <string name="setup_icon_size_default">125%</string>
+    <string name="setup_decrease_icon_size">Decrease icon size</string>
+    <string name="setup_increase_icon_size">Increase icon size</string>
+    <string name="setup_shape_round_default">Round\n(Default)</string>
+    <string name="setup_shape_squircle">Squircle</string>
+    <string name="setup_shape_rounded_square">Rounded\nsquare</string>
+    <string name="setup_shape_flower">Flower</string>
+    <string name="setup_shape_more">More</string>
 </resources>

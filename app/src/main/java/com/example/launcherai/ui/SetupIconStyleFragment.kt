@@ -2,7 +2,6 @@ package com.example.launcherai.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,7 +11,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.launcherai.R
 import com.example.launcherai.databinding.FragmentSetupIconStyleBinding
-import com.example.launcherai.icons.DeviceIconMetrics
 import com.example.launcherai.icons.IconShapeMasker
 
 class SetupIconStyleFragment : Fragment() {
@@ -44,15 +42,6 @@ class SetupIconStyleFragment : Fragment() {
         val context = requireContext()
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
-        // Color Swatches
-        val currentAccent = prefs.getString("key_accent_color", "#00BCD4") ?: "#00BCD4"
-        updateColorSwatchSelection(currentAccent)
-
-        binding.containerSwatchCyan.setOnClickListener { selectAccentColor("#00BCD4") }
-        binding.containerSwatchWhite.setOnClickListener { selectAccentColor("#FFFFFF") }
-        binding.containerSwatchGreen.setOnClickListener { selectAccentColor("#00E676") }
-        binding.containerSwatchMagenta.setOnClickListener { selectAccentColor("#E040FB") }
-
         // Icon Size Slider (70% - 150%, default 125%)
         val currentSize = prefs.getInt("key_icon_size_percent", 125)
         binding.seekIconSize.progress = (currentSize - 70).coerceIn(0, 80)
@@ -63,8 +52,9 @@ class SetupIconStyleFragment : Fragment() {
                 val size = 70 + progress
                 updateIconSizeDisplay(size)
                 prefs.edit().putInt("key_icon_size_percent", size).apply()
-                updateIconPreview()
+                updateSwatchPreview()
             }
+
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
@@ -79,7 +69,7 @@ class SetupIconStyleFragment : Fragment() {
             binding.seekIconSize.progress = nextProg
         }
 
-        // Icon Shapes (Round is default in Nova 8.9.9)
+        // Icon Shapes (Round is default)
         val currentShape = prefs.getString("key_icon_shape", "Round") ?: "Round"
         updateShapeSelectionUI(currentShape)
 
@@ -92,7 +82,7 @@ class SetupIconStyleFragment : Fragment() {
             showMoreShapesDialog()
         }
 
-        updateIconPreview()
+        updateSwatchPreview()
     }
 
     fun showMoreShapesDialog() {
@@ -101,20 +91,6 @@ class SetupIconStyleFragment : Fragment() {
             selectIconShape(selectedShape)
         }
         dialog.show(parentFragmentManager, MoreShapesDialogFragment.TAG)
-    }
-
-    private fun selectAccentColor(colorHex: String) {
-        requireContext().getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-            .edit().putString("key_accent_color", colorHex).apply()
-        updateColorSwatchSelection(colorHex)
-    }
-
-    private fun updateColorSwatchSelection(selectedHex: String) {
-        if (_binding == null) return
-        binding.ringSwatchCyan.visibility = if (selectedHex.equals("#00BCD4", ignoreCase = true)) View.VISIBLE else View.GONE
-        binding.ringSwatchWhite.visibility = if (selectedHex.equals("#FFFFFF", ignoreCase = true)) View.VISIBLE else View.GONE
-        binding.ringSwatchGreen.visibility = if (selectedHex.equals("#00E676", ignoreCase = true)) View.VISIBLE else View.GONE
-        binding.ringSwatchMagenta.visibility = if (selectedHex.equals("#E040FB", ignoreCase = true)) View.VISIBLE else View.GONE
     }
 
     private fun updateIconSizeDisplay(size: Int) {
@@ -126,70 +102,87 @@ class SetupIconStyleFragment : Fragment() {
         requireContext().getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             .edit().putString("key_icon_shape", shape).apply()
         updateShapeSelectionUI(shape)
-        updateIconPreview()
+        updateSwatchPreview()
     }
 
-    private fun updateShapeSelectionUI(shape: String) {
-        if (_binding == null) return
-        val context = requireContext()
-        val activeColor = ContextCompat.getColor(context, R.color.nova_accent_orange)
-        val inactiveColor = Color.parseColor("#555555")
-        val textWhite = ContextCompat.getColor(context, R.color.white)
-
-        // Reset all shapes to inactive
-        binding.ivShapeRound.backgroundTintList = ColorStateList.valueOf(inactiveColor)
-        binding.tvShapeRound.setTextColor(textWhite)
-        binding.ivShapeSquircle.backgroundTintList = ColorStateList.valueOf(inactiveColor)
-        binding.tvShapeSquircle.setTextColor(textWhite)
-        binding.ivShapeRoundedSquare.backgroundTintList = ColorStateList.valueOf(inactiveColor)
-        binding.tvShapeRoundedSquare.setTextColor(textWhite)
-        binding.ivShapeFlower.backgroundTintList = ColorStateList.valueOf(inactiveColor)
-        binding.tvShapeFlower.setTextColor(textWhite)
-        binding.ivShapeMore.backgroundTintList = ColorStateList.valueOf(inactiveColor)
-        binding.tvShapeMore.setTextColor(textWhite)
-        binding.tvShapeMore.text = "More"
-
-        when (shape.trim().lowercase()) {
-            "round" -> {
-                binding.ivShapeRound.backgroundTintList = ColorStateList.valueOf(activeColor)
-                binding.tvShapeRound.setTextColor(activeColor)
-            }
-            "squircle" -> {
-                binding.ivShapeSquircle.backgroundTintList = ColorStateList.valueOf(activeColor)
-                binding.tvShapeSquircle.setTextColor(activeColor)
-            }
-            "rounded square" -> {
-                binding.ivShapeRoundedSquare.backgroundTintList = ColorStateList.valueOf(activeColor)
-                binding.tvShapeRoundedSquare.setTextColor(activeColor)
-            }
-            "flower" -> {
-                binding.ivShapeFlower.backgroundTintList = ColorStateList.valueOf(activeColor)
-                binding.tvShapeFlower.setTextColor(activeColor)
-            }
-            else -> {
-                // Extended shape chosen from MoreShapesDialogFragment
-                binding.ivShapeMore.backgroundTintList = ColorStateList.valueOf(activeColor)
-                binding.tvShapeMore.setTextColor(activeColor)
-                binding.tvShapeMore.text = shape
-            }
-        }
-    }
-
-    private fun updateIconPreview() {
+    private fun updateSwatchPreview() {
         if (_binding == null) return
         val context = requireContext()
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val shape = prefs.getString("key_icon_shape", "Round") ?: "Round"
         val sizePercent = prefs.getInt("key_icon_size_percent", 125)
 
-        val baseDrawable = ContextCompat.getDrawable(context, R.mipmap.ic_launcher)
-        val previewSizePx = DeviceIconMetrics.getPreviewIconSizePx(context, sizePercent)
-        val masked = IconShapeMasker.createMaskedIcon(context, baseDrawable, shape, sizePercent, targetSizePx = previewSizePx)
-        binding.ivIconStylePreview.setImageDrawable(masked ?: baseDrawable)
+        val baseSizePx = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._42sdp)
+        val minSizePx = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._24sdp)
+        val maxSizePx = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._46sdp)
+        val scaledSizePx = (baseSizePx * (sizePercent / 125f)).toInt().coerceIn(minSizePx, maxSizePx)
 
-        binding.ivIconStylePreview.layoutParams = binding.ivIconStylePreview.layoutParams.apply {
-            width = previewSizePx
-            height = previewSizePx
+        val swatches = listOf(
+            binding.swatchCyan to ContextCompat.getColor(context, R.color.setup_swatch_cyan),
+            binding.swatchWhite to ContextCompat.getColor(context, R.color.white),
+            binding.swatchGreen to ContextCompat.getColor(context, R.color.setup_swatch_green),
+            binding.swatchMagenta to ContextCompat.getColor(context, R.color.setup_swatch_magenta)
+        )
+
+        swatches.forEach { (view, color) ->
+            view.backgroundTintList = null
+            view.background = IconShapeMasker.createShapeThumbnail(context, shape, scaledSizePx, color)
+            view.layoutParams = view.layoutParams.apply {
+                width = scaledSizePx
+                height = scaledSizePx
+            }
+        }
+    }
+
+    private fun updateShapeSelectionUI(shape: String) {
+        if (_binding == null) return
+        val context = requireContext()
+        val activeColor = ContextCompat.getColor(context, R.color.setup_swatch_cyan)
+        val inactiveColor = ContextCompat.getColor(context, R.color.setup_text_secondary)
+        val moreDefaultBg = ContextCompat.getColor(context, R.color.setup_more_btn_bg)
+        val textWhite = ContextCompat.getColor(context, R.color.white)
+
+        val normalized = shape.trim().lowercase()
+
+        // Reset all shapes to unselected state
+        binding.ivShapeRound.isSelected = false
+        binding.checkShapeRound.visibility = View.GONE
+
+        binding.ivShapeSquircle.isSelected = false
+        binding.checkShapeSquircle.visibility = View.GONE
+
+        binding.ivShapeRoundedSquare.isSelected = false
+        binding.checkShapeRoundedSquare.visibility = View.GONE
+
+        binding.ivShapeFlower.imageTintList = ColorStateList.valueOf(inactiveColor)
+        binding.checkShapeFlower.visibility = View.GONE
+
+        binding.ivShapeMoreBg.backgroundTintList = ColorStateList.valueOf(moreDefaultBg)
+        binding.tvShapeMore.setTextColor(textWhite)
+        binding.tvShapeMore.text = getString(R.string.setup_shape_more)
+
+        when (normalized) {
+            "round" -> {
+                binding.ivShapeRound.isSelected = true
+                binding.checkShapeRound.visibility = View.VISIBLE
+            }
+            "squircle" -> {
+                binding.ivShapeSquircle.isSelected = true
+                binding.checkShapeSquircle.visibility = View.VISIBLE
+            }
+            "rounded square" -> {
+                binding.ivShapeRoundedSquare.isSelected = true
+                binding.checkShapeRoundedSquare.visibility = View.VISIBLE
+            }
+            "flower" -> {
+                binding.ivShapeFlower.imageTintList = ColorStateList.valueOf(activeColor)
+                binding.checkShapeFlower.visibility = View.VISIBLE
+            }
+            else -> {
+                binding.ivShapeMoreBg.backgroundTintList = ColorStateList.valueOf(activeColor)
+                binding.tvShapeMore.setTextColor(activeColor)
+                binding.tvShapeMore.text = shape
+            }
         }
     }
 

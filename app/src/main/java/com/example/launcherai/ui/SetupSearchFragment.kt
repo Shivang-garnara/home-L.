@@ -7,16 +7,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupWindow
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.example.launcherai.R
 import com.example.launcherai.databinding.FragmentSetupSearchBinding
 
 class SetupSearchFragment : Fragment() {
 
     private var _binding: FragmentSetupSearchBinding? = null
     private val binding get() = _binding!!
+    private var activePopup: PopupWindow? = null
 
     private val requestContactsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -26,7 +28,7 @@ class SetupSearchFragment : Fragment() {
         if (_binding != null) {
             binding.tglContactSearch.isChecked = isGranted
             if (!isGranted) {
-                binding.tvContactSearchSub.text = "Permission denied. Contact search disabled until granted in System Settings."
+                binding.tvContactSearchSub.text = getString(R.string.setup_contact_permission_denied)
             }
         }
     }
@@ -56,12 +58,15 @@ class SetupSearchFragment : Fragment() {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
         // Mode Dropdown
+        val modeImmersive = getString(R.string.setup_search_mode_immersive)
+        val modeStandard = getString(R.string.setup_search_mode_standard)
         val currentMode = prefs.getString("key_search_mode", "Immersive") ?: "Immersive"
-        binding.ddSearchMode.text = "$currentMode ▾"
-        binding.ddSearchMode.setOnClickListener {
-            showSingleChoiceDropdown("Mode", arrayOf("Immersive", "Standard")) { chosen ->
-                binding.ddSearchMode.text = "$chosen ▾"
-                prefs.edit().putString("key_search_mode", chosen).apply()
+        binding.ddSearchMode.text = if (currentMode == "Standard") modeStandard else modeImmersive
+        binding.ddSearchMode.setOnClickListener { anchor ->
+            showDropdownPopup(anchor, arrayOf(modeImmersive, modeStandard)) { chosen ->
+                binding.ddSearchMode.text = chosen
+                val value = if (chosen == modeStandard) "Standard" else "Immersive"
+                prefs.edit().putString("key_search_mode", value).apply()
             }
         }
 
@@ -89,23 +94,29 @@ class SetupSearchFragment : Fragment() {
         }
 
         // Home Placement Dropdown
+        val dockBelow = getString(R.string.setup_placement_dock_below)
+        val dockAbove = getString(R.string.setup_placement_dock_above)
+        val placementTop = getString(R.string.setup_placement_top)
+        val placementBottom = getString(R.string.setup_placement_bottom)
+        val placementHidden = getString(R.string.setup_placement_hidden)
+
         val homePlacement = prefs.getString("key_search_bar_placement_home", "DOCK_BELOW") ?: "DOCK_BELOW"
         binding.ddSearchPlacementHome.text = when (homePlacement) {
-            "DOCK_ABOVE" -> "Dock (Above icons) ▾"
-            "TOP" -> "Top ▾"
-            "HIDDEN" -> "Hidden ▾"
-            else -> "Dock (Below icons) ▾"
+            "DOCK_ABOVE" -> dockAbove
+            "TOP" -> placementTop
+            "HIDDEN" -> placementHidden
+            else -> dockBelow
         }
-        binding.ddSearchPlacementHome.setOnClickListener {
-            showSingleChoiceDropdown(
-                "Home Search Bar Placement",
-                arrayOf("Dock (Below icons)", "Dock (Above icons)", "Top", "Hidden")
+        binding.ddSearchPlacementHome.setOnClickListener { anchor ->
+            showDropdownPopup(
+                anchor,
+                arrayOf(dockBelow, dockAbove, placementTop, placementHidden)
             ) { chosen ->
-                binding.ddSearchPlacementHome.text = "$chosen ▾"
-                val value = when {
-                    chosen.contains("Above") -> "DOCK_ABOVE"
-                    chosen.contains("Top") -> "TOP"
-                    chosen.contains("Hidden") -> "HIDDEN"
+                binding.ddSearchPlacementHome.text = chosen
+                val value = when (chosen) {
+                    dockAbove -> "DOCK_ABOVE"
+                    placementTop -> "TOP"
+                    placementHidden -> "HIDDEN"
                     else -> "DOCK_BELOW"
                 }
                 prefs.edit().putString("key_search_bar_placement_home", value).apply()
@@ -114,26 +125,36 @@ class SetupSearchFragment : Fragment() {
 
         // Drawer Placement Dropdown
         val drawerPlacement = prefs.getString("key_search_bar_placement_drawer", "Top") ?: "Top"
-        binding.ddSearchPlacementDrawer.text = "$drawerPlacement ▾"
-        binding.ddSearchPlacementDrawer.setOnClickListener {
-            showSingleChoiceDropdown("Drawer Search Bar Placement", arrayOf("Top", "Bottom", "Hidden")) { chosen ->
-                binding.ddSearchPlacementDrawer.text = "$chosen ▾"
-                prefs.edit().putString("key_search_bar_placement_drawer", chosen).apply()
+        binding.ddSearchPlacementDrawer.text = when (drawerPlacement) {
+            "Bottom" -> placementBottom
+            "Hidden" -> placementHidden
+            else -> placementTop
+        }
+        binding.ddSearchPlacementDrawer.setOnClickListener { anchor ->
+            showDropdownPopup(anchor, arrayOf(placementTop, placementBottom, placementHidden)) { chosen ->
+                binding.ddSearchPlacementDrawer.text = chosen
+                val value = when (chosen) {
+                    placementBottom -> "Bottom"
+                    placementHidden -> "Hidden"
+                    else -> "Top"
+                }
+                prefs.edit().putString("key_search_bar_placement_drawer", value).apply()
             }
         }
     }
 
-    private fun showSingleChoiceDropdown(title: String, options: Array<String>, onSelected: (String) -> Unit) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setItems(options) { _, which ->
-                onSelected(options[which])
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+    private fun showDropdownPopup(
+        anchor: View,
+        options: Array<String>,
+        onSelected: (String) -> Unit
+    ) {
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, anchor, options, onSelected)
     }
 
     override fun onDestroyView() {
+        activePopup?.dismiss()
+        activePopup = null
         super.onDestroyView()
         _binding = null
     }

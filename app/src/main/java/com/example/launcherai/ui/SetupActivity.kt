@@ -48,7 +48,6 @@ class SetupActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         setContentView(binding.root)
-        SystemBarHelper.applyEdgeToEdgeInsets(binding.root, binding.headerSetupBar)
 
         val adapter = SetupPagerAdapter(this)
         binding.viewPagerSetup.adapter = adapter
@@ -79,9 +78,9 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun initHeaderAndNavListeners() {
-        binding.btnBackSetup.setOnClickListener {
-            goPreviousStep()
-        }
+//        binding.btnBackSetup.setOnClickListener {
+//            goPreviousStep()
+//        }
 
         binding.fabNextSetup.setOnClickListener {
             goNextStep()
@@ -108,22 +107,22 @@ class SetupActivity : AppCompatActivity() {
 
         binding.viewPagerSetup.setCurrentItem(step - 1, true)
 
-        binding.headerSetupBar.visibility = if (step > 1) View.VISIBLE else View.GONE
+//        binding.headerSetupBar.visibility = if (step > 1) View.VISIBLE else View.GONE
         binding.fabNextSetup.visibility = if (step in 2..4) View.VISIBLE else View.GONE
 
-        if (step in 2..4) {
-            binding.progressSetup.visibility = View.VISIBLE
-            binding.ivProgressChecked.visibility = View.GONE
-            binding.progressSetup.progress = when (step) {
-                2 -> 25
-                3 -> 50
-                4 -> 75
-                else -> 100
-            }
-        } else if (step == 5) {
-            binding.progressSetup.visibility = View.GONE
-            binding.ivProgressChecked.visibility = View.VISIBLE
-        }
+//        if (step in 2..4) {
+//            binding.progressSetup.visibility = View.VISIBLE
+//            binding.ivProgressChecked.visibility = View.GONE
+//            binding.progressSetup.progress = when (step) {
+//                2 -> 25
+//                3 -> 50
+//                4 -> 75
+//                else -> 100
+//            }
+//        } else if (step == 5) {
+//            binding.progressSetup.visibility = View.GONE
+//            binding.ivProgressChecked.visibility = View.VISIBLE
+//        }
     }
 
     fun requestSystemDefaultLauncher(action: PendingActionAfterChooser) {
