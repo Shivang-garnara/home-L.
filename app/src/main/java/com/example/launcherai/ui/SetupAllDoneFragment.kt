@@ -25,6 +25,10 @@ class SetupAllDoneFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val activity = requireActivity() as SetupActivity
 
+        binding.btnBackAllDone.setOnClickListener {
+            activity.onBackPressedDispatcher.onBackPressed()
+        }
+
         binding.btnGoHome.setOnClickListener {
             SetupFlowUtils.markSetupCompleted(requireContext())
             if (!SetupFlowUtils.isDefaultLauncher(requireContext())) {

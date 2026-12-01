@@ -67,4 +67,9 @@
     <string name="setup_shape_rounded_square">Rounded\nsquare</string>
     <string name="setup_shape_flower">Flower</string>
     <string name="setup_shape_more">More</string>
+
+    <!-- Setup All Done Screen -->
+    <string name="setup_all_done_title">All Done!</string>
+    <string name="setup_all_done_subtitle">Setup Is Finished</string>
+    <string name="setup_go_home">Go Home</string>
 </resources>
