@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:text="Icon style"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Color Swatches Row with Selection Indicators -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Cyan Swatch -->
+            <FrameLayout
+                android:id="@+id/containerSwatchCyan"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/ringSwatchCyan"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_color_swatch_ring"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/swatchCyan"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#00BCD4" />
+            </FrameLayout>
+
+            <!-- White Swatch -->
+            <FrameLayout
+                android:id="@+id/containerSwatchWhite"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/ringSwatchWhite"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_color_swatch_ring"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/swatchWhite"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#FFFFFF" />
+            </FrameLayout>
+
+            <!-- Green Swatch -->
+            <FrameLayout
+                android:id="@+id/containerSwatchGreen"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/ringSwatchGreen"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_color_swatch_ring"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/swatchGreen"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#00E676" />
+            </FrameLayout>
+
+            <!-- Magenta Swatch -->
+            <FrameLayout
+                android:id="@+id/containerSwatchMagenta"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/ringSwatchMagenta"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_color_swatch_ring"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/swatchMagenta"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#E040FB" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Icon Size Section -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Icon size"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvIconSizeValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:text="125%"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <!-- Icon Size Slider with - and + Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnIconSizeMinus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Decrease icon size"
+                android:padding="6dp"
+                android:src="@drawable/ic_minus"
+                app:tint="@color/white" />
+
+            <SeekBar
+                android:id="@+id/seekIconSize"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:max="80"
+                android:progress="55"
+                android:progressDrawable="@drawable/seekbar_track_nova"
+                android:thumb="@drawable/seekbar_thumb_nova" />
+
+            <ImageButton
+                android:id="@+id/btnIconSizePlus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Increase icon size"
+                android:padding="6dp"
+                android:src="@drawable/ic_plus"
+                app:tint="@color/white" />
+        </LinearLayout>
+
+        <!-- Live Preview of Masked App Icon -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivIconStylePreview"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:contentDescription="Preview icon"
+                android:scaleType="fitCenter"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:id="@+id/tvIconStylePreviewLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Preview"
+                android:textColor="#B0FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Icon Shapes Row (Matching Nova Launcher: Round Default, Squircle, Rounded square, Flower) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Round (Default in Nova 8) -->
+            <LinearLayout
+                android:id="@+id/shapeRound"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/ivShapeRound"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="@color/nova_accent_orange" />
+
+                <TextView
+                    android:id="@+id/tvShapeRound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Round\n(Default)"
+                    android:textColor="@color/nova_accent_orange"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Squircle -->
+            <LinearLayout
+                android:id="@+id/shapeSquircle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/ivShapeSquircle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#555555" />
+
+                <TextView
+                    android:id="@+id/tvShapeSquircle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Squircle"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Rounded Square -->
+            <LinearLayout
+                android:id="@+id/shapeRoundedSquare"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/ivShapeRoundedSquare"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#555555" />
+
+                <TextView
+                    android:id="@+id/tvShapeRoundedSquare"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Rounded\nsquare"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Flower -->
+            <LinearLayout
+                android:id="@+id/shapeFlower"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/ivShapeFlower"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_nova_bottom_nav_pill"
+                    android:backgroundTint="#555555" />
+
+                <TextView
+                    android:id="@+id/tvShapeFlower"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Flower"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- More Shapes Button (Hexagonal / Icon Button) -->
+        <LinearLayout
+            android:id="@+id/btnMoreShapes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="80dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivShapeMore"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_nova_bottom_nav_pill"
+                android:backgroundTint="#555555"
+                android:contentDescription="More shapes"
+                android:padding="12dp"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/tvShapeMore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="More"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

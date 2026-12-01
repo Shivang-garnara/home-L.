@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:padding="@dimen/_22sdp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:text="@string/search"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Mode Dropdown -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:text="Mode"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/ddSearchMode"
+                android:layout_width="wrap_content"
+                android:layout_height="47dp"
+                android:layout_alignParentEnd="true"
+                android:background="@drawable/bg_setup_outlined_dropdown"
+                android:gravity="center"
+                android:minWidth="120dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="Immersive ▾"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </RelativeLayout>
+
+        <!-- Shortcut Search Toggle -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toStartOf="@id/tglShortcutSearch"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Shortcut Search"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Local on-device indexing of app shortcuts and contacts allowing fast and private universal search"
+                    android:textColor="#B0FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/tglShortcutSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:checked="true"
+                app:thumbTint="@color/switch_thumb_nova"
+                app:trackTint="@color/switch_track_nova"
+                app:useMaterialThemeColors="false" />
+        </RelativeLayout>
+
+        <!-- Contact Search Toggle -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toStartOf="@id/tglContactSearch"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Contact Search"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvContactSearchSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Get contact results in LauncherAI Search by granting Contact permission. Search is done locally and your contacts information never leaves the device."
+                    android:textColor="#B0FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/tglContactSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:checked="false"
+                app:thumbTint="@color/switch_thumb_nova"
+                app:trackTint="@color/switch_track_nova"
+                app:useMaterialThemeColors="false" />
+        </RelativeLayout>
+
+        <!-- Section: Home screen -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="Home screen"
+            android:textColor="@color/nova_accent_orange"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Search bar placement (Home) -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:text="Search bar placement"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/ddSearchPlacementHome"
+                android:layout_width="wrap_content"
+                android:layout_height="47dp"
+                android:layout_alignParentEnd="true"
+                android:background="@drawable/bg_setup_outlined_dropdown"
+                android:gravity="center"
+                android:minWidth="155dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Dock (Below icons) ▾"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+        </RelativeLayout>
+
+        <!-- Section: App drawer -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="App drawer"
+            android:textColor="@color/nova_accent_orange"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Search bar placement (Drawer) -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="80dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:text="Search bar placement"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/ddSearchPlacementDrawer"
+                android:layout_width="wrap_content"
+                android:layout_height="47dp"
+                android:layout_alignParentEnd="true"
+                android:background="@drawable/bg_setup_outlined_dropdown"
+                android:gravity="center"
+                android:minWidth="90dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Top ▾"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </RelativeLayout>
+
+    </LinearLayout>
+</ScrollView>

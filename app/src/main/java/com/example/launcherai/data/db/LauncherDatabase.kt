@@ -11,16 +11,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [
         WorkspaceItemEntity::class,
         WorkspacePageEntity::class,
-        FolderEntity::class,
-        ChatMessageEntity::class
+        FolderEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class LauncherDatabase : RoomDatabase() {
 
     abstract fun workspaceDao(): WorkspaceDao
-    abstract fun chatDao(): ChatDao
 
     companion object {
         private const val DATABASE_NAME = "launcher_ai.db"
@@ -71,6 +69,15 @@ abstract class LauncherDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Migration from Database v4 -> v5 dropping unused chat_messages table after schema changes.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS chat_messages")
+            }
+        }
+
         fun getInstance(context: Context): LauncherDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -78,7 +85,8 @@ abstract class LauncherDatabase : RoomDatabase() {
                     LauncherDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

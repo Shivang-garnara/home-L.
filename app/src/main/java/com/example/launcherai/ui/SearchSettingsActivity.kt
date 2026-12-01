@@ -37,7 +37,6 @@ class SearchSettingsActivity : AppCompatActivity() {
         const val KEY_CONTACT_CARD_VIEW = "key_contact_card_view"
         const val KEY_WEB_SUGGESTIONS = "key_web_suggestions"
         const val KEY_SEARCH_PROVIDERS = "key_search_providers"
-        const val KEY_NOVA_AI_IN_SEARCH = "key_nova_ai_in_search"
 
         const val KEY_RECENT_SEARCH_SHORTCUTS = "key_recent_search_shortcuts"
         const val KEY_PRIVATE_KEYBOARD = "key_private_keyboard"
@@ -167,21 +166,6 @@ class SearchSettingsActivity : AppCompatActivity() {
                     val newSet = ALL_PROVIDERS.filterIndexed { i, _ -> checked[i] }.toSet()
                     prefs.edit().putStringSet(KEY_SEARCH_PROVIDERS, newSet).apply()
                     refreshUi()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-        }
-
-        binding.rowNovaAiInSearch.setOnClickListener {
-            val options = arrayOf("Open on Enter", "Tap to open", "Hidden")
-            val current = prefs.getString(KEY_NOVA_AI_IN_SEARCH, "Tap to open") ?: "Tap to open"
-            val idx = options.indexOfFirst { it.equals(current, ignoreCase = true) }.coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle("Nova AI in search")
-                .setSingleChoiceItems(options, idx) { dialog, which ->
-                    prefs.edit().putString(KEY_NOVA_AI_IN_SEARCH, options[which]).apply()
-                    refreshUi()
-                    dialog.dismiss()
                 }
                 .setNegativeButton("Cancel", null)
                 .show()
@@ -367,7 +351,6 @@ class SearchSettingsActivity : AppCompatActivity() {
     private fun refreshUi() {
         binding.tvSearchModeSubtitle.text = prefs.getString(KEY_SEARCH_MODE, "Immersive") ?: "Immersive"
         binding.tvWebSuggestionsSubtitle.text = prefs.getString(KEY_WEB_SUGGESTIONS, "Google") ?: "Google"
-        binding.tvNovaAiInSearchSubtitle.text = prefs.getString(KEY_NOVA_AI_IN_SEARCH, "Tap to open") ?: "Tap to open"
 
         val providers = prefs.getStringSet(KEY_SEARCH_PROVIDERS, DEFAULT_PROVIDERS) ?: DEFAULT_PROVIDERS
         val orderedProviders = ALL_PROVIDERS.filter { providers.contains(it) }

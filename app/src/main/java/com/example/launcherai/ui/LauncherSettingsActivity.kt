@@ -19,7 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
-import com.example.launcherai.ai.ui.NovaAiSettingsActivity
+
 import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityLauncherSettingsBinding
 import com.example.launcherai.icons.IconPackManager
@@ -459,11 +459,6 @@ class LauncherSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupRowListeners() {
-        // Row 1: AI assistant
-        binding.rowAiAssistant.setOnClickListener {
-            startActivity(Intent(this, NovaAiSettingsActivity::class.java))
-        }
-
         // Row 2: Home screen
         binding.rowHomeScreen.setOnClickListener {
             startActivity(Intent(this, HomeScreenSettingsActivity::class.java))

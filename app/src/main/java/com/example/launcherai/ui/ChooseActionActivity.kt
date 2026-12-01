@@ -25,7 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
-import com.example.launcherai.ai.ui.NovaAiChatActivity
+
 import com.example.launcherai.data.db.LauncherDatabase
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.databinding.ActivityChooseActionBinding
@@ -204,9 +204,7 @@ class ChooseActionActivity : AppCompatActivity() {
             PickerRow.ActivityRow("Look & feel settings", packageName, LookFeelSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_look_feel)),
             PickerRow.ActivityRow("Gestures & inputs", packageName, GesturesSettingsActivity::class.java.name,
-                ContextCompat.getDrawable(this, R.drawable.ic_settings_gestures)),
-            PickerRow.ActivityRow("Nova AI Chat", packageName, NovaAiChatActivity::class.java.name,
-                ContextCompat.getDrawable(this, R.drawable.ic_nova_ai))
+                ContextCompat.getDrawable(this, R.drawable.ic_settings_gestures))
         )
         groups.add(
             ShortcutGroup(

@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.MainActivity
 import com.example.launcherai.R
-import com.example.launcherai.ai.ui.NovaAiChatActivity
+
 
 /**
  * Applies SurfaceId.LAUNCHER_SETTINGS (Surface, Text, Accent) across all sub-settings activities
@@ -29,8 +29,7 @@ object LauncherSettingsThemeApplier {
     private val SKIP_CLASSES = setOf(
         MainActivity::class.java.name,
         SetupActivity::class.java.name,
-        LauncherSettingsActivity::class.java.name, // has its own fine-grained applier
-        NovaAiChatActivity::class.java.name        // styled by SurfaceId.LAUNCHER_AI
+        LauncherSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(

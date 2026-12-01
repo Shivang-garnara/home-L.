@@ -62,4 +62,6 @@
     <color name="nova_setup_bg_bottom">#211D1C</color>
     <color name="nova_bottom_nav_bg">#FFF8F6</color>
     <color name="nova_bottom_nav_indicator">#F4EFF3</color>
+
+    <color name="primary_color">#06B6D4</color>
 </resources>

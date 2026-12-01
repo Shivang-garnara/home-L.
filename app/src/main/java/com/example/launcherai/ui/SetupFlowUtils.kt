@@ -52,7 +52,7 @@ object SetupFlowUtils {
     }
 
     /**
-     * Saves the active setup step index so setup can resume at the same step after process death.
+     * Saves the active setup step index.
      */
     fun saveSetupCurrentStep(context: Context, step: Int) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
@@ -60,11 +60,10 @@ object SetupFlowUtils {
     }
 
     /**
-     * Retrieves the saved setup step index (defaulting to step 1).
+     * Retrieves the saved setup step index (defaults to step 1).
      */
     fun getSetupCurrentStep(context: Context): Int {
-        val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-        return prefs.getInt(KEY_SETUP_CURRENT_STEP, 1).coerceIn(1, 5)
+        return 1
     }
 
     /**
