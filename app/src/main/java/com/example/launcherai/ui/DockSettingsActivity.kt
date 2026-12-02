@@ -37,8 +37,9 @@ class DockSettingsActivity : AppCompatActivity() {
     private var dockLabelShadow: Boolean = true
     private var dockLabelSingleLine: Boolean = true
     private var dockLabelColor: Int = Color.WHITE
+    private var dockPaddingAuto: Boolean = true
     private var paddingHorizontalStep: Int = 0
-    private var paddingVerticalStep: Int = 0
+    private var paddingVerticalStep: Int = 2
     private var dockIconsCount: Int = 5
     private var dockPagesCount: Int = 1
     private var dockInfiniteScroll: Boolean = true
@@ -92,8 +93,9 @@ class DockSettingsActivity : AppCompatActivity() {
         dockLabelShadow = prefs.getBoolean("key_dock_label_shadow", true)
         dockLabelSingleLine = prefs.getBoolean("key_dock_label_single_line", true)
         dockLabelColor = prefs.getInt("key_dock_label_color", Color.WHITE)
-        paddingHorizontalStep = prefs.getInt("key_desktop_padding_horizontal", 0)
-        paddingVerticalStep = prefs.getInt("key_desktop_padding_vertical", 0)
+        dockPaddingAuto = prefs.getBoolean("key_dock_padding_auto", true)
+        paddingHorizontalStep = prefs.getInt("key_dock_padding_horizontal", 0)
+        paddingVerticalStep = prefs.getInt("key_dock_padding_vertical", 2)
         dockPagesCount = prefs.getInt("key_dock_pages_count", 1).coerceIn(1, 5)
         dockInfiniteScroll = prefs.getBoolean("key_dock_infinite_scroll", true)
         displayAsOverlay = prefs.getBoolean("key_dock_overlay", false)
@@ -213,13 +215,14 @@ class DockSettingsActivity : AppCompatActivity() {
         binding.rowDockSingleLine.setOnClickListener { binding.cbDockSingleLine.toggle() }
 
         binding.rowDockPadding.setOnClickListener {
-            val dialog = PaddingDialogFragment.newInstance()
-            dialog.setOnPaddingSavedListener { horizStep, vertStep ->
+            val dialog = DockPaddingDialogFragment.newInstance()
+            dialog.setOnDockPaddingSavedListener { auto, horizStep, vertStep ->
+                dockPaddingAuto = auto
                 paddingHorizontalStep = horizStep
                 paddingVerticalStep = vertStep
                 updatePaddingSubtitle()
             }
-            dialog.show(supportFragmentManager, PaddingDialogFragment.TAG)
+            dialog.show(supportFragmentManager, DockPaddingDialogFragment.TAG)
         }
 
         binding.swDockBackground.setOnCheckedChangeListener { _, isChecked ->
@@ -288,7 +291,9 @@ class DockSettingsActivity : AppCompatActivity() {
             3 -> "Large"
             else -> "None"
         }
-        binding.tvDockPaddingValue.text = "${stepLabel(paddingHorizontalStep)} x ${stepLabel(paddingVerticalStep)}"
+        val horizText = if (dockPaddingAuto) getString(R.string.dock_padding_auto) else stepLabel(paddingHorizontalStep)
+        val vertText = stepLabel(paddingVerticalStep)
+        binding.tvDockPaddingValue.text = "$horizText x $vertText"
     }
 
     private fun showLabelFontPopup() {
@@ -422,7 +427,13 @@ class DockSettingsActivity : AppCompatActivity() {
                         )
                     }
                 }
-                is ImageView -> child.setColorFilter(textPrimary)
+                is ImageView -> {
+                    if (child.id == binding.btnDockIconMinus.id || child.id == binding.btnDockIconPlus.id) {
+                        child.setColorFilter(androidx.core.graphics.ColorUtils.setAlphaComponent(textPrimary, 128))
+                    } else {
+                        child.setColorFilter(textPrimary)
+                    }
+                }
                 is SeekBar -> {
                     val resolved = SettingsCardStyleHelper.resolve(this)
                     if (!resolved.isDefaultDark || resolved.hasCustomAccent) {

@@ -155,6 +155,13 @@
     <string name="dock_auto_close">Automatically close</string>
     <string name="dock_auto_close_desc">Display the dock above the home screen for smoother gesture navigation.</string>
     <string name="dock_remember_position">Remember position</string>
+    <string name="dock_padding_auto">Auto</string>
+    <string name="dock_bg_draw_behind_navbar">Draw behind navigation bar</string>
+    <string name="dock_bg_top_left">Top left</string>
+    <string name="dock_bg_top_right">Top right</string>
+    <string name="dock_bg_bottom_left">Bottom left</string>
+    <string name="dock_bg_bottom_right">Bottom right</string>
+    <string name="dock_bg_transparency">Transparency</string>
     <string name="preview_app_phone">Phone</string>
     <string name="preview_app_messages">Messages</string>
     <string name="preview_app_browser">Browser</string>
