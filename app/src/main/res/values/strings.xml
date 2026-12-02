@@ -142,4 +142,22 @@
     <string name="hs_decrease_rows">Decrease rows</string>
     <string name="hs_cancel">Cancel</string>
     <string name="hs_ok">Ok</string>
+    <string name="dock_enable">Enable</string>
+    <string name="dock_icon_size">Icon Size</string>
+    <string name="dock_icon_size_desc">Increase icon size by using fewer grid columns or disabling labels.</string>
+    <string name="dock_match_desktop_size">Match desktop size</string>
+    <string name="dock_label_size">Size</string>
+    <string name="dock_background">Dock background</string>
+    <string name="dock_icons">Dock icons</string>
+    <string name="dock_pages">Dock pages</string>
+    <string name="dock_display_as_overlay">Display as overlay</string>
+    <string name="dock_display_as_overlay_desc">Position the dock at the top for easy access with swipe gestures.</string>
+    <string name="dock_auto_close">Automatically close</string>
+    <string name="dock_auto_close_desc">Display the dock above the home screen for smoother gesture navigation.</string>
+    <string name="dock_remember_position">Remember position</string>
+    <string name="preview_app_phone">Phone</string>
+    <string name="preview_app_messages">Messages</string>
+    <string name="preview_app_browser">Browser</string>
+    <string name="preview_app_camera">Camera</string>
+    <string name="preview_app_clock">Clock</string>
 </resources>

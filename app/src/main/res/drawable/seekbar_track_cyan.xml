@@ -6,7 +6,7 @@
         <shape android:shape="rectangle">
             <size android:height="@dimen/_5sdp" />
             <corners android:radius="@dimen/_3sdp" />
-            <solid android:color="@color/setup_seekbar_track" />
+            <solid android:color="#3C4356" />
         </shape>
     </item>
     <item

@@ -30,7 +30,8 @@ object LauncherSettingsThemeApplier {
         MainActivity::class.java.name,
         SetupActivity::class.java.name,
         LauncherSettingsActivity::class.java.name, // has its own fine-grained applier
-        HomeScreenSettingsActivity::class.java.name // has its own fine-grained applier
+        HomeScreenSettingsActivity::class.java.name, // has its own fine-grained applier
+        DockSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(
