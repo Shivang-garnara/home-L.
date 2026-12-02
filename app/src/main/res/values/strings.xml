@@ -133,4 +133,13 @@
     <string name="hs_overlap_when_placing_desc">Enable overlapping of icons, widgets, and other items.</string>
     <string name="hs_wallpaper_zoom">Wallpaper zoom effects</string>
     <string name="hs_wallpaper_zoom_desc">Zoom your wallpaper in and out during screen transitions.</string>
+    <string name="hs_subgrid">Subgrid</string>
+    <string name="hs_subgrid_info_desc">Subgrid info</string>
+    <string name="hs_subgrid_info_message">Allow items to be placed halfway between grid cells.</string>
+    <string name="hs_increase_columns">Increase columns</string>
+    <string name="hs_decrease_columns">Decrease columns</string>
+    <string name="hs_increase_rows">Increase rows</string>
+    <string name="hs_decrease_rows">Decrease rows</string>
+    <string name="hs_cancel">Cancel</string>
+    <string name="hs_ok">Ok</string>
 </resources>
