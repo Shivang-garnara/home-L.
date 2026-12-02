@@ -117,7 +117,7 @@ object LauncherThemeManager {
 
     fun getThemeMode(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_THEME_MODE, "SYSTEM") ?: "SYSTEM"
+        return prefs.getString(KEY_THEME_MODE, "DARK") ?: "DARK"
     }
 
     fun setThemeMode(context: Context, mode: String) {
@@ -175,7 +175,7 @@ object LauncherThemeManager {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit()
             .remove(KEY_ACTIVE_THEME_ID)
-            .putString(KEY_THEME_MODE, "SYSTEM")
+            .putString(KEY_THEME_MODE, "DARK")
             .putString("key_icon_shape", "Rounded square (Default)")
             .apply()
     }

@@ -72,4 +72,65 @@
     <string name="setup_all_done_title">All Done!</string>
     <string name="setup_all_done_subtitle">Setup Is Finished</string>
     <string name="setup_go_home">Go Home</string>
+
+    <!-- Launcher Settings Screen -->
+    <string name="ls_tab_settings">Settings</string>
+    <string name="ls_tab_style">Style</string>
+    <string name="ls_search_settings">Search Settings</string>
+    <string name="ls_clear_search">Clear search</string>
+    <string name="ls_not_default_title">Not set as default</string>
+    <string name="ls_not_default_desc">LauncherAI is not the default launcher. Tap to set.</string>
+    <string name="ls_empty_search">No matching settings found</string>
+    <string name="ls_home_screen">Home Screen</string>
+    <string name="ls_app_drawer">App Drawer</string>
+    <string name="ls_my_folders">My Folders</string>
+    <string name="ls_quick_search">Quick Search</string>
+    <string name="ls_look_feel">Look &amp; Feel</string>
+    <string name="ls_gestures_inputs">Gestures &amp; Inputs</string>
+    <string name="ls_feed_page">Feed Page</string>
+    <string name="ls_activate_launcher">Activate Launcher</string>
+    <string name="ls_language">Language</string>
+    <string name="ls_add_expenses">Add Expenses</string>
+    <string name="ls_user_reviews">User Reviews</string>
+    <string name="ls_share_launcher">Share Launcher</string>
+    <string name="ls_privacy_policy">Privacy Policy</string>
+    <string name="ls_share_message">Check out LauncherAI — a fast, customizable AI-powered Android launcher!</string>
+
+    <!-- Home Screen Settings -->
+    <string name="hs_section_layout">Layout</string>
+    <string name="hs_label">Label</string>
+    <string name="hs_label_size">Label size</string>
+    <string name="hs_font">Font</string>
+    <string name="hs_color">Color</string>
+    <string name="hs_shadow">Shadow</string>
+    <string name="hs_single_line">Single line</string>
+    <string name="hs_desktop_grid">Desktop grid</string>
+    <string name="hs_padding">Padding</string>
+    <string name="hs_dock">Dock</string>
+    <string name="hs_dock_desc">Icon layout, background, pages</string>
+    <string name="hs_section_search">Search</string>
+    <string name="hs_section_scroll">Scroll</string>
+    <string name="hs_wallpaper_scrolling">Wallpaper Scrolling</string>
+    <string name="hs_wallpaper_scrolling_desc">Enable wallpaper scrolling as you swipe between pages.</string>
+    <string name="hs_widget_corner_radius">Widget corner radius</string>
+    <string name="hs_transition_effect">Transition effect</string>
+    <string name="hs_transition_effect_desc">Add smooth animations when switching between home screen pages.</string>
+    <string name="hs_infinite_scroll">Infinite scroll</string>
+    <string name="hs_infinite_scroll_desc">Seamlessly swipe between first and last pages</string>
+    <string name="hs_page_indicator">Page Indicator</string>
+    <string name="hs_page_indicator_desc">Display the current page position above the dock.</string>
+    <string name="hs_section_new_apps">New apps</string>
+    <string name="hs_add_icon_to_home">App icon to home screen</string>
+    <string name="hs_add_icon_to_home_desc">Place newly installed apps directly on your home screen.</string>
+    <string name="hs_section_advanced">Advanced</string>
+    <string name="hs_lock_layout">Lock layout</string>
+    <string name="hs_lock_layout_desc">Prevent unwanted changes to your home screen layout.</string>
+    <string name="hs_show_shadow">Show shadow</string>
+    <string name="hs_show_shadow_desc">Add a subtle shadow to home screen elements.</string>
+    <string name="hs_widget_overlap">Widget overlap</string>
+    <string name="hs_widget_overlap_desc">Allow widgets to overlap other home screen items when resizing.</string>
+    <string name="hs_overlap_when_placing">Overlap when placing</string>
+    <string name="hs_overlap_when_placing_desc">Enable overlapping of icons, widgets, and other items.</string>
+    <string name="hs_wallpaper_zoom">Wallpaper zoom effects</string>
+    <string name="hs_wallpaper_zoom_desc">Zoom your wallpaper in and out during screen transitions.</string>
 </resources>

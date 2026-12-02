@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_13sdp"
             android:layout_marginBottom="@dimen/_73sdp"
-            android:background="@drawable/bg_setup_search_card"
+            android:background="@drawable/bg_ls_card"
             android:orientation="vertical"
             android:paddingStart="@dimen/_13sdp"
             android:paddingTop="@dimen/_12sdp"

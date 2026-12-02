@@ -4,14 +4,17 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
@@ -20,14 +23,11 @@ import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityHomeScreenSettingsBinding
 import kotlinx.coroutines.launch
 
-/**
- * Dedicated Home Screen Settings activity matching Nova Launcher 8.9.9.
- * Provides a live 5-icon preview card, icon size steppers, label visibility & typography controls,
- * interactive desktop grid dialog, and padding dialog.
- */
+
 class HomeScreenSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeScreenSettingsBinding
+    private var activePopup: PopupWindow? = null
 
     // Current State
     private var iconSizePercent: Int = 100
@@ -65,9 +65,9 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
     private var wallpaperZoomEffects: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaLight)
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         binding = ActivityHomeScreenSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -129,7 +129,6 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         binding.sbLabelSize.progress = labelSizePercent
 
         binding.tvFontValue.text = labelFont
-        updateLabelColorUI()
         binding.swShadowEnabled.isChecked = labelShadow
         binding.swSingleLineEnabled.isChecked = labelSingleLine
 
@@ -145,6 +144,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadPreferences()
+        applyHomeScreenSettingsStyle()
         updateGridSubtitle()
         updatePaddingSubtitle()
         updateDockSubtitle()
@@ -152,6 +152,128 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         updateScrollSectionUI()
         binding.swAddIconToHome.isChecked = addIconToHome
         updateAdvancedSectionUI()
+    }
+
+    private fun applyHomeScreenSettingsStyle() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val surface = resolved.surface
+        val textPrimary = resolved.textPrimary
+        val textSecondary = resolved.textSecondary
+        val accent = resolved.accent
+        val isLight = resolved.isLight
+
+        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = surface
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = surface
+
+        binding.root.setBackgroundColor(surface)
+        binding.headerContainer.setBackgroundColor(surface)
+        binding.btnBack.setColorFilter(textPrimary)
+        (binding.headerContainer.getChildAt(1) as? TextView)?.setTextColor(textPrimary)
+
+        listOf(
+            binding.tvSectionLayout,
+            binding.tvSectionSearch,
+            binding.tvSectionScroll,
+            binding.tvSectionNewApps,
+            binding.tvSectionAdvanced
+        ).forEach { it.setTextColor(textPrimary) }
+
+        listOf(
+            binding.swLabelEnabled,
+            binding.swAddIconToHome,
+            binding.swLockLayout,
+            binding.swWidgetOverlap
+        ).forEach { sw ->
+            sw.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, accent)
+        }
+
+        listOf(
+            binding.swShadowEnabled,
+            binding.swSingleLineEnabled,
+            binding.swShowShadow,
+            binding.swOverlapWhenPlacing,
+            binding.swWallpaperZoomEffects
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        listOf(
+            binding.tvFontValue,
+            binding.tvSearchBarPlacementSubtitle,
+            binding.tvWallpaperScrollingValue,
+            binding.pillPageIndicator
+        ).forEach { pill ->
+            pill.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        }
+
+        val chevronTint = android.content.res.ColorStateList.valueOf(textPrimary)
+        listOf(
+            binding.tvFontValue,
+            binding.tvSearchBarPlacementSubtitle,
+            binding.tvWallpaperScrollingValue
+        ).forEach { tv ->
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tv, chevronTint)
+        }
+
+        // Apply identical bg_ls_card styling to all setting cards in the ScrollView
+        val scrollChild = (binding.root.getChildAt(2) as? android.widget.ScrollView)?.getChildAt(0) as? android.view.ViewGroup
+        if (scrollChild != null) {
+            for (i in 0 until scrollChild.childCount) {
+                val child = scrollChild.getChildAt(i)
+                if (child is android.view.ViewGroup && child.id !in setOf(
+                        binding.tvSectionLayout.id,
+                        binding.tvSectionSearch.id,
+                        binding.tvSectionScroll.id,
+                        binding.tvSectionNewApps.id,
+                        binding.tvSectionAdvanced.id
+                    )
+                ) {
+                    child.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+                    applyCardContentTheme(child, textPrimary, textSecondary, accent)
+                }
+            }
+        }
+    }
+
+    private fun applyCardContentTheme(
+        group: android.view.ViewGroup,
+        textPrimary: Int,
+        textSecondary: Int,
+        accent: Int
+    ) {
+        val secondaryThresholdPx = resources.getDimension(com.intuit.ssp.R.dimen._10ssp) + 1f
+        for (i in 0 until group.childCount) {
+            when (val child = group.getChildAt(i)) {
+                is TextView -> {
+                    when (child.id) {
+                        binding.tvTransitionEffectValue.id -> child.setTextColor(accent)
+                        binding.tvFontValue.id,
+                        binding.tvSearchBarPlacementSubtitle.id,
+                        binding.tvWallpaperScrollingValue.id,
+                        binding.tvPageIndicatorValue.id -> child.setTextColor(textPrimary)
+                        else -> child.setTextColor(
+                            if (child.textSize <= secondaryThresholdPx) textSecondary else textPrimary
+                        )
+                    }
+                }
+                is ImageView -> {
+                    if (child.id == binding.ivDesktopGridPreview.id) {
+                        child.setColorFilter(accent)
+                    } else {
+                        child.setColorFilter(textPrimary)
+                    }
+                }
+                is SeekBar -> {
+                    val accentList = android.content.res.ColorStateList.valueOf(accent)
+                    child.progressTintList = accentList
+                    child.thumbTintList = accentList
+                }
+                is android.view.ViewGroup -> applyCardContentTheme(child, textPrimary, textSecondary, accent)
+            }
+        }
     }
 
     private fun updateSearchBarPlacementUI() {
@@ -181,6 +303,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             else -> "On"
         }
         binding.tvWidgetCornerRadiusValue.text = "${widgetCornerRadius}dp"
+        binding.sbWidgetCornerRadius.progress = widgetCornerRadius
         binding.tvTransitionEffectValue.text = WorkspacePageTransformer.Effect.fromString(transitionEffect).displayName
         binding.swInfiniteScroll.isChecked = infiniteScroll
 
@@ -282,14 +405,12 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             }
         })
 
-        // Font family selection dialog
+        // Font family selection popup
         binding.rowFont.setOnClickListener {
             showFontDialog()
         }
-
-        // Color selection dialog
-        binding.rowLabelColor.setOnClickListener {
-            showLabelColorDialog()
+        binding.tvFontValue.setOnClickListener {
+            showFontDialog()
         }
 
         // Shadow Switch
@@ -342,6 +463,33 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         binding.rowWidgetCornerRadius.setOnClickListener {
             showWidgetCornerRadiusDialog()
         }
+
+        binding.btnWidgetRadiusMinus.setOnClickListener {
+            if (widgetCornerRadius > 0) {
+                widgetCornerRadius = (widgetCornerRadius - 2).coerceAtLeast(0)
+                binding.sbWidgetCornerRadius.progress = widgetCornerRadius
+                saveWidgetCornerRadius()
+            }
+        }
+
+        binding.btnWidgetRadiusPlus.setOnClickListener {
+            if (widgetCornerRadius < 32) {
+                widgetCornerRadius = (widgetCornerRadius + 2).coerceAtMost(32)
+                binding.sbWidgetCornerRadius.progress = widgetCornerRadius
+                saveWidgetCornerRadius()
+            }
+        }
+
+        binding.sbWidgetCornerRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                widgetCornerRadius = progress
+                binding.tvWidgetCornerRadiusValue.text = "${widgetCornerRadius}dp"
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                saveWidgetCornerRadius()
+            }
+        })
 
         binding.rowTransitionEffect.setOnClickListener {
             showTransitionEffectDialog()
@@ -432,58 +580,28 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         updatePreview()
     }
 
-    private fun getColorName(color: Int): String = when (color and 0x00FFFFFF) {
-        0xFFFFFF -> "White"
-        0x212121 -> "Charcoal"
-        0xB0B0B0 -> "Gray"
-        0xF44336 -> "Red"
-        0xFF9800 -> "Orange"
-        0xFFEB3B -> "Yellow"
-        0x4CAF50 -> "Green"
-        0x2196F3 -> "Blue"
-        0x9C27B0 -> "Purple"
-        0xE91E63 -> "Pink"
-        else -> String.format("#%06X", color and 0x00FFFFFF)
-    }
-
-    private fun updateLabelColorUI() {
-        binding.tvLabelColorName.text = getColorName(labelColor)
-        val density = resources.displayMetrics.density
-        val strokePx = (1.5f * density).toInt()
-        val drawable = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(labelColor)
-            setStroke(strokePx, 0x44000000.toInt())
-        }
-        binding.viewLabelColorSwatch.background = drawable
-    }
-
-    private fun showLabelColorDialog() {
-        val dialog = LabelColorDialogFragment.newInstance()
-        dialog.setOnColorSavedListener { color ->
-            labelColor = color
-            updateLabelColorUI()
-            updatePreview()
-        }
-        dialog.show(supportFragmentManager, LabelColorDialogFragment.TAG)
+    private fun saveWidgetCornerRadius() {
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putInt("key_widget_corner_radius", widgetCornerRadius).apply()
+        binding.tvWidgetCornerRadiusValue.text = "${widgetCornerRadius}dp"
     }
 
     private fun showFontDialog() {
         val fonts = arrayOf("Normal", "Medium", "Condensed", "Light")
-        val currentIndex = fonts.indexOf(labelFont).coerceAtLeast(0)
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, binding.tvFontValue, fonts) { chosen ->
+            labelFont = chosen
+            binding.tvFontValue.text = labelFont
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("key_label_font", labelFont).apply()
+            updatePreview()
+        }
+    }
 
-        AlertDialog.Builder(this)
-            .setTitle("Font")
-            .setSingleChoiceItems(fonts, currentIndex) { dialog, which ->
-                labelFont = fonts[which]
-                binding.tvFontValue.text = labelFont
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("key_label_font", labelFont).apply()
-                updatePreview()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        super.onDestroy()
     }
 
     private fun showDesktopGridDialog() {

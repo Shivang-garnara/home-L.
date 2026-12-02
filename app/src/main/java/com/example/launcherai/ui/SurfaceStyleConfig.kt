@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import com.example.launcherai.R
 import java.util.Calendar
 
 /**
@@ -283,8 +284,12 @@ object SurfaceStyleConfig {
         val dark = isDarkEffective(context)
 
         // Default surface, text, accent derived from active palette + mode
+        val isDefaultSystemPalette = getPaletteType(context) == PaletteType.SYSTEM
         val defaultSurface = when (id) {
             SurfaceId.HOME_SCREEN -> Color.TRANSPARENT
+            SurfaceId.LAUNCHER_SETTINGS ->
+                if (dark && isDefaultSystemPalette) ContextCompat.getColor(context, R.color.setup_bg_dark)
+                else if (dark) palette[22] else palette[12]
             SurfaceId.LAUNCHER_AI -> if (dark) palette[21] else palette[18]
             SurfaceId.SETTINGS_SEARCH_BAR -> if (dark) palette[22] else palette[21]
             SurfaceId.DESKTOP_SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR ->
@@ -293,10 +298,19 @@ object SurfaceStyleConfig {
         }
         val defaultText = when (id) {
             SurfaceId.HOME_SCREEN -> Color.WHITE
+            SurfaceId.LAUNCHER_SETTINGS ->
+                if (dark && isDefaultSystemPalette) Color.WHITE
+                else if (dark) palette[13] else palette[22]
             SurfaceId.LAUNCHER_AI, SurfaceId.SETTINGS_SEARCH_BAR -> Color.WHITE
             else -> if (dark) palette[13] else palette[22]
         }
-        val defaultAccent = if (dark) palette[4] else palette[8]
+        val defaultAccent = if (dark && isDefaultSystemPalette) {
+            ContextCompat.getColor(context, R.color.accent_cyan)
+        } else if (dark) {
+            palette[4]
+        } else {
+            palette[8]
+        }
 
         // If linked to a SearchBarConfig mode, read from SearchBarConfig when no surface override exists
         val searchMode = id.searchBarMode

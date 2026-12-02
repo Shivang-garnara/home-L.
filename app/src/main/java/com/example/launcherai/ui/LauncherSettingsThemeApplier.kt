@@ -29,7 +29,8 @@ object LauncherSettingsThemeApplier {
     private val SKIP_CLASSES = setOf(
         MainActivity::class.java.name,
         SetupActivity::class.java.name,
-        LauncherSettingsActivity::class.java.name // has its own fine-grained applier
+        LauncherSettingsActivity::class.java.name, // has its own fine-grained applier
+        HomeScreenSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(
@@ -60,12 +61,12 @@ object LauncherSettingsThemeApplier {
     }
 
     fun apply(activity: Activity, style: SurfaceStyleConfig.SurfaceStyle) {
-        val surface = style.surfaceColor
-        val textPrimary = style.effectiveTextColor()
-        val textSecondary = ColorUtils.setAlphaComponent(textPrimary, 178)
-        val accent = style.effectiveAccentColor()
-        val isLight = ColorUtils.calculateLuminance(surface) > 0.5
-        val cardSurface = ColorUtils.blendARGB(surface, accent, 0.08f)
+        val resolved = SettingsCardStyleHelper.resolve(activity)
+        val surface = resolved.surface
+        val textPrimary = resolved.textPrimary
+        val textSecondary = resolved.textSecondary
+        val accent = resolved.accent
+        val isLight = resolved.isLight
 
         SystemBarHelper.applySystemBars(activity, isLightTheme = isLight, transparentBars = false)
         @Suppress("DEPRECATION")
@@ -79,18 +80,33 @@ object LauncherSettingsThemeApplier {
 
         val density = activity.resources.displayMetrics.density
         val scaledDensity = activity.resources.displayMetrics.scaledDensity
-        applyToViewTree(root, surface, cardSurface, textPrimary, textSecondary, accent, density, scaledDensity)
+        val subtitleThresholdPx = activity.resources.getDimension(com.intuit.ssp.R.dimen._10ssp) + 1f
+        val sectionThresholdPx = activity.resources.getDimension(com.intuit.ssp.R.dimen._12ssp) + 1f
+        applyToViewTree(
+            root,
+            resolved,
+            surface,
+            textPrimary,
+            textSecondary,
+            accent,
+            density,
+            scaledDensity,
+            subtitleThresholdPx,
+            sectionThresholdPx
+        )
     }
 
     private fun applyToViewTree(
         view: View,
+        resolved: SettingsCardStyleHelper.ResolvedStyle,
         surface: Int,
-        cardSurface: Int,
         textPrimary: Int,
         textSecondary: Int,
         accent: Int,
         density: Float,
-        scaledDensity: Float
+        scaledDensity: Float,
+        subtitleThresholdPx: Float,
+        sectionThresholdPx: Float
     ) {
         if (view.id in SKIP_VIEW_IDS) return
         val idName = if (view.id != View.NO_ID) {
@@ -108,7 +124,7 @@ object LauncherSettingsThemeApplier {
         if (view is ViewGroup && view.background is ColorDrawable) {
             view.setBackgroundColor(surface)
         } else if (view is ViewGroup && view.background is GradientDrawable && view.childCount > 0) {
-            (view.background.mutate() as? GradientDrawable)?.setColor(cardSurface)
+            view.background = SettingsCardStyleHelper.createCardBackground(view.context, resolved)
         }
 
         when (view) {
@@ -129,12 +145,16 @@ object LauncherSettingsThemeApplier {
                 view.setHintTextColor(textSecondary)
             }
             is TextView -> {
-                val sp = view.textSize / scaledDensity
-                val isBold = view.typeface?.isBold == true || view.typeface?.style == Typeface.BOLD
+                val isSubtitle = idName.contains("Subtitle", ignoreCase = true) ||
+                    idName.contains("Summary", ignoreCase = true) ||
+                    idName.contains("Desc", ignoreCase = true) ||
+                    idName.contains("Hint", ignoreCase = true) ||
+                    view.textSize <= subtitleThresholdPx
+                val isSectionHeader = idName.startsWith("tvSection", ignoreCase = true)
                 when {
-                    sp <= 13.5f && isBold -> view.setTextColor(accent) // section header
-                    sp >= 15f -> view.setTextColor(textPrimary)        // title / toolbar title
-                    else -> view.setTextColor(textSecondary)           // summary / caption
+                    isSectionHeader -> view.setTextColor(accent)
+                    isSubtitle -> view.setTextColor(textSecondary)
+                    else -> view.setTextColor(textPrimary)
                 }
             }
             is ImageButton -> {
@@ -143,7 +163,13 @@ object LauncherSettingsThemeApplier {
             is ImageView -> {
                 // Skip palette quadrant icon or launcher app icons
                 if (idName != "ivPaletteIcon" && !idName.contains("Logo", ignoreCase = true)) {
-                    view.setColorFilter(accent)
+                    if (idName.contains("Back", ignoreCase = true) ||
+                        idName.contains("Chevron", ignoreCase = true)
+                    ) {
+                        view.setColorFilter(textPrimary)
+                    } else {
+                        view.setColorFilter(accent)
+                    }
                 }
             }
         }
@@ -152,13 +178,15 @@ object LauncherSettingsThemeApplier {
             for (i in 0 until view.childCount) {
                 applyToViewTree(
                     view.getChildAt(i),
+                    resolved,
                     surface,
-                    cardSurface,
                     textPrimary,
                     textSecondary,
                     accent,
                     density,
-                    scaledDensity
+                    scaledDensity,
+                    subtitleThresholdPx,
+                    sectionThresholdPx
                 )
             }
         }

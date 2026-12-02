@@ -79,4 +79,11 @@
     <color name="setup_seekbar_track">#E9EAEB</color>
     <color name="setup_more_btn_bg">#2E3343</color>
     <color name="setup_icon_white_50">#80FFFFFF</color>
+
+    <!-- Launcher Settings Screen Colors -->
+    <color name="ls_card_bg">#661B1E27</color>
+    <color name="ls_card_stroke">#33FFFFFF</color>
+    <color name="ls_icon_box_bg">#2E3446</color>
+    <color name="ls_tab_inactive">#8D8E93</color>
+    <color name="ls_warning_banner_bg">#1FEF4444</color>
 </resources>

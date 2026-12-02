@@ -1,5 +1,6 @@
 package com.example.launcherai.ui
 
+import android.app.Activity
 import android.graphics.Color
 import android.graphics.RenderEffect
 import android.graphics.Shader
@@ -29,9 +30,16 @@ object SetupDropdownPopup {
         anchor: View,
         options: Array<String>,
         onSelected: (String) -> Unit
+    ): PopupWindow = show(fragment.requireActivity(), anchor, options, onSelected)
+
+    fun show(
+        activity: Activity,
+        anchor: View,
+        options: Array<String>,
+        onSelected: (String) -> Unit
     ): PopupWindow {
-        val context = fragment.requireContext()
-        val resources = fragment.resources
+        val context = activity
+        val resources = activity.resources
         val popupRoot = LayoutInflater.from(context)
             .inflate(R.layout.popup_setup_dropdown, null) as FrameLayout
         val popupCard = popupRoot.findViewById<LinearLayout>(R.id.popupCard)
@@ -101,7 +109,6 @@ object SetupDropdownPopup {
             }
         }
 
-        val activity = fragment.requireActivity()
         val activityContent = activity.window.decorView.findViewById<View>(android.R.id.content)
         val screenWidth = resources.displayMetrics.widthPixels
         val screenHeight = resources.displayMetrics.heightPixels
