@@ -49,8 +49,21 @@ object SetupDropdownPopup {
         val dividerHeight = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp)
         val dividerMargin = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._2sdp)
         val textSizePx = resources.getDimension(com.intuit.ssp.R.dimen._13ssp)
-        val dividerColor = ContextCompat.getColor(context, R.color.setup_card_stroke)
-        val textColor = ContextCompat.getColor(context, R.color.white)
+        val isSetup = activity is SetupActivity
+        val resolved = if (isSetup) null else SettingsCardStyleHelper.resolve(context)
+        if (resolved == null || resolved.isDefaultDark) {
+            popupCard.background = ContextCompat.getDrawable(context, R.drawable.bg_popup)?.mutate()
+        } else {
+            val density = resources.displayMetrics.density
+            popupCard.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 24f * density
+                setColor(resolved.cardFill or 0xFF000000.toInt())
+                setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+            }
+        }
+        val dividerColor = resolved?.cardStroke ?: ContextCompat.getColor(context, R.color.setup_card_stroke)
+        val textColor = resolved?.textPrimary ?: ContextCompat.getColor(context, R.color.white)
 
         val popupWindow = PopupWindow(
             popupRoot,
