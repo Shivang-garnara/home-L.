@@ -635,7 +635,7 @@
 
                     <!-- 10. Add Expenses -->
                     <LinearLayout
-                        android:id="@+id/rowAddExpenses"
+                        android:id="@+id/rowRateUs"
                         android:layout_width="@dimen/_86sdp"
                         android:layout_height="@dimen/_90sdp"
                         android:background="@drawable/bg_ls_card"
@@ -669,7 +669,7 @@
                             android:includeFontPadding="false"
                             android:lineSpacingMultiplier="1.1"
                             android:lines="2"
-                            android:text="@string/ls_add_expenses"
+                            android:text="@string/ls_rate_us"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp" />
                     </LinearLayout>

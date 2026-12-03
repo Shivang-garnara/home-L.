@@ -148,6 +148,13 @@
             android:label="Dock background"
             android:theme="@style/Theme.NovaLight" />
 
+        <!-- Dock Color Activity -->
+        <activity
+            android:name=".ui.DockColorActivity"
+            android:exported="false"
+            android:label="@string/hs_color"
+            android:theme="@style/Theme.NovaDark" />
+
         <!-- Folders Settings Activity -->
         <activity
             android:name=".ui.FolderSettingsActivity"

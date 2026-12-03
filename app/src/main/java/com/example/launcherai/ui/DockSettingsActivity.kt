@@ -235,15 +235,7 @@ class DockSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowDockLabelColor.setOnClickListener {
-            NovaColorPickerBottomSheet.newInstance(
-                title = getString(R.string.hs_color),
-                initialColor = dockLabelColor,
-                defaultColor = Color.WHITE
-            ) { chosen ->
-                dockLabelColor = chosen
-                prefs.edit().putInt("key_dock_label_color", chosen).apply()
-                updatePreview()
-            }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
+            startActivity(Intent(this, DockColorActivity::class.java))
         }
 
         binding.rowDockIconsCount.setOnClickListener { showDockIconsPopup() }

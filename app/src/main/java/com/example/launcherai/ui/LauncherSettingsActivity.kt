@@ -80,7 +80,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
             Pair(binding.rowFeedPage, "feed page control customize edge home screen"),
             Pair(binding.rowSelectDefaultLauncher, "activate launcher select default launcher home app"),
             Pair(binding.rowLanguage, "language locale"),
-            Pair(binding.rowAddExpenses, "add expenses support"),
+            Pair(binding.rowRateUs, "rate us on play store"),
             Pair(binding.rowUserReviews, "user reviews feedback rate"),
             Pair(binding.rowShareLauncher, "share launcher"),
             Pair(binding.rowPrivacyPolicy, "privacy policy")
@@ -512,8 +512,8 @@ class LauncherSettingsActivity : AppCompatActivity() {
             }
         }
 
-        binding.rowAddExpenses.setOnClickListener {
-            showUnavailableScreen(getString(R.string.ls_add_expenses), R.drawable.ic_ls_heart)
+        binding.rowRateUs.setOnClickListener {
+            showUnavailableScreen(getString(R.string.ls_rate_us), R.drawable.ic_ls_heart)
         }
 
         binding.rowUserReviews.setOnClickListener {

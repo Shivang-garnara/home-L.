@@ -89,8 +89,8 @@
     <string name="ls_gestures_inputs">Gestures &amp; Inputs</string>
     <string name="ls_feed_page">Feed Page</string>
     <string name="ls_activate_launcher">Activate Launcher</string>
-    <string name="ls_language">Language</string>
-    <string name="ls_add_expenses">Add Expenses</string>
+    <string name="ls_language">Add Language</string>
+    <string name="ls_rate_us">Rate US</string>
     <string name="ls_user_reviews">User Reviews</string>
     <string name="ls_share_launcher">Share Launcher</string>
     <string name="ls_privacy_policy">Privacy Policy</string>
@@ -162,6 +162,16 @@
     <string name="dock_bg_bottom_left">Bottom left</string>
     <string name="dock_bg_bottom_right">Bottom right</string>
     <string name="dock_bg_transparency">Transparency</string>
+    <string name="color_system_palette">System palette</string>
+    <string name="color_wallpaper_palette">Local Wallpaper</string>
+    <string name="color_custom_palette">Custom palette</string>
+    <string name="color_fixed_colors">Fixed colors</string>
+    <string name="color_custom_color">Custom Color</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="color_tab_surface">Surface</string>
+    <string name="color_tab_text">Text</string>
     <string name="preview_app_phone">Phone</string>
     <string name="preview_app_messages">Messages</string>
     <string name="preview_app_browser">Browser</string>
