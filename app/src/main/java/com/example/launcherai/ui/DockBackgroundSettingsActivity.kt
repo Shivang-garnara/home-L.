@@ -4,28 +4,27 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.TextViewCompat
 import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityDockBackgroundSettingsBinding
 
-/**
- * Nova Launcher-parity Dock Background Settings screen (SettingsDockBackground).
- * Supports enable/disable, color, transparency, horizontal content padding,
- * draw behind navigation bar, and per-corner Crop/Round/Squircle shape & radius.
- */
 class DockBackgroundSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDockBackgroundSettingsBinding
     private lateinit var config: DockBackgroundConfig
     private lateinit var previewDrawable: DockBackgroundDrawable
+    private var activePopup: PopupWindow? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaLight)
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         binding = ActivityDockBackgroundSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -40,18 +39,24 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
 
         setupViews()
         setupListeners()
+        applyDockBgSettingsStyle()
         updatePreview()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyDockBgSettingsStyle()
+    }
+
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        super.onDestroy()
     }
 
     private fun setupViews() {
         binding.swDockBgEnabled.isChecked = config.enabled
         binding.layoutDockBgOptions.visibility = if (config.enabled) View.VISIBLE else View.GONE
-
-        binding.tvDockBgColorHex.text = String.format("#%06X", 0xFFFFFF and config.color)
-        binding.viewDockBgColorSwatch.backgroundTintList = ColorStateList.valueOf(config.color)
-
-        binding.sbTransparency.progress = config.transparencyPercent
-        binding.tvTransparencyValue.text = "${config.transparencyPercent}%"
 
         binding.swContentPadding.isChecked = config.horizontalPaddingDp > 0
         binding.swDrawBehindNavbarBg.isChecked = config.drawBehindNavbar
@@ -65,10 +70,14 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
     }
 
     private fun updateCornerLabels() {
-        binding.tvTopLeftShape.text = "${config.topLeft.shape.label} · ${config.topLeft.radiusPercent}%"
-        binding.tvTopRightShape.text = "${config.topRight.shape.label} · ${config.topRight.radiusPercent}%"
-        binding.tvBottomLeftShape.text = "${config.bottomLeft.shape.label} · ${config.bottomLeft.radiusPercent}%"
-        binding.tvBottomRightShape.text = "${config.bottomRight.shape.label} · ${config.bottomRight.radiusPercent}%"
+        binding.tvTopLeftShape.text = config.topLeft.shape.label
+        binding.tvTopLeftPercent.text = "${config.topLeft.radiusPercent}%"
+        binding.tvTopRightShape.text = config.topRight.shape.label
+        binding.tvTopRightPercent.text = "${config.topRight.radiusPercent}%"
+        binding.tvBottomLeftShape.text = config.bottomLeft.shape.label
+        binding.tvBottomLeftPercent.text = "${config.bottomLeft.radiusPercent}%"
+        binding.tvBottomRightShape.text = config.bottomRight.shape.label
+        binding.tvBottomRightPercent.text = "${config.bottomRight.radiusPercent}%"
     }
 
     private fun setupListeners() {
@@ -80,21 +89,6 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
             saveAndRefreshPreview()
         }
         binding.rowEnableDockBg.setOnClickListener { binding.swDockBgEnabled.toggle() }
-
-        binding.rowDockBgColor.setOnClickListener { showColorPickerDialog() }
-
-        binding.sbTransparency.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                config = config.copy(transparencyPercent = progress)
-                binding.tvTransparencyValue.text = "$progress%"
-                updatePreview()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                config.save(this@DockBackgroundSettingsActivity)
-            }
-        })
 
         binding.swContentPadding.setOnCheckedChangeListener { _, isChecked ->
             config = config.copy(horizontalPaddingDp = if (isChecked) 8 else 0)
@@ -110,56 +104,73 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
         binding.rowDrawBehindNavbarBg.setOnClickListener { binding.swDrawBehindNavbarBg.toggle() }
 
         bindCornerControls(
-            row = binding.rowTopLeftShape,
+            shapeButton = binding.tvTopLeftShape,
             seekBar = binding.sbTopLeftRadius,
-            title = "Top Left Shape",
+            btnMinus = binding.btnTopLeftMinus,
+            btnPlus = binding.btnTopLeftPlus,
             getter = { config.topLeft },
             setter = { spec -> config = config.copy(topLeft = spec) }
         )
         bindCornerControls(
-            row = binding.rowTopRightShape,
+            shapeButton = binding.tvTopRightShape,
             seekBar = binding.sbTopRightRadius,
-            title = "Top Right Shape",
+            btnMinus = binding.btnTopRightMinus,
+            btnPlus = binding.btnTopRightPlus,
             getter = { config.topRight },
             setter = { spec -> config = config.copy(topRight = spec) }
         )
         bindCornerControls(
-            row = binding.rowBottomLeftShape,
+            shapeButton = binding.tvBottomLeftShape,
             seekBar = binding.sbBottomLeftRadius,
-            title = "Bottom Left Shape",
+            btnMinus = binding.btnBottomLeftMinus,
+            btnPlus = binding.btnBottomLeftPlus,
             getter = { config.bottomLeft },
             setter = { spec -> config = config.copy(bottomLeft = spec) }
         )
         bindCornerControls(
-            row = binding.rowBottomRightShape,
+            shapeButton = binding.tvBottomRightShape,
             seekBar = binding.sbBottomRightRadius,
-            title = "Bottom Right Shape",
+            btnMinus = binding.btnBottomRightMinus,
+            btnPlus = binding.btnBottomRightPlus,
             getter = { config.bottomRight },
             setter = { spec -> config = config.copy(bottomRight = spec) }
         )
     }
 
     private fun bindCornerControls(
-        row: View,
+        shapeButton: TextView,
         seekBar: SeekBar,
-        title: String,
+        btnMinus: ImageView,
+        btnPlus: ImageView,
         getter: () -> DockCornerSpec,
         setter: (DockCornerSpec) -> Unit
     ) {
-        row.setOnClickListener {
+        shapeButton.setOnClickListener {
             val shapes = DockCornerShape.entries.toTypedArray()
             val labels = shapes.map { it.label }.toTypedArray()
-            val currentIndex = shapes.indexOf(getter().shape).coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle(title)
-                .setSingleChoiceItems(labels, currentIndex) { dialog, which ->
-                    setter(getter().copy(shape = shapes[which]))
-                    updateCornerLabels()
-                    saveAndRefreshPreview()
-                    dialog.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, shapeButton, labels) { chosen ->
+                val selected = shapes.firstOrNull { it.label == chosen } ?: return@show
+                setter(getter().copy(shape = selected))
+                updateCornerLabels()
+                saveAndRefreshPreview()
+            }
+        }
+
+        btnMinus.setOnClickListener {
+            val next = (getter().radiusPercent - 5).coerceAtLeast(0)
+            seekBar.progress = next
+            setter(getter().copy(radiusPercent = next))
+            updateCornerLabels()
+            saveAndRefreshPreview()
+        }
+
+        btnPlus.setOnClickListener {
+            val next = (getter().radiusPercent + 5).coerceAtMost(100)
+            seekBar.progress = next
+            setter(getter().copy(radiusPercent = next))
+            updateCornerLabels()
+            saveAndRefreshPreview()
         }
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -176,17 +187,102 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
         })
     }
 
-    private fun showColorPickerDialog() {
-        NovaColorPickerBottomSheet.newInstance(
-            title = "Dock background color",
-            initialColor = config.color,
-            defaultColor = Color.parseColor("#1F1F2B")
-        ) { chosen ->
-            config = config.copy(color = chosen)
-            binding.tvDockBgColorHex.text = String.format("#%06X", 0xFFFFFF and chosen)
-            binding.viewDockBgColorSwatch.backgroundTintList = ColorStateList.valueOf(chosen)
-            saveAndRefreshPreview()
-        }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
+    private fun applyDockBgSettingsStyle() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val surface = resolved.surface
+        val textPrimary = resolved.textPrimary
+        val textSecondary = resolved.textSecondary
+        val accent = resolved.accent
+        val isLight = resolved.isLight
+
+        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = surface
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = surface
+
+        binding.root.setBackgroundColor(surface)
+        binding.headerContainer.setBackgroundColor(surface)
+        binding.btnBack.setColorFilter(textPrimary)
+        binding.tvHeaderTitle.setTextColor(textPrimary)
+
+        binding.swDockBgEnabled.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, accent)
+        binding.dividerDockBg.setBackgroundColor(resolved.cardStroke)
+
+        listOf(
+            binding.swDrawBehindNavbarBg,
+            binding.swContentPadding
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        val chevronTint = ColorStateList.valueOf(textPrimary)
+        listOf(
+            binding.tvTopLeftShape,
+            binding.tvTopRightShape,
+            binding.tvBottomLeftShape,
+            binding.tvBottomRightShape
+        ).forEach { pill ->
+            pill.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+            TextViewCompat.setCompoundDrawableTintList(pill, chevronTint)
+        }
+
+        binding.cardDockBgMain.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        applyCardContentTheme(binding.cardDockBgMain, resolved, textPrimary, textSecondary, accent)
+    }
+
+    private fun applyCardContentTheme(
+        group: ViewGroup,
+        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        textPrimary: Int,
+        textSecondary: Int,
+        accent: Int
+    ) {
+        val secondaryThresholdPx = resources.getDimension(com.intuit.ssp.R.dimen._10ssp) + 1f
+        for (i in 0 until group.childCount) {
+            when (val child = group.getChildAt(i)) {
+                is TextView -> {
+                    when (child.id) {
+                        binding.tvTopLeftShape.id,
+                        binding.tvTopRightShape.id,
+                        binding.tvBottomLeftShape.id,
+                        binding.tvBottomRightShape.id,
+                        binding.tvTopLeftPercent.id,
+                        binding.tvTopRightPercent.id,
+                        binding.tvBottomLeftPercent.id,
+                        binding.tvBottomRightPercent.id -> child.setTextColor(textPrimary)
+                        else -> child.setTextColor(
+                            if (child.textSize <= secondaryThresholdPx) textSecondary else textPrimary
+                        )
+                    }
+                }
+                is ImageView -> {
+                    val isStepper = child.id == binding.btnTopLeftMinus.id ||
+                        child.id == binding.btnTopLeftPlus.id ||
+                        child.id == binding.btnTopRightMinus.id ||
+                        child.id == binding.btnTopRightPlus.id ||
+                        child.id == binding.btnBottomLeftMinus.id ||
+                        child.id == binding.btnBottomLeftPlus.id ||
+                        child.id == binding.btnBottomRightMinus.id ||
+                        child.id == binding.btnBottomRightPlus.id
+                    if (isStepper) {
+                        child.setColorFilter(androidx.core.graphics.ColorUtils.setAlphaComponent(textPrimary, 128))
+                    } else {
+                        child.setColorFilter(textPrimary)
+                    }
+                }
+                is SeekBar -> {
+                    if (!resolved.isDefaultDark || resolved.hasCustomAccent) {
+                        child.progressTintList = ColorStateList.valueOf(accent)
+                        child.thumbTintList = ColorStateList.valueOf(if (resolved.isLight) accent else Color.WHITE)
+                    } else {
+                        child.progressTintList = null
+                        child.thumbTintList = null
+                    }
+                }
+                is ViewGroup -> applyCardContentTheme(child, resolved, textPrimary, textSecondary, accent)
+            }
+        }
     }
 
     private fun saveAndRefreshPreview() {

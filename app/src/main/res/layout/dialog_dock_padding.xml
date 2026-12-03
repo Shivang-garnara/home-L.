@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardDockPaddingDialog"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup"
+    android:orientation="vertical"
+    android:padding="@dimen/_16sdp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvDockPaddingDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:letterSpacing="0.02"
+        android:text="@string/hs_padding"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_15ssp" />
+
+    <!-- Top Row: Wide Dock Wallpaper Preview + Vertical Slider -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_102sdp"
+        android:layout_marginTop="@dimen/_13sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/frameDockPaddingPreview"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_padding_image_bg" />
+
+            <View
+                android:id="@+id/viewDockPaddingLeft"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                android:background="#80000000" />
+
+            <View
+                android:id="@+id/viewDockPaddingRight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="#80000000" />
+
+            <View
+                android:id="@+id/viewDockPaddingTop"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_gravity="top"
+                android:background="#80000000" />
+
+            <View
+                android:id="@+id/viewDockPaddingBottom"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_gravity="bottom"
+                android:background="#80000000" />
+
+            <View
+                android:id="@+id/viewDockPaddingBorder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Vertical Slider Container -->
+        <FrameLayout
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10sdp">
+
+            <SeekBar
+                android:id="@+id/sbDockPaddingVertical"
+                android:layout_width="@dimen/_102sdp"
+                android:layout_height="@dimen/_22sdp"
+                android:layout_gravity="center"
+                android:max="3"
+                android:paddingStart="@dimen/_6sdp"
+                android:paddingEnd="@dimen/_6sdp"
+                android:progress="0"
+                android:rotation="-90"
+                android:splitTrack="false" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Horizontal Slider Row (aligned under preview) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <SeekBar
+            android:id="@+id/sbDockPaddingHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_22sdp"
+            android:layout_weight="1"
+            android:max="3"
+            android:paddingStart="@dimen/_6sdp"
+            android:paddingEnd="@dimen/_6sdp"
+            android:progress="0"
+            android:splitTrack="false" />
+
+        <View
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="1dp"
+            android:layout_marginStart="@dimen/_10sdp" />
+    </LinearLayout>
+
+    <!-- Auto Toggle Row -->
+    <RelativeLayout
+        android:id="@+id/rowDockPaddingAuto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:id="@+id/tvDockPaddingAutoLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/dock_padding_auto"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
+
+        <Switch
+            android:id="@+id/swDockPaddingAuto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@null"
+            android:checked="true"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:showText="false"
+            android:switchMinWidth="@dimen/_36sdp"
+            android:thumb="@drawable/bg_switch_thumb_cyan"
+            android:thumbTextPadding="0dp"
+            android:track="@drawable/bg_switch_track_cyan" />
+    </RelativeLayout>
+
+    <!-- Action Buttons Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_14sdp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnDockPaddingCancel"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/hs_cancel"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14ssp" />
+
+        <Space
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:id="@+id/btnDockPaddingOk"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/hs_ok"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14ssp" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,24 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LauncherAI</string>
-    <string name="search_hint">Search apps, web &amp; AI…</string>
-    <string name="nova_ai_title">Nova AI</string>
-    <string name="nova_ai_subtitle">Autonomous Assistant • Multimodal</string>
-    <string name="ask_nova_ai_hint">Ask Nova AI anything…</string>
-    <string name="ask_ai">Ask AI</string>
+    <string name="search_hint">Search apps &amp; web…</string>
     <string name="desktop_shortcuts">Favorites</string>
     <string name="app_drawer_title">All Applications</string>
     <string name="search_apps_hint">Search installed apps…</string>
     <string name="endpoints_inspector_title">REA Telemetry &amp; Endpoints</string>
     <string name="endpoints_inspector_desc">Traced Server-Side Data Sources from Nova Launcher</string>
-    <string name="settings_title">Nova AI Settings</string>
-    <string name="enable_nova_ai">Enable Nova AI Assistant</string>
-    <string name="enable_nova_ai_desc">Power home screen search and app workflows with on-device/cloud intelligence</string>
-    <string name="clear_chat">Clear Chat</string>
     <string name="suggestion_apps">Search my apps</string>
     <string name="suggestion_news">Latest tech updates</string>
-    <string name="suggestion_nova">What data sources does Nova use?</string>
-    <string name="suggestion_organize">Organize home screen</string>
     <string name="suggestion_prime">Verify Prime License</string>
     <string name="accessibility_service_description">Used only to lock the screen, open Recents, or expand notifications when triggered by LauncherAI gestures. Receives no window events or screen content.</string>
+
+
+
+    <string name="welcome_to">Welcome to</string>
+    <string name="get_started">Get started</string>
+    <string name="skip_setup">Skip setup</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="set_as_default_launcher_title">Set as Default Launcher?</string>
+    <string name="set_as_default">Set As Default</string>
+    <string name="search">Search</string>
+
+    <!-- Setup Search Screen -->
+    <string name="setup_search_mode">Mode</string>
+    <string name="setup_search_mode_immersive">Immersive</string>
+    <string name="setup_search_mode_standard">Standard</string>
+    <string name="setup_shortcut_search_title">Shortcut Search</string>
+    <string name="setup_shortcut_search_desc">Quickly find apps, contacts, and shortcuts with fast and private on-device search.</string>
+    <string name="setup_contact_search_title">Contact Search</string>
+    <string name="setup_contact_search_desc">Allow contact permission to find contacts instantly in LauncherAI Search. Your contact information stays private and never leaves your device.</string>
+    <string name="setup_contact_permission_denied">Permission denied. Contact search disabled until granted in System Settings.</string>
+    <string name="setup_home_screen">Home Screen</string>
+    <string name="setup_app_drawer">App drawer</string>
+    <string name="setup_search_bar_placement">Search bar placement</string>
+    <string name="setup_placement_dock_below">Dock (Below icons)</string>
+    <string name="setup_placement_dock_above">Dock (Above icons)</string>
+    <string name="setup_placement_top">Top</string>
+    <string name="setup_placement_bottom">Bottom</string>
+    <string name="setup_placement_hidden">Hidden</string>
+
+    <!-- Setup App Drawer Screen -->
+    <string name="setup_app_drawer_title">App Drawer</string>
+    <string name="setup_app_drawer_style">App drawer style</string>
+    <string name="setup_drawer_style_vertical">Vertical</string>
+    <string name="setup_drawer_style_list">List</string>
+    <string name="setup_drawer_style_horizontal">Horizontal</string>
+    <string name="setup_show_keyboard_title">Show keyboard</string>
+    <string name="setup_show_keyboard_desc">Show the keyboard instantly when opening the app drawer.</string>
+    <string name="setup_frequent_apps_title">Frequently used apps</string>
+    <string name="setup_frequent_apps_desc">Access your favorite apps quickly from the top.</string>
+    <string name="setup_frequent_shortcuts_title">Frequently used shortcuts</string>
+    <string name="setup_frequent_shortcuts_desc">Access your favorite shortcuts quickly from the top row.</string>
+    <string name="setup_smart_folders_title">Smart folders</string>
+    <string name="setup_smart_folders_desc">Keep your home screen neat with auto-organized folders.</string>
+
+    <!-- Setup Icon Style Screen -->
+    <string name="setup_icon_style_title">Icon Style</string>
+    <string name="setup_icon_size">Icon Size</string>
+    <string name="setup_icon_size_default">125%</string>
+    <string name="setup_decrease_icon_size">Decrease icon size</string>
+    <string name="setup_increase_icon_size">Increase icon size</string>
+    <string name="setup_shape_round_default">Round\n(Default)</string>
+    <string name="setup_shape_squircle">Squircle</string>
+    <string name="setup_shape_rounded_square">Rounded\nsquare</string>
+    <string name="setup_shape_flower">Flower</string>
+    <string name="setup_shape_more">More</string>
+
+    <!-- Setup All Done Screen -->
+    <string name="setup_all_done_title">All Done!</string>
+    <string name="setup_all_done_subtitle">Setup Is Finished</string>
+    <string name="setup_go_home">Go Home</string>
+
+    <!-- Launcher Settings Screen -->
+    <string name="ls_tab_settings">Settings</string>
+    <string name="ls_tab_style">Style</string>
+    <string name="ls_search_settings">Search Settings</string>
+    <string name="ls_clear_search">Clear search</string>
+    <string name="ls_not_default_title">Not set as default</string>
+    <string name="ls_not_default_desc">LauncherAI is not the default launcher. Tap to set.</string>
+    <string name="ls_empty_search">No matching settings found</string>
+    <string name="ls_home_screen">Home Screen</string>
+    <string name="ls_app_drawer">App Drawer</string>
+    <string name="ls_my_folders">My Folders</string>
+    <string name="ls_quick_search">Quick Search</string>
+    <string name="ls_look_feel">Look &amp; Feel</string>
+    <string name="ls_gestures_inputs">Gestures &amp; Inputs</string>
+    <string name="ls_feed_page">Feed Page</string>
+    <string name="ls_activate_launcher">Activate Launcher</string>
+    <string name="ls_language">Add Language</string>
+    <string name="ls_rate_us">Rate US</string>
+    <string name="ls_user_reviews">User Reviews</string>
+    <string name="ls_share_launcher">Share Launcher</string>
+    <string name="ls_privacy_policy">Privacy Policy</string>
+    <string name="ls_share_message">Check out LauncherAI — a fast, customizable AI-powered Android launcher!</string>
+
+    <!-- Home Screen Settings -->
+    <string name="hs_section_layout">Layout</string>
+    <string name="hs_label">Label</string>
+    <string name="hs_label_size">Label size</string>
+    <string name="hs_font">Font</string>
+    <string name="hs_color">Color</string>
+    <string name="hs_shadow">Shadow</string>
+    <string name="hs_single_line">Single line</string>
+    <string name="hs_desktop_grid">Desktop grid</string>
+    <string name="hs_padding">Padding</string>
+    <string name="hs_dock">Dock</string>
+    <string name="hs_dock_desc">Icon layout, background, pages</string>
+    <string name="hs_section_search">Search</string>
+    <string name="hs_section_scroll">Scroll</string>
+    <string name="hs_wallpaper_scrolling">Wallpaper Scrolling</string>
+    <string name="hs_wallpaper_scrolling_desc">Enable wallpaper scrolling as you swipe between pages.</string>
+    <string name="hs_widget_corner_radius">Widget corner radius</string>
+    <string name="hs_transition_effect">Transition effect</string>
+    <string name="hs_transition_effect_desc">Add smooth animations when switching between home screen pages.</string>
+    <string name="hs_infinite_scroll">Infinite scroll</string>
+    <string name="hs_infinite_scroll_desc">Seamlessly swipe between first and last pages</string>
+    <string name="hs_page_indicator">Page Indicator</string>
+    <string name="hs_page_indicator_desc">Display the current page position above the dock.</string>
+    <string name="hs_section_new_apps">New apps</string>
+    <string name="hs_add_icon_to_home">App icon to home screen</string>
+    <string name="hs_add_icon_to_home_desc">Place newly installed apps directly on your home screen.</string>
+    <string name="hs_section_advanced">Advanced</string>
+    <string name="hs_lock_layout">Lock layout</string>
+    <string name="hs_lock_layout_desc">Prevent unwanted changes to your home screen layout.</string>
+    <string name="hs_show_shadow">Show shadow</string>
+    <string name="hs_show_shadow_desc">Add a subtle shadow to home screen elements.</string>
+    <string name="hs_widget_overlap">Widget overlap</string>
+    <string name="hs_widget_overlap_desc">Allow widgets to overlap other home screen items when resizing.</string>
+    <string name="hs_overlap_when_placing">Overlap when placing</string>
+    <string name="hs_overlap_when_placing_desc">Enable overlapping of icons, widgets, and other items.</string>
+    <string name="hs_wallpaper_zoom">Wallpaper zoom effects</string>
+    <string name="hs_wallpaper_zoom_desc">Zoom your wallpaper in and out during screen transitions.</string>
+    <string name="hs_subgrid">Subgrid</string>
+    <string name="hs_subgrid_info_desc">Subgrid info</string>
+    <string name="hs_subgrid_info_message">Allow items to be placed halfway between grid cells.</string>
+    <string name="hs_increase_columns">Increase columns</string>
+    <string name="hs_decrease_columns">Decrease columns</string>
+    <string name="hs_increase_rows">Increase rows</string>
+    <string name="hs_decrease_rows">Decrease rows</string>
+    <string name="hs_cancel">Cancel</string>
+    <string name="hs_ok">Ok</string>
+    <string name="dock_enable">Enable</string>
+    <string name="dock_icon_size">Icon Size</string>
+    <string name="dock_icon_size_desc">Increase icon size by using fewer grid columns or disabling labels.</string>
+    <string name="dock_match_desktop_size">Match desktop size</string>
+    <string name="dock_label_size">Size</string>
+    <string name="dock_background">Dock background</string>
+    <string name="dock_icons">Dock icons</string>
+    <string name="dock_pages">Dock pages</string>
+    <string name="dock_display_as_overlay">Display as overlay</string>
+    <string name="dock_display_as_overlay_desc">Position the dock at the top for easy access with swipe gestures.</string>
+    <string name="dock_auto_close">Automatically close</string>
+    <string name="dock_auto_close_desc">Display the dock above the home screen for smoother gesture navigation.</string>
+    <string name="dock_remember_position">Remember position</string>
+    <string name="dock_padding_auto">Auto</string>
+    <string name="dock_bg_draw_behind_navbar">Draw behind navigation bar</string>
+    <string name="dock_bg_top_left">Top left</string>
+    <string name="dock_bg_top_right">Top right</string>
+    <string name="dock_bg_bottom_left">Bottom left</string>
+    <string name="dock_bg_bottom_right">Bottom right</string>
+    <string name="dock_bg_transparency">Transparency</string>
+    <string name="color_system_palette">System palette</string>
+    <string name="color_wallpaper_palette">Local Wallpaper</string>
+    <string name="color_custom_palette">Custom palette</string>
+    <string name="color_fixed_colors">Fixed colors</string>
+    <string name="color_custom_color">Custom Color</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="color_tab_surface">Surface</string>
+    <string name="color_tab_text">Text</string>
+    <string name="preview_app_phone">Phone</string>
+    <string name="preview_app_messages">Messages</string>
+    <string name="preview_app_browser">Browser</string>
+    <string name="preview_app_camera">Camera</string>
+    <string name="preview_app_clock">Clock</string>
 </resources>

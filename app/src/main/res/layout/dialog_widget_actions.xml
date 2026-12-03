@@ -179,7 +179,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/ic_sparkle_ai"
+            android:src="@drawable/ic_drag_handle"
             app:tint="@color/accent_amber" />
 
         <TextView

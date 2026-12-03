@@ -62,4 +62,28 @@
     <color name="nova_setup_bg_bottom">#211D1C</color>
     <color name="nova_bottom_nav_bg">#FFF8F6</color>
     <color name="nova_bottom_nav_indicator">#F4EFF3</color>
+
+    <color name="primary_color">#06B6D4</color>
+
+    <!-- Setup Search Screen Colors -->
+    <color name="setup_bg_dark">#0B0D12</color>
+    <color name="setup_card_bg">#1B1E27</color>
+    <color name="setup_card_stroke">#2B2D36</color>
+    <color name="setup_dropdown_bg">#0B1E25</color>
+    <color name="setup_text_secondary">#AEAEAE</color>
+    <color name="switch_track_unchecked">#7C7C7C</color>
+    <color name="setup_popup_scrim">#80000000</color>
+    <color name="setup_swatch_cyan">#02BCD5</color>
+    <color name="setup_swatch_green">#00E678</color>
+    <color name="setup_swatch_magenta">#E040FC</color>
+    <color name="setup_seekbar_track">#E9EAEB</color>
+    <color name="setup_more_btn_bg">#2E3343</color>
+    <color name="setup_icon_white_50">#80FFFFFF</color>
+
+    <!-- Launcher Settings Screen Colors -->
+    <color name="ls_card_bg">#661B1E27</color>
+    <color name="ls_card_stroke">#33FFFFFF</color>
+    <color name="ls_icon_box_bg">#2E3446</color>
+    <color name="ls_tab_inactive">#8D8E93</color>
+    <color name="ls_warning_banner_bg">#1FEF4444</color>
 </resources>

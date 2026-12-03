@@ -2,12 +2,21 @@ package com.example.launcherai.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
@@ -15,31 +24,35 @@ import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityDockSettingsBinding
 import kotlinx.coroutines.launch
 
-/**
- * Dedicated Dock Settings Hub matching Nova Launcher 8.9.9.
- * Provides controls for Dock master toggle, icon scaling, label visibility,
- * dock icon capacity (3, 5, 7 slots), dock background shapes (Glass, Platform, Transparent),
- * and search bar placement.
- */
 class DockSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDockSettingsBinding
 
-    // Current State
     private var dockEnabled: Boolean = true
     private var matchDesktopSize: Boolean = true
     private var desktopIconSizePercent: Int = 100
     private var dockIconSizePercent: Int = 100
     private var dockShowLabels: Boolean = false
+    private var dockLabelFont: String = "Normal"
+    private var dockLabelShadow: Boolean = true
+    private var dockLabelSingleLine: Boolean = true
+    private var dockLabelColor: Int = Color.WHITE
+    private var dockPaddingAuto: Boolean = true
+    private var paddingHorizontalStep: Int = 0
+    private var paddingVerticalStep: Int = 2
     private var dockIconsCount: Int = 5
+    private var dockPagesCount: Int = 1
+    private var dockInfiniteScroll: Boolean = true
+    private var displayAsOverlay: Boolean = false
+    private var autoCloseOverlay: Boolean = false
+    private var rememberPosition: Boolean = false
     private var dockBgConfig: DockBackgroundConfig = DockBackgroundConfig()
-    private var drawBehindNavbar: Boolean = false
-    private var searchBarPlacement: String = "DOCK_BELOW"
+    private var activePopup: PopupWindow? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaLight)
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         binding = ActivityDockSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -51,16 +64,22 @@ class DockSettingsActivity : AppCompatActivity() {
         loadPreferences()
         setupViews()
         setupListeners()
+        applyDockSettingsStyle()
         updatePreview()
     }
 
     override fun onResume() {
         super.onResume()
-        dockBgConfig = DockBackgroundConfig.load(this)
-        drawBehindNavbar = dockBgConfig.drawBehindNavbar
-        binding.tvDockBackgroundValue.text = dockBgConfig.summaryText()
-        binding.swDrawBehindNavbar.isChecked = drawBehindNavbar
+        loadPreferences()
+        setupViews()
+        applyDockSettingsStyle()
         updatePreview()
+    }
+
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        super.onDestroy()
     }
 
     private fun loadPreferences() {
@@ -68,11 +87,21 @@ class DockSettingsActivity : AppCompatActivity() {
         dockEnabled = prefs.getBoolean("key_dock_enabled", true)
         matchDesktopSize = prefs.getBoolean("key_dock_match_desktop_size", true)
         desktopIconSizePercent = prefs.getInt("key_icon_size_percent", 100)
-        dockIconSizePercent = prefs.getInt("key_dock_icon_size_percent", 100)
+        dockIconSizePercent = prefs.getInt("key_dock_icon_size_percent", 100).coerceIn(70, 200)
         dockShowLabels = prefs.getBoolean("key_dock_show_labels", false)
+        dockLabelFont = prefs.getString("key_dock_label_font", "Normal") ?: "Normal"
+        dockLabelShadow = prefs.getBoolean("key_dock_label_shadow", true)
+        dockLabelSingleLine = prefs.getBoolean("key_dock_label_single_line", true)
+        dockLabelColor = prefs.getInt("key_dock_label_color", Color.WHITE)
+        dockPaddingAuto = prefs.getBoolean("key_dock_padding_auto", true)
+        paddingHorizontalStep = prefs.getInt("key_dock_padding_horizontal", 0)
+        paddingVerticalStep = prefs.getInt("key_dock_padding_vertical", 2)
+        dockPagesCount = prefs.getInt("key_dock_pages_count", 1).coerceIn(1, 5)
+        dockInfiniteScroll = prefs.getBoolean("key_dock_infinite_scroll", true)
+        displayAsOverlay = prefs.getBoolean("key_dock_overlay", false)
+        autoCloseOverlay = prefs.getBoolean("key_dock_overlay_auto_close", false)
+        rememberPosition = prefs.getBoolean("key_dock_remember_position", false)
         dockBgConfig = DockBackgroundConfig.load(this)
-        drawBehindNavbar = dockBgConfig.drawBehindNavbar
-        searchBarPlacement = prefs.getString("key_search_bar_placement_home", "DOCK_BELOW") ?: "DOCK_BELOW"
 
         val repository = (application as LauncherApplication).repository
         dockIconsCount = repository.getDockCapacity()
@@ -83,70 +112,74 @@ class DockSettingsActivity : AppCompatActivity() {
         binding.layoutDockOptions.visibility = if (dockEnabled) View.VISIBLE else View.GONE
 
         binding.swMatchDesktopSize.isChecked = matchDesktopSize
-        binding.layoutDockIconSize.visibility = if (matchDesktopSize) View.GONE else View.VISIBLE
+        binding.layoutDockIconSlider.alpha = if (matchDesktopSize) 0.45f else 1.0f
+        binding.sbDockIconSize.isEnabled = !matchDesktopSize
+        binding.btnDockIconMinus.isEnabled = !matchDesktopSize
+        binding.btnDockIconPlus.isEnabled = !matchDesktopSize
 
         binding.tvDockIconSizeValue.text = "$dockIconSizePercent%"
-        binding.sbDockIconSize.progress = dockIconSizePercent
+        binding.sbDockIconSize.progress = (dockIconSizePercent - 70).coerceIn(0, 130)
 
         binding.swDockLabels.isChecked = dockShowLabels
-        binding.tvDockIconsCountValue.text = "$dockIconsCount"
-        binding.tvDockBackgroundValue.text = dockBgConfig.summaryText()
-        binding.swDrawBehindNavbar.isChecked = drawBehindNavbar
+        binding.layoutDockLabelSubOptions.visibility = if (dockShowLabels) View.VISIBLE else View.GONE
+        binding.tvDockLabelFontValue.text = dockLabelFont
+        binding.cbDockShadow.isChecked = dockLabelShadow
+        binding.cbDockSingleLine.isChecked = dockLabelSingleLine
 
-        binding.tvSearchBarPlacementValue.text = when (searchBarPlacement) {
-            "DOCK_ABOVE" -> "Above icons"
-            "NONE" -> "None"
-            else -> "Below icons"
-        }
+        updatePaddingSubtitle()
+        binding.swDockBackground.isChecked = dockBgConfig.enabled
+        binding.tvDockIconsCountValue.text = dockIconsCount.toString()
+        binding.tvDockPagesValue.text = dockPagesCount.toString()
+        binding.swDockInfiniteScroll.isChecked = dockInfiniteScroll
+
+        binding.swDisplayAsOverlay.isChecked = displayAsOverlay
+        binding.cbAutoCloseOverlay.isChecked = autoCloseOverlay
+        binding.cbAutoCloseOverlay.isEnabled = displayAsOverlay
+        binding.rowAutoCloseOverlay.alpha = if (displayAsOverlay) 1.0f else 0.5f
+        binding.cbRememberPosition.isChecked = rememberPosition
     }
 
     private fun setupListeners() {
-        binding.btnBack.setOnClickListener {
-            finish()
-        }
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
-        // Enable Dock Toggle
+        binding.btnBack.setOnClickListener { finish() }
+
         binding.swDockEnabled.setOnCheckedChangeListener { _, isChecked ->
             dockEnabled = isChecked
             binding.layoutDockOptions.visibility = if (isChecked) View.VISIBLE else View.GONE
-            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             prefs.edit().putBoolean("key_dock_enabled", isChecked).apply()
             updatePreview()
         }
-        binding.rowEnableDock.setOnClickListener {
-            binding.swDockEnabled.toggle()
-        }
+        binding.rowEnableDock.setOnClickListener { binding.swDockEnabled.toggle() }
 
-        // Match Desktop Size Toggle
         binding.swMatchDesktopSize.setOnCheckedChangeListener { _, isChecked ->
             matchDesktopSize = isChecked
-            binding.layoutDockIconSize.visibility = if (isChecked) View.GONE else View.VISIBLE
-            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            binding.layoutDockIconSlider.alpha = if (isChecked) 0.45f else 1.0f
+            binding.sbDockIconSize.isEnabled = !isChecked
+            binding.btnDockIconMinus.isEnabled = !isChecked
+            binding.btnDockIconPlus.isEnabled = !isChecked
             prefs.edit().putBoolean("key_dock_match_desktop_size", isChecked).apply()
             updatePreview()
         }
-        binding.rowMatchDesktop.setOnClickListener {
-            binding.swMatchDesktopSize.toggle()
-        }
+        binding.rowMatchDesktop.setOnClickListener { binding.swMatchDesktopSize.toggle() }
 
-        // Dock Icon Size Stepper & Slider
         binding.btnDockIconMinus.setOnClickListener {
-            if (dockIconSizePercent > 70) {
-                dockIconSizePercent -= 5
-                binding.sbDockIconSize.progress = dockIconSizePercent
+            if (!matchDesktopSize && dockIconSizePercent > 70) {
+                dockIconSizePercent = (dockIconSizePercent - 5).coerceAtLeast(70)
+                binding.sbDockIconSize.progress = dockIconSizePercent - 70
                 saveDockIconSize()
             }
         }
         binding.btnDockIconPlus.setOnClickListener {
-            if (dockIconSizePercent < 150) {
-                dockIconSizePercent += 5
-                binding.sbDockIconSize.progress = dockIconSizePercent
+            if (!matchDesktopSize && dockIconSizePercent < 200) {
+                dockIconSizePercent = (dockIconSizePercent + 5).coerceAtMost(200)
+                binding.sbDockIconSize.progress = dockIconSizePercent - 70
                 saveDockIconSize()
             }
         }
         binding.sbDockIconSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                dockIconSizePercent = progress
+                dockIconSizePercent = (progress + 70).coerceIn(70, 200)
                 binding.tvDockIconSizeValue.text = "$dockIconSizePercent%"
                 updatePreview()
             }
@@ -156,42 +189,85 @@ class DockSettingsActivity : AppCompatActivity() {
             }
         })
 
-        // Dock Labels Toggle
         binding.swDockLabels.setOnCheckedChangeListener { _, isChecked ->
             dockShowLabels = isChecked
-            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            binding.layoutDockLabelSubOptions.visibility = if (isChecked) View.VISIBLE else View.GONE
             prefs.edit().putBoolean("key_dock_show_labels", isChecked).apply()
             updatePreview()
         }
-        binding.rowDockLabels.setOnClickListener {
-            binding.swDockLabels.toggle()
+        binding.rowDockLabels.setOnClickListener { binding.swDockLabels.toggle() }
+
+        binding.rowDockLabelFont.setOnClickListener { showLabelFontPopup() }
+        binding.tvDockLabelFontValue.setOnClickListener { showLabelFontPopup() }
+
+        binding.cbDockShadow.setOnCheckedChangeListener { _, isChecked ->
+            dockLabelShadow = isChecked
+            prefs.edit().putBoolean("key_dock_label_shadow", isChecked).apply()
+            updatePreview()
+        }
+        binding.rowDockShadow.setOnClickListener { binding.cbDockShadow.toggle() }
+
+        binding.cbDockSingleLine.setOnCheckedChangeListener { _, isChecked ->
+            dockLabelSingleLine = isChecked
+            prefs.edit().putBoolean("key_dock_label_single_line", isChecked).apply()
+            updatePreview()
+        }
+        binding.rowDockSingleLine.setOnClickListener { binding.cbDockSingleLine.toggle() }
+
+        binding.rowDockPadding.setOnClickListener {
+            val dialog = DockPaddingDialogFragment.newInstance()
+            dialog.setOnDockPaddingSavedListener { auto, horizStep, vertStep ->
+                dockPaddingAuto = auto
+                paddingHorizontalStep = horizStep
+                paddingVerticalStep = vertStep
+                updatePaddingSubtitle()
+            }
+            dialog.show(supportFragmentManager, DockPaddingDialogFragment.TAG)
         }
 
-        // Dock Icons Count Dialog (3, 5, 7)
-        binding.rowDockIconsCount.setOnClickListener {
-            showDockIconsDialog()
+        binding.swDockBackground.setOnCheckedChangeListener { _, isChecked ->
+            dockBgConfig = dockBgConfig.copy(enabled = isChecked)
+            dockBgConfig.save(this)
+            updatePreview()
         }
-
-        // Dock Background Screen (Nova SettingsDockBackground parity)
         binding.rowDockBackground.setOnClickListener {
             startActivity(Intent(this, DockBackgroundSettingsActivity::class.java))
         }
 
-        // Draw Behind Nav Bar Toggle
-        binding.swDrawBehindNavbar.setOnCheckedChangeListener { _, isChecked ->
-            drawBehindNavbar = isChecked
-            dockBgConfig = dockBgConfig.copy(drawBehindNavbar = isChecked)
-            dockBgConfig.save(this)
-            updatePreview()
-        }
-        binding.rowDrawBehindNavbar.setOnClickListener {
-            binding.swDrawBehindNavbar.toggle()
+        binding.rowDockLabelColor.setOnClickListener {
+            startActivity(Intent(this, DockColorActivity::class.java))
         }
 
-        // Search Bar Placement Dialog
-        binding.rowSearchBarPlacement.setOnClickListener {
-            showSearchBarPlacementDialog()
+        binding.rowDockIconsCount.setOnClickListener { showDockIconsPopup() }
+        binding.rowDockPages.setOnClickListener { showDockPagesPopup() }
+
+        binding.swDockInfiniteScroll.setOnCheckedChangeListener { _, isChecked ->
+            dockInfiniteScroll = isChecked
+            prefs.edit().putBoolean("key_dock_infinite_scroll", isChecked).apply()
         }
+        binding.rowDockInfiniteScroll.setOnClickListener { binding.swDockInfiniteScroll.toggle() }
+
+        binding.swDisplayAsOverlay.setOnCheckedChangeListener { _, isChecked ->
+            displayAsOverlay = isChecked
+            binding.cbAutoCloseOverlay.isEnabled = isChecked
+            binding.rowAutoCloseOverlay.alpha = if (isChecked) 1.0f else 0.5f
+            prefs.edit().putBoolean("key_dock_overlay", isChecked).apply()
+        }
+        binding.rowDisplayAsOverlay.setOnClickListener { binding.swDisplayAsOverlay.toggle() }
+
+        binding.cbAutoCloseOverlay.setOnCheckedChangeListener { _, isChecked ->
+            autoCloseOverlay = isChecked
+            prefs.edit().putBoolean("key_dock_overlay_auto_close", isChecked).apply()
+        }
+        binding.rowAutoCloseOverlay.setOnClickListener {
+            if (displayAsOverlay) binding.cbAutoCloseOverlay.toggle()
+        }
+
+        binding.cbRememberPosition.setOnCheckedChangeListener { _, isChecked ->
+            rememberPosition = isChecked
+            prefs.edit().putBoolean("key_dock_remember_position", isChecked).apply()
+        }
+        binding.rowRememberPosition.setOnClickListener { binding.cbRememberPosition.toggle() }
     }
 
     private fun saveDockIconSize() {
@@ -200,71 +276,215 @@ class DockSettingsActivity : AppCompatActivity() {
         updatePreview()
     }
 
-    private fun showDockIconsDialog() {
-        val options = arrayOf("3 icons", "5 icons (Default)", "7 icons")
-        val values = intArrayOf(3, 5, 7)
-        val currentIndex = values.indexOf(dockIconsCount).coerceAtLeast(1)
-
-        AlertDialog.Builder(this)
-            .setTitle("Dock Icons")
-            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
-                val selectedCount = values[which]
-                lifecycleScope.launch {
-                    val repository = (application as LauncherApplication).repository
-                    val result = repository.setDockCapacity(selectedCount)
-                    if (result is GridChangeResult.Success) {
-                        dockIconsCount = selectedCount
-                        binding.tvDockIconsCountValue.text = "$dockIconsCount"
-                        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                        prefs.edit().putInt("key_dock_capacity", selectedCount).apply()
-                        updatePreview()
-                    } else if (result is GridChangeResult.Failure) {
-                        Toast.makeText(this@DockSettingsActivity, result.reason, Toast.LENGTH_LONG).show()
-                    }
-                }
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+    private fun updatePaddingSubtitle() {
+        fun stepLabel(step: Int): String = when (step) {
+            1 -> "Small"
+            2 -> "Medium"
+            3 -> "Large"
+            else -> "None"
+        }
+        val horizText = if (dockPaddingAuto) getString(R.string.dock_padding_auto) else stepLabel(paddingHorizontalStep)
+        val vertText = stepLabel(paddingVerticalStep)
+        binding.tvDockPaddingValue.text = "$horizText x $vertText"
     }
 
-    private fun showSearchBarPlacementDialog() {
-        val options = arrayOf("Below icons (Default)", "Above icons", "None")
-        val keys = arrayOf("DOCK_BELOW", "DOCK_ABOVE", "NONE")
-        val currentIndex = keys.indexOf(searchBarPlacement).coerceAtLeast(0)
+    private fun showLabelFontPopup() {
+        val fonts = arrayOf("Normal", "Medium", "Condensed", "Light")
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, binding.tvDockLabelFontValue, fonts) { chosen ->
+            dockLabelFont = chosen
+            binding.tvDockLabelFontValue.text = chosen
+            getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                .edit().putString("key_dock_label_font", chosen).apply()
+            updatePreview()
+        }
+    }
 
-        AlertDialog.Builder(this)
-            .setTitle("Search Bar Placement")
-            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
-                searchBarPlacement = keys[which]
-                binding.tvSearchBarPlacementValue.text = when (searchBarPlacement) {
-                    "DOCK_ABOVE" -> "Above icons"
-                    "NONE" -> "None"
-                    else -> "Below icons"
+    private fun showDockIconsPopup() {
+        val options = arrayOf("3", "4", "5", "7")
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, binding.layoutDockIconsBlocks, options) { chosen ->
+            val selectedCount = chosen.toIntOrNull() ?: 5
+            lifecycleScope.launch {
+                val repository = (application as LauncherApplication).repository
+                val result = repository.setDockCapacity(selectedCount)
+                if (result is GridChangeResult.Success) {
+                    dockIconsCount = selectedCount
+                    binding.tvDockIconsCountValue.text = "$dockIconsCount"
+                    getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                        .edit().putInt("key_dock_capacity", selectedCount).apply()
+                    renderDockIconBlocks(SettingsCardStyleHelper.resolve(this@DockSettingsActivity).accent)
+                    updatePreview()
+                } else if (result is GridChangeResult.Failure) {
+                    Toast.makeText(this@DockSettingsActivity, result.reason, Toast.LENGTH_LONG).show()
                 }
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("key_search_bar_placement_home", searchBarPlacement).apply()
-                dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+    }
+
+    private fun showDockPagesPopup() {
+        val options = arrayOf("1", "2", "3", "4", "5")
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, binding.tvDockPagesValue, options) { chosen ->
+            dockPagesCount = chosen.toIntOrNull() ?: 1
+            binding.tvDockPagesValue.text = dockPagesCount.toString()
+            getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                .edit().putInt("key_dock_pages_count", dockPagesCount).apply()
+        }
+    }
+
+    private fun applyDockSettingsStyle() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val surface = resolved.surface
+        val textPrimary = resolved.textPrimary
+        val textSecondary = resolved.textSecondary
+        val accent = resolved.accent
+        val isLight = resolved.isLight
+
+        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = surface
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = surface
+
+        binding.root.setBackgroundColor(surface)
+        binding.headerContainer.setBackgroundColor(surface)
+        binding.btnBack.setColorFilter(textPrimary)
+        binding.tvHeaderTitle.setTextColor(textPrimary)
+
+        binding.tvSectionLayout.setTextColor(textPrimary)
+        binding.tvSectionAdvanced.setTextColor(textPrimary)
+
+        listOf(
+            binding.swDockEnabled,
+            binding.swDockLabels,
+            binding.swDockBackground,
+            binding.swDockInfiniteScroll,
+            binding.swDisplayAsOverlay
+        ).forEach { sw ->
+            sw.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, accent)
+        }
+
+        listOf(
+            binding.swMatchDesktopSize,
+            binding.cbDockShadow,
+            binding.cbDockSingleLine,
+            binding.cbAutoCloseOverlay,
+            binding.cbRememberPosition
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        binding.tvDockLabelFontValue.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        TextViewCompat.setCompoundDrawableTintList(binding.tvDockLabelFontValue, ColorStateList.valueOf(textPrimary))
+
+        listOf(
+            binding.rowEnableDock,
+            binding.cardDockIconSize,
+            binding.cardDockLabel,
+            binding.rowDockPadding,
+            binding.rowDockBackground,
+            binding.rowDockLabelColor,
+            binding.rowDockIconsCount,
+            binding.rowDockPages,
+            binding.rowDockInfiniteScroll,
+            binding.cardDockOverlay,
+            binding.rowRememberPosition
+        ).forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+            applyCardContentTheme(card, textPrimary, textSecondary, accent)
+        }
+
+        renderDockIconBlocks(accent)
+    }
+
+    private fun applyCardContentTheme(
+        group: ViewGroup,
+        textPrimary: Int,
+        textSecondary: Int,
+        accent: Int
+    ) {
+        val secondaryThresholdPx = resources.getDimension(com.intuit.ssp.R.dimen._10ssp) + 1f
+        for (i in 0 until group.childCount) {
+            when (val child = group.getChildAt(i)) {
+                is TextView -> {
+                    when (child.id) {
+                        binding.tvDockLabelFontValue.id,
+                        binding.tvDockIconSizeValue.id,
+                        binding.tvDockPagesValue.id -> child.setTextColor(textPrimary)
+                        binding.tvDockPaddingValue.id,
+                        binding.tvDockIconsCountValue.id -> child.setTextColor(textSecondary)
+                        else -> child.setTextColor(
+                            if (child.textSize <= secondaryThresholdPx) textSecondary else textPrimary
+                        )
+                    }
+                }
+                is ImageView -> {
+                    if (child.id == binding.btnDockIconMinus.id || child.id == binding.btnDockIconPlus.id) {
+                        child.setColorFilter(androidx.core.graphics.ColorUtils.setAlphaComponent(textPrimary, 128))
+                    } else {
+                        child.setColorFilter(textPrimary)
+                    }
+                }
+                is SeekBar -> {
+                    val resolved = SettingsCardStyleHelper.resolve(this)
+                    if (!resolved.isDefaultDark || resolved.hasCustomAccent) {
+                        child.progressTintList = ColorStateList.valueOf(accent)
+                        child.thumbTintList = ColorStateList.valueOf(if (resolved.isLight) accent else Color.WHITE)
+                    } else {
+                        child.progressTintList = null
+                        child.thumbTintList = null
+                    }
+                }
+                is ViewGroup -> applyCardContentTheme(child, textPrimary, textSecondary, accent)
+            }
+        }
+    }
+
+    private fun renderDockIconBlocks(accent: Int) {
+        binding.layoutDockIconsBlocks.removeAllViews()
+        val density = resources.displayMetrics.density
+        val blockSize = (10f * density).toInt()
+        val gap = (3f * density).toInt()
+        val radius = 2f * density
+        for (i in 0 until dockIconsCount.coerceIn(1, 7)) {
+            val block = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(blockSize, blockSize).apply {
+                    if (i > 0) marginStart = gap
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radius
+                    setColor(accent)
+                }
+            }
+            binding.layoutDockIconsBlocks.addView(block)
+        }
     }
 
     private fun updatePreview() {
-        // Opacity when dock is disabled
-        binding.cardDockPreviewContainer.alpha = if (dockEnabled) 1.0f else 0.4f
+        binding.cardDockPreviewContainer.alpha = if (dockEnabled) 1.0f else 0.45f
 
-        // Dock background shape & style (Nova DockBackgroundDrawable)
         if (dockBgConfig.enabled) {
             binding.dockPreviewBar.background = DockBackgroundDrawable(dockBgConfig, resources.displayMetrics.density)
         } else {
             binding.dockPreviewBar.background = null
         }
 
-        // Icon scaling
         val effectivePercent = if (matchDesktopSize) desktopIconSizePercent else dockIconSizePercent
         val density = resources.displayMetrics.density
-        val iconPx = (44f * density * (effectivePercent / 100f)).toInt()
+        val iconPx = (40f * density * (effectivePercent / 100f)).toInt().coerceIn((24 * density).toInt(), (56 * density).toInt())
+
+        val previewItems = listOf(
+            binding.dockPrevItem1,
+            binding.dockPrevItem2,
+            binding.dockPrevItem3,
+            binding.dockPrevItem4,
+            binding.dockPrevItem5
+        )
+        previewItems.forEachIndexed { idx, item ->
+            item.visibility = if (idx < dockIconsCount.coerceAtMost(5)) View.VISIBLE else View.GONE
+        }
 
         val previewIcons = listOf(
             binding.ivDockPrev1,
@@ -280,7 +500,13 @@ class DockSettingsActivity : AppCompatActivity() {
             }
         }
 
-        // Label visibility
+        val typeface = when (dockLabelFont) {
+            "Medium" -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            "Condensed" -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+            "Light" -> Typeface.create("sans-serif-light", Typeface.NORMAL)
+            else -> Typeface.DEFAULT
+        }
+
         val previewLabels = listOf(
             binding.tvDockPrev1,
             binding.tvDockPrev2,
@@ -290,7 +516,15 @@ class DockSettingsActivity : AppCompatActivity() {
         )
         previewLabels.forEach { tv ->
             tv.visibility = if (dockShowLabels) View.VISIBLE else View.GONE
+            tv.typeface = typeface
+            tv.setTextColor(dockLabelColor)
+            if (dockLabelShadow) {
+                tv.setShadowLayer(4f, 0f, 2f, 0x88000000.toInt())
+            } else {
+                tv.setShadowLayer(0f, 0f, 0f, 0)
+            }
+            tv.maxLines = if (dockLabelSingleLine) 1 else 2
+            tv.isSingleLine = dockLabelSingleLine
         }
     }
 }
-

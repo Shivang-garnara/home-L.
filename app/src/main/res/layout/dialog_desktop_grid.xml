@@ -1,237 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardDesktopGrid"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup"
     android:orientation="vertical"
-    android:background="@drawable/bg_more_shapes_dialog"
-    android:paddingStart="24dp"
-    android:paddingEnd="24dp"
-    android:paddingTop="24dp"
-    android:paddingBottom="16dp">
+    android:padding="@dimen/_16sdp">
 
     <!-- Title -->
     <TextView
         android:id="@+id/tvGridDialogTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Desktop grid"
-        android:textColor="@color/nova_text_brown_title"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <!-- Live Grid Preview -->
-    <com.example.launcherai.ui.GridPreviewView
-        android:id="@+id/gridPreviewView"
         android:layout_width="match_parent"
-        android:layout_height="220dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp" />
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:letterSpacing="0.02"
+        android:text="@string/hs_desktop_grid"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_15ssp" />
 
-    <!-- Pickers Container -->
+    <!-- Top Row: Live Grid Preview + Vertical Rows Stepper -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_215sdp"
+        android:layout_marginTop="@dimen/_13sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/gridPreviewContainer"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:layout_width="@dimen/_34sdp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btnRowsPlus"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hs_increase_rows"
+                android:padding="@dimen/_3sdp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_setup_plus" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvRowsCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_17ssp" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnRowsMinus"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hs_decrease_rows"
+                android:padding="@dimen/_3sdp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_setup_minus" />
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Row: Horizontal Columns Stepper -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:baselineAligned="false">
+        android:layout_marginTop="@dimen/_10sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- Columns Stepper -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnColsPlus"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hs_increase_columns"
+                android:padding="@dimen/_3sdp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_setup_plus" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
+                android:id="@+id/tvColsCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Columns"
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="13sp"
-                android:layout_marginBottom="4dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:orientation="horizontal"
+                android:fontFamily="@font/poppins_semi_bold"
                 android:gravity="center"
-                android:background="@drawable/bg_stepper_button"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_17ssp" />
 
-                <ImageButton
-                    android:id="@+id/btnColsMinus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Decrease columns"
-                    android:src="@drawable/ic_minus"
-                    app:tint="@color/nova_text_brown_primary" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-                <TextView
-                    android:id="@+id/tvColsCount"
-                    android:layout_width="44dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="5"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btnColsPlus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Increase columns"
-                    android:src="@drawable/ic_plus"
-                    app:tint="@color/nova_text_brown_primary" />
-
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/btnColsMinus"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hs_decrease_columns"
+                android:padding="@dimen/_3sdp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_setup_minus" />
 
         </LinearLayout>
 
-        <!-- Divider -->
         <View
-            android:layout_width="1dp"
-            android:layout_height="48dp"
-            android:background="#2053433F"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp" />
-
-        <!-- Rows Stepper -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Rows"
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="13sp"
-                android:layout_marginBottom="4dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:background="@drawable/bg_stepper_button"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
-
-                <ImageButton
-                    android:id="@+id/btnRowsMinus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Decrease rows"
-                    android:src="@drawable/ic_minus"
-                    app:tint="@color/nova_text_brown_primary" />
-
-                <TextView
-                    android:id="@+id/tvRowsCount"
-                    android:layout_width="44dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="6"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btnRowsPlus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Increase rows"
-                    android:src="@drawable/ic_plus"
-                    app:tint="@color/nova_text_brown_primary" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
+            android:layout_width="@dimen/_34sdp"
+            android:layout_height="1dp"
+            android:layout_marginStart="@dimen/_10sdp" />
     </LinearLayout>
 
-    <!-- Subgrid Positioning Row -->
+    <!-- Subgrid Row -->
     <LinearLayout
         android:id="@+id/rowSubgrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
+        android:layout_marginTop="@dimen/_12sdp"
         android:clickable="true"
         android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/_4sdp"
+        android:paddingBottom="@dimen/_4sdp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvSubgridLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/hs_subgrid"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Subgrid positioning"
-                android:textColor="@color/nova_text_brown_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Allow widgets or icons to be placed halfway through grid cells"
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="12sp"
-                android:layout_marginTop="2dp" />
-
-        </LinearLayout>
+        <ImageButton
+            android:id="@+id/btnSubgridInfo"
+            android:layout_width="@dimen/_24sdp"
+            android:layout_height="@dimen/_24sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hs_subgrid_info_desc"
+            android:padding="@dimen/_2sdp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_info" />
 
         <CheckBox
             android:id="@+id/cbSubgrid"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/_19sdp"
+            android:layout_height="@dimen/_19sdp"
+            android:background="@drawable/btn_checkbox_cyan"
+            android:button="@null"
             android:checked="true"
-            android:buttonTint="@color/nova_accent_orange" />
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
 
     </LinearLayout>
 
-    <!-- Buttons Row -->
+    <!-- Action Buttons Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="@dimen/_14sdp"
+        android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/btnGridCancel"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cancel"
-            android:textColor="@color/nova_text_brown_secondary" />
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/hs_cancel"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14ssp" />
 
-        <Button
+        <Space
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="1dp" />
+
+        <TextView
             android:id="@+id/btnGridOk"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="OK"
-            android:textColor="@color/nova_accent_orange"
-            android:textStyle="bold"
-            android:layout_marginStart="8dp" />
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/hs_ok"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14ssp" />
 
     </LinearLayout>
 

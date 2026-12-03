@@ -62,7 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="LauncherAI Feed is a customizable surface made up of your apps, shortcuts and AI that aims to help you reach relevant content right when you need it."
+                android:text="LauncherAI Feed is a customizable surface made up of your apps and shortcuts that aims to help you reach relevant content right when you need it."
                 android:textColor="@color/nova_text_brown_secondary"
                 android:textSize="13sp"
                 android:textStyle="italic" />

@@ -689,7 +689,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                     val res = when (action) {
                         SearchBarConfig.ACTION_WEATHER -> R.drawable.ic_bar_weather
                         SearchBarConfig.ACTION_VOICE_SEARCH -> R.drawable.ic_bar_voice_search
-                        SearchBarConfig.ACTION_ASSISTANT -> if (config.assistantIcon == "Gemini") R.drawable.ic_sparkle_ai else R.drawable.ic_bar_assistant
+                        SearchBarConfig.ACTION_ASSISTANT -> R.drawable.ic_bar_assistant
                         SearchBarConfig.ACTION_PLAY_STORE -> R.drawable.ic_bar_play_store
                         SearchBarConfig.ACTION_GOOGLE_APP -> R.drawable.ic_bar_logo_google_g
                         SearchBarConfig.ACTION_NOVA_SEARCH -> R.drawable.ic_bar_logo_nova_dots
@@ -741,7 +741,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                 SearchBarConfig.ACTION_ASSISTANT -> Quad(
                     "Assistant",
                     null,
-                    if (config.assistantIcon == "Gemini") R.drawable.ic_sparkle_ai else R.drawable.ic_bar_assistant,
+                    R.drawable.ic_bar_assistant,
                     true
                 )
                 SearchBarConfig.ACTION_PLAY_STORE -> Quad("Play Store", null, R.drawable.ic_bar_play_store, false)

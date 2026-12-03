@@ -44,7 +44,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.example.launcherai.ai.ui.NovaAiChatActivity
+
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.DrawerFolderHelper
@@ -647,7 +647,7 @@ class MainActivity : AppCompatActivity() {
                     val iconRes = when (action) {
                         com.example.launcherai.ui.SearchBarConfig.ACTION_WEATHER -> R.drawable.ic_bar_weather
                         com.example.launcherai.ui.SearchBarConfig.ACTION_VOICE_SEARCH -> R.drawable.ic_bar_voice_search
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_ASSISTANT -> if (config.assistantIcon == "Gemini") R.drawable.ic_sparkle_ai else R.drawable.ic_bar_assistant
+                        com.example.launcherai.ui.SearchBarConfig.ACTION_ASSISTANT -> R.drawable.ic_bar_assistant
                         com.example.launcherai.ui.SearchBarConfig.ACTION_PLAY_STORE -> R.drawable.ic_bar_play_store
                         com.example.launcherai.ui.SearchBarConfig.ACTION_GOOGLE_APP -> R.drawable.ic_bar_logo_google_g
                         com.example.launcherai.ui.SearchBarConfig.ACTION_NOVA_SEARCH -> R.drawable.ic_bar_logo_nova_dots
@@ -701,15 +701,9 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 com.example.launcherai.ui.SearchBarConfig.ACTION_ASSISTANT -> {
-                    if (config.assistantIcon == "Gemini") {
-                        startActivity(Intent(this, NovaAiChatActivity::class.java))
-                    } else {
-                        try {
-                            startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
-                        } catch (_: Exception) {
-                            startActivity(Intent(this, NovaAiChatActivity::class.java))
-                        }
-                    }
+                    try {
+                        startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
+                    } catch (_: Exception) {}
                 }
 
                 com.example.launcherai.ui.SearchBarConfig.ACTION_PLAY_STORE -> {
@@ -872,7 +866,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<EditText>(R.id.etFeedSearch)?.setOnEditorActionListener { tv, _, _ ->
             val q = tv.text?.toString()?.trim().orEmpty()
             if (q.isNotEmpty()) {
-                startActivity(Intent(this, NovaAiChatActivity::class.java).putExtra("query", q))
+                try {
+                    val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
+                        putExtra(android.app.SearchManager.QUERY, q)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {}
             }
             true
         }
@@ -1021,7 +1020,6 @@ class MainActivity : AppCompatActivity() {
             gridShortcuts.removeAllViews()
             val allShortcuts = listOf(
                 Pair("Launcher Settings") { startActivity(Intent(this, com.example.launcherai.ui.LauncherSettingsActivity::class.java)) },
-                Pair("Launcher AI") { startActivity(Intent(this, NovaAiChatActivity::class.java)) },
                 Pair("App Drawer") { closeFeedPage(); openAppDrawer() },
                 Pair("Wallpaper") {
                     try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Set wallpaper")) } catch (_: Exception) {}
@@ -1221,9 +1219,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                     try {
                         startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
-                    } catch (_: Exception) {
-                        startActivity(Intent(this, NovaAiChatActivity::class.java))
-                    }
+                    } catch (_: Exception) {}
                 }
             }
 
@@ -1753,10 +1749,6 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     openAppDrawer(slowAnimation = true)
                 }
-            }
-            setOnLongClickListener {
-                startActivity(Intent(this@MainActivity, NovaAiChatActivity::class.java))
-                true
             }
         }
 
