@@ -619,11 +619,7 @@ class MainActivity : AppCompatActivity() {
                 else -> R.drawable.ic_bar_logo_nova_dots
             }
             setImageResource(logoRes)
-            if (config.isMonochrome || config.logoStyle == com.example.launcherai.ui.SearchBarConfig.LOGO_MAGNIFIER) {
-                setColorFilter(config.accentColor)
-            } else {
-                clearColorFilter()
-            }
+            setColorFilter(config.effectiveAccentColor())
         }
 
         actionsContainer?.let { container ->
@@ -659,11 +655,7 @@ class MainActivity : AppCompatActivity() {
                         layoutParams = LinearLayout.LayoutParams(btnSize, btnSize)
                         setPadding(pad, pad, pad, pad)
                         setImageResource(iconRes)
-                        if (config.isMonochrome) {
-                            setColorFilter(config.accentColor)
-                        } else {
-                            clearColorFilter()
-                        }
+                        setColorFilter(config.effectiveAccentColor())
                         val outValue = android.util.TypedValue()
                         theme.resolveAttribute(
                             android.R.attr.selectableItemBackgroundBorderless, outValue, true

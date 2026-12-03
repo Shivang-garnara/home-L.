@@ -102,10 +102,7 @@ class WorkspaceRepository(
      * and updates SharedPreferences & dockCapacityFlow.
      */
     suspend fun setDockCapacity(newCapacity: Int): GridChangeResult = withContext(Dispatchers.IO) {
-        val validCapacity = when (newCapacity) {
-            3, 7 -> newCapacity
-            else -> 5
-        }
+        val validCapacity = newCapacity.coerceIn(1, 12)
 
         if (validCapacity == _dockCapacityFlow.value) {
             return@withContext GridChangeResult.Success

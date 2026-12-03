@@ -40,6 +40,9 @@
     <string name="setup_placement_top">Top</string>
     <string name="setup_placement_bottom">Bottom</string>
     <string name="setup_placement_hidden">Hidden</string>
+    <string name="hs_placement_none">None</string>
+    <string name="hs_placement_widget">Widget</string>
+    <string name="hs_placement_persistent">Persistent</string>
 
     <!-- Setup App Drawer Screen -->
     <string name="setup_app_drawer_title">App Drawer</string>
@@ -149,7 +152,9 @@
     <string name="dock_label_size">Size</string>
     <string name="dock_background">Dock background</string>
     <string name="dock_icons">Dock icons</string>
+    <string name="dock_icons_title">Dock Icons</string>
     <string name="dock_pages">Dock pages</string>
+    <string name="dock_pages_title">Dock Pages</string>
     <string name="dock_display_as_overlay">Display as overlay</string>
     <string name="dock_display_as_overlay_desc">Position the dock at the top for easy access with swipe gestures.</string>
     <string name="dock_auto_close">Automatically close</string>
@@ -172,6 +177,11 @@
     <string name="color_brightness">Brightness</string>
     <string name="color_tab_surface">Surface</string>
     <string name="color_tab_text">Text</string>
+    <string name="color_text_contrast_notice">Colors may change to ensure better visibility across various backgrounds.</string>
+    <string name="color_minimum_contrast">Minimum contrast</string>
+    <string name="color_when_low_contrast">When low contrast</string>
+    <string name="color_low_contrast_adjust">Adjust</string>
+    <string name="color_low_contrast_ignore">Ignore</string>
     <string name="preview_app_phone">Phone</string>
     <string name="preview_app_messages">Messages</string>
     <string name="preview_app_browser">Browser</string>

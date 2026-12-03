@@ -235,7 +235,7 @@ class DockSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowDockLabelColor.setOnClickListener {
-            startActivity(Intent(this, DockColorActivity::class.java))
+            startActivity(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.DOCK))
         }
 
         binding.rowDockIconsCount.setOnClickListener { showDockIconsPopup() }
@@ -301,10 +301,8 @@ class DockSettingsActivity : AppCompatActivity() {
     }
 
     private fun showDockIconsPopup() {
-        val options = arrayOf("3", "4", "5", "7")
-        activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.layoutDockIconsBlocks, options) { chosen ->
-            val selectedCount = chosen.toIntOrNull() ?: 5
+        val dialog = DockIconsDialogFragment.newInstance(dockIconsCount)
+        dialog.setOnDockIconsSelectedListener { selectedCount ->
             lifecycleScope.launch {
                 val repository = (application as LauncherApplication).repository
                 val result = repository.setDockCapacity(selectedCount)
@@ -320,17 +318,18 @@ class DockSettingsActivity : AppCompatActivity() {
                 }
             }
         }
+        dialog.show(supportFragmentManager, DockIconsDialogFragment.TAG)
     }
 
     private fun showDockPagesPopup() {
-        val options = arrayOf("1", "2", "3", "4", "5")
-        activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDockPagesValue, options) { chosen ->
-            dockPagesCount = chosen.toIntOrNull() ?: 1
+        val dialog = DockIconsDialogFragment.newDockPagesInstance(dockPagesCount)
+        dialog.setOnDockIconsSelectedListener { selectedPages ->
+            dockPagesCount = selectedPages
             binding.tvDockPagesValue.text = dockPagesCount.toString()
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 .edit().putInt("key_dock_pages_count", dockPagesCount).apply()
         }
+        dialog.show(supportFragmentManager, DockIconsDialogFragment.TAG_PAGES)
     }
 
     private fun applyDockSettingsStyle() {
@@ -447,7 +446,7 @@ class DockSettingsActivity : AppCompatActivity() {
         val blockSize = (10f * density).toInt()
         val gap = (3f * density).toInt()
         val radius = 2f * density
-        for (i in 0 until dockIconsCount.coerceIn(1, 7)) {
+        for (i in 0 until dockIconsCount.coerceIn(1, 12)) {
             val block = View(this).apply {
                 layoutParams = LinearLayout.LayoutParams(blockSize, blockSize).apply {
                     if (i > 0) marginStart = gap

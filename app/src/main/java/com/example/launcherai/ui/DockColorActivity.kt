@@ -1,33 +1,65 @@
 package com.example.launcherai.ui
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.widget.TextViewCompat
 import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityDockColorBinding
 import kotlin.math.roundToInt
 
+/**
+ * Reusable Color Settings screen supporting Surface & Text tabs across targets
+ * (Dock, Home Screen, App Drawer, Folders).
+ */
 class DockColorActivity : AppCompatActivity() {
 
-    private enum class Tab { SURFACE, TEXT }
+    enum class ColorTarget(val key: String) {
+        DOCK("dock"),
+        HOME_SCREEN("home_screen"),
+        APP_DRAWER("app_drawer"),
+        FOLDERS("folders"),
+        SEARCH_BAR("search_bar");
+
+        companion object {
+            fun fromKey(key: String?): ColorTarget =
+                entries.firstOrNull { it.key == key } ?: DOCK
+        }
+    }
+
+    private enum class Tab { SURFACE, TEXT, ACCENT }
 
     private lateinit var binding: ActivityDockColorBinding
+    private var target: ColorTarget = ColorTarget.DOCK
     private var activeTab: Tab = Tab.SURFACE
     private var dockBgConfig: DockBackgroundConfig = DockBackgroundConfig()
-    private var dockLabelColor: Int = Color.WHITE
+    private var searchBarMode: String = SearchBarConfig.MODE_DESKTOP
+    private var searchBarConfig: SearchBarConfig? = null
+    private var surfaceColor: Int = Color.parseColor("#884725")
+    private var textColor: Int = Color.WHITE
+    private var accentColor: Int = Color.parseColor("#06B6D4")
+    private var textMinContrast: Int = 20
+    private var accentMinContrast: Int = 35
+    private var adjustLowContrast: Boolean = true
     private var updatingSlidersProgrammatically = false
     private val currentHsv = floatArrayOf(0f, 0f, 1f)
+    private var activePopup: PopupWindow? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_NovaDark)
@@ -41,6 +73,8 @@ class DockColorActivity : AppCompatActivity() {
             topInsetView = binding.headerContainer
         )
 
+        target = ColorTarget.fromKey(intent.getStringExtra(EXTRA_TARGET))
+        searchBarMode = intent.getStringExtra(EXTRA_SEARCH_BAR_MODE) ?: SearchBarConfig.MODE_DESKTOP
         loadState()
         setupListeners()
         applyTheme()
@@ -52,27 +86,125 @@ class DockColorActivity : AppCompatActivity() {
         applyTheme()
     }
 
-    private fun loadState() {
-        dockBgConfig = DockBackgroundConfig.load(this)
-        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-        dockLabelColor = prefs.getInt("key_dock_label_color", Color.WHITE)
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        super.onDestroy()
     }
 
-    private fun currentColor(): Int =
-        if (activeTab == Tab.SURFACE) dockBgConfig.color else dockLabelColor
+    private fun loadState() {
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        dockBgConfig = DockBackgroundConfig.load(this)
+        when (target) {
+            ColorTarget.DOCK -> {
+                surfaceColor = dockBgConfig.color
+                textColor = prefs.getInt("key_dock_label_color", Color.WHITE)
+                textMinContrast = prefs.getInt("key_dock_text_min_contrast", 20).coerceIn(20, 99)
+                adjustLowContrast = prefs.getBoolean("key_dock_low_contrast_adjust", true)
+            }
+            ColorTarget.HOME_SCREEN -> {
+                val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.HOME_SCREEN)
+                surfaceColor = style.surfaceColor
+                textColor = prefs.getInt("key_label_color", style.textColor)
+                textMinContrast = style.textMinContrast.coerceIn(20, 99)
+                adjustLowContrast = prefs.getBoolean("key_home_low_contrast_adjust", true)
+            }
+            ColorTarget.APP_DRAWER -> {
+                val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER)
+                surfaceColor = prefs.getInt("key_drawer_background_color", style.surfaceColor)
+                textColor = prefs.getInt("key_drawer_label_color", style.textColor)
+                textMinContrast = style.textMinContrast.coerceIn(20, 99)
+                adjustLowContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
+            }
+            ColorTarget.FOLDERS -> {
+                val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.FOLDERS)
+                surfaceColor = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_WINDOW_BG_COLOR, style.surfaceColor)
+                textColor = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_WINDOW_TEXT_COLOR, style.textColor)
+                textMinContrast = style.textMinContrast.coerceIn(20, 99)
+                adjustLowContrast = prefs.getBoolean("key_folder_low_contrast_adjust", true)
+            }
+            ColorTarget.SEARCH_BAR -> {
+                val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                val cfg = SearchBarConfig.load(searchPrefs, searchBarMode)
+                searchBarConfig = cfg
+                surfaceColor = cfg.surfaceColor
+                textColor = cfg.textColor
+                accentColor = cfg.accentColor
+                textMinContrast = cfg.textMinContrast.coerceIn(20, 99)
+                accentMinContrast = cfg.accentMinContrast.coerceIn(20, 99)
+                adjustLowContrast = prefs.getBoolean("key_search_bar_low_contrast_adjust", true)
+                binding.dockPreviewBar.visibility = View.GONE
+                binding.searchBarPreviewPill.visibility = View.VISIBLE
+                binding.tabAccent.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun currentColor(): Int = when (activeTab) {
+        Tab.SURFACE -> surfaceColor
+        Tab.TEXT -> textColor
+        Tab.ACCENT -> accentColor
+    }
 
     private fun applyColor(color: Int, syncSliders: Boolean = true) {
         val opaque = color or 0xFF000000.toInt()
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         if (activeTab == Tab.SURFACE) {
-            dockBgConfig = dockBgConfig.copy(color = opaque)
-            dockBgConfig.save(this)
+            surfaceColor = opaque
+            when (target) {
+                ColorTarget.DOCK -> {
+                    dockBgConfig = dockBgConfig.copy(color = opaque)
+                    dockBgConfig.save(this)
+                }
+                ColorTarget.HOME_SCREEN ->
+                    SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.HOME_SCREEN, opaque)
+                ColorTarget.APP_DRAWER ->
+                    SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
+                ColorTarget.FOLDERS ->
+                    SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.FOLDERS, opaque)
+                ColorTarget.SEARCH_BAR -> {
+                    val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                    val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(surfaceColor = opaque)
+                    searchBarConfig = updated
+                    SearchBarConfig.save(searchPrefs, updated)
+                }
+            }
+        } else if (activeTab == Tab.ACCENT) {
+            accentColor = opaque
+            if (target == ColorTarget.SEARCH_BAR) {
+                val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(accentColor = opaque)
+                searchBarConfig = updated
+                SearchBarConfig.save(searchPrefs, updated)
+            }
         } else {
-            dockLabelColor = opaque
-            getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                .edit().putInt("key_dock_label_color", opaque).apply()
+            textColor = opaque
+            when (target) {
+                ColorTarget.DOCK -> prefs.edit().putInt("key_dock_label_color", opaque).apply()
+                ColorTarget.HOME_SCREEN ->
+                    SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.HOME_SCREEN, opaque)
+                ColorTarget.APP_DRAWER ->
+                    SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
+                ColorTarget.FOLDERS ->
+                    SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.FOLDERS, opaque)
+                ColorTarget.SEARCH_BAR -> {
+                    val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                    val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(textColor = opaque)
+                    searchBarConfig = updated
+                    SearchBarConfig.save(searchPrefs, updated)
+                }
+            }
         }
         updatePreview()
-        refreshPalettes()
+        if (activeTab == Tab.SURFACE) {
+            refreshPalettes()
+        } else if (activeTab == Tab.ACCENT) {
+            refreshAccentPalettes()
+            refreshLowContrastPreviewStrips()
+        } else {
+            refreshTextContrastSwatches()
+            refreshLowContrastPreviewStrips()
+        }
         if (syncSliders) {
             syncCustomSlidersFromColor(opaque)
         } else {
@@ -84,14 +216,25 @@ class DockColorActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.tabSurface.setOnClickListener { selectTab(Tab.SURFACE) }
         binding.tabText.setOnClickListener { selectTab(Tab.TEXT) }
+        binding.tabAccent.setOnClickListener { selectTab(Tab.ACCENT) }
 
         binding.btnTransparencyMinus.setOnClickListener {
-            val next = (dockBgConfig.transparencyPercent - 5).coerceAtLeast(0)
+            val cur = if (target == ColorTarget.SEARCH_BAR) {
+                searchBarConfig?.transparencyPercent ?: 0
+            } else {
+                dockBgConfig.transparencyPercent
+            }
+            val next = (cur - 5).coerceAtLeast(0)
             binding.sbTransparency.progress = next
             saveTransparency(next)
         }
         binding.btnTransparencyPlus.setOnClickListener {
-            val next = (dockBgConfig.transparencyPercent + 5).coerceAtMost(100)
+            val cur = if (target == ColorTarget.SEARCH_BAR) {
+                searchBarConfig?.transparencyPercent ?: 0
+            } else {
+                dockBgConfig.transparencyPercent
+            }
+            val next = (cur + 5).coerceAtMost(100)
             binding.sbTransparency.progress = next
             saveTransparency(next)
         }
@@ -102,6 +245,39 @@ class DockColorActivity : AppCompatActivity() {
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
+
+        binding.btnMinContrastMinus.setOnClickListener {
+            val next = (textMinContrast - 5).coerceIn(20, 99)
+            saveMinContrast(next)
+        }
+        binding.btnMinContrastPlus.setOnClickListener {
+            val next = (textMinContrast + 5).coerceIn(20, 99)
+            saveMinContrast(next)
+        }
+        binding.sbMinContrast.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    saveMinContrast((progress + 20).coerceIn(20, 99))
+                }
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        binding.tvLowContrastMode.setOnClickListener { anchor ->
+            val options = arrayOf(
+                getString(R.string.color_low_contrast_adjust),
+                getString(R.string.color_low_contrast_ignore)
+            )
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosen ->
+                adjustLowContrast = chosen == getString(R.string.color_low_contrast_adjust)
+                binding.tvLowContrastMode.text = chosen
+                saveLowContrastMode()
+                refreshLowContrastPreviewStrips()
+                updatePreview()
+            }
+        }
 
         bindHsvControl(
             seekBar = binding.sbHue,
@@ -141,6 +317,49 @@ class DockColorActivity : AppCompatActivity() {
         )
     }
 
+    private fun saveMinContrast(delta: Int) {
+        textMinContrast = delta
+        binding.sbMinContrast.progress = (delta - 20).coerceIn(0, 79)
+        binding.tvMinContrastValue.text = "${delta}Δ"
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        when (target) {
+            ColorTarget.DOCK -> prefs.edit().putInt("key_dock_text_min_contrast", delta).apply()
+            ColorTarget.HOME_SCREEN ->
+                SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.HOME_SCREEN, delta)
+            ColorTarget.APP_DRAWER ->
+                SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, delta)
+            ColorTarget.FOLDERS ->
+                SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.FOLDERS, delta)
+            ColorTarget.SEARCH_BAR -> {
+                val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                val cfg = searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)
+                val updated = if (activeTab == Tab.ACCENT) {
+                    accentMinContrast = delta
+                    cfg.copy(accentMinContrast = delta.coerceIn(20, 50))
+                } else {
+                    cfg.copy(textMinContrast = delta.coerceIn(20, 50))
+                }
+                searchBarConfig = updated
+                SearchBarConfig.save(searchPrefs, updated)
+            }
+        }
+        refreshTextContrastSwatches()
+        refreshLowContrastPreviewStrips()
+        updatePreview()
+    }
+
+    private fun saveLowContrastMode() {
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        val key = when (target) {
+            ColorTarget.DOCK -> "key_dock_low_contrast_adjust"
+            ColorTarget.HOME_SCREEN -> "key_home_low_contrast_adjust"
+            ColorTarget.APP_DRAWER -> "key_drawer_low_contrast_adjust"
+            ColorTarget.FOLDERS -> "key_folder_low_contrast_adjust"
+            ColorTarget.SEARCH_BAR -> "key_search_bar_low_contrast_adjust"
+        }
+        prefs.edit().putBoolean(key, adjustLowContrast).apply()
+    }
+
     private fun bindHsvControl(
         seekBar: SeekBar,
         btnMinus: ImageView,
@@ -171,42 +390,113 @@ class DockColorActivity : AppCompatActivity() {
     }
 
     private fun saveTransparency(percent: Int) {
-        dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
-        dockBgConfig.save(this)
+        if (target == ColorTarget.SEARCH_BAR) {
+            val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+            val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode))
+                .copy(transparencyPercent = percent)
+            searchBarConfig = updated
+            SearchBarConfig.save(searchPrefs, updated)
+        } else {
+            dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
+            dockBgConfig.save(this)
+        }
         binding.tvTransparencyValue.text = "$percent%"
         updatePreview()
     }
 
     private fun selectTab(tab: Tab) {
         activeTab = tab
-        binding.layoutTransparencySection.visibility = if (tab == Tab.SURFACE) View.VISIBLE else View.GONE
-        binding.sbTransparency.progress = dockBgConfig.transparencyPercent
-        binding.tvTransparencyValue.text = "${dockBgConfig.transparencyPercent}%"
+        val isSurface = tab == Tab.SURFACE
+        binding.cardColorPicker.visibility = if (isSurface) View.VISIBLE else View.GONE
+        binding.cardTextContrast.visibility = if (!isSurface) View.VISIBLE else View.GONE
+        binding.layoutLowContrastSection.visibility = if (!isSurface) View.VISIBLE else View.GONE
+        binding.cardCustomColor.setPadding(
+            binding.cardCustomColor.paddingStart,
+            binding.cardCustomColor.paddingTop,
+            binding.cardCustomColor.paddingEnd,
+            if (isSurface) {
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._14sdp)
+            } else {
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp)
+            }
+        )
+
+        val currentTransparency = if (target == ColorTarget.SEARCH_BAR) {
+            searchBarConfig?.transparencyPercent ?: 0
+        } else {
+            dockBgConfig.transparencyPercent
+        }
+        binding.layoutTransparencySection.visibility =
+            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR)) View.VISIBLE else View.GONE
+        binding.sbTransparency.progress = currentTransparency
+        binding.tvTransparencyValue.text = "${currentTransparency}%"
+
+        val activeMinContrast = if (tab == Tab.ACCENT && target == ColorTarget.SEARCH_BAR) {
+            accentMinContrast
+        } else {
+            textMinContrast
+        }
+        binding.sbMinContrast.progress = (activeMinContrast - 20).coerceIn(0, 79)
+        binding.tvMinContrastValue.text = "${activeMinContrast}Δ"
+        binding.tvLowContrastMode.text = getString(
+            if (adjustLowContrast) R.string.color_low_contrast_adjust else R.string.color_low_contrast_ignore
+        )
+
+        binding.tvTextContrastNotice.visibility = if (tab == Tab.TEXT) View.VISIBLE else View.GONE
+        binding.layoutTextContrastSwatches.visibility = if (tab == Tab.TEXT) View.VISIBLE else View.GONE
+        binding.accentPalettesContainer.visibility = if (tab == Tab.ACCENT) View.VISIBLE else View.GONE
 
         updateTabVisuals()
-        refreshPalettes()
+        if (isSurface) {
+            refreshPalettes()
+        } else if (tab == Tab.ACCENT) {
+            refreshAccentPalettes()
+            refreshLowContrastPreviewStrips()
+        } else {
+            refreshTextContrastSwatches()
+            refreshLowContrastPreviewStrips()
+        }
         syncCustomSlidersFromColor(currentColor())
         updatePreview()
     }
 
     private fun updateTabVisuals() {
         val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
         val activeColor = if (resolved.isLight) resolved.accent else resolved.textPrimary
-        val inactiveColor = resolved.textSecondary
-        val activeTabBg = if (resolved.isDefaultDark) {
-            Color.parseColor("#1B1E27")
+        val inactiveColor = if (resolved.isDefaultDark) Color.parseColor("#847F95") else resolved.textSecondary
+        val activeFill = if (resolved.isDefaultDark) {
+            Color.argb(15, 255, 255, 255)
         } else {
-            resolved.cardFill
+            ColorUtils.setAlphaComponent(resolved.accent, 22)
+        }
+
+        fun makeActiveTabBg(): LayerDrawable {
+            val fill = GradientDrawable().apply { setColor(activeFill) }
+            val topLine = GradientDrawable().apply {
+                setColor(activeColor)
+                setSize(-1, (2f * density).toInt().coerceAtLeast(2))
+            }
+            return LayerDrawable(arrayOf(fill, topLine)).apply {
+                setLayerGravity(1, Gravity.TOP)
+            }
         }
 
         val isSurface = activeTab == Tab.SURFACE
-        binding.tabSurface.setBackgroundColor(if (isSurface) activeTabBg else Color.TRANSPARENT)
+        val isText = activeTab == Tab.TEXT
+        val isAccent = activeTab == Tab.ACCENT
+
+        binding.tabSurface.background = if (isSurface) makeActiveTabBg() else null
         binding.ivTabSurface.setColorFilter(if (isSurface) activeColor else inactiveColor)
         binding.tvTabSurface.setTextColor(if (isSurface) activeColor else inactiveColor)
 
-        binding.tabText.setBackgroundColor(if (!isSurface) activeTabBg else Color.TRANSPARENT)
-        binding.ivTabText.setColorFilter(if (!isSurface) activeColor else inactiveColor)
-        binding.tvTabText.setTextColor(if (!isSurface) activeColor else inactiveColor)
+        binding.tabText.background = if (isText) makeActiveTabBg() else null
+        binding.ivTabText.setColorFilter(if (isText) activeColor else inactiveColor)
+        binding.tvTabText.setTextColor(if (isText) activeColor else inactiveColor)
+
+        binding.tabAccent.background = if (isAccent) makeActiveTabBg() else null
+        binding.ivTabAccent.setColorFilter(if (isAccent) activeColor else inactiveColor)
+        binding.tvTabAccent.setTextColor(if (isAccent) activeColor else inactiveColor)
     }
 
     private fun refreshPalettes() {
@@ -224,6 +514,233 @@ class DockColorActivity : AppCompatActivity() {
         val selected = currentColor()
         populateCircleGrid(binding.gridActivePalette, activeColors, selected)
         populateCircleGrid(binding.gridFixedColors, FIGMA_FIXED_COLORS, selected)
+    }
+
+    private fun refreshTextContrastSwatches() {
+        val container = binding.layoutTextContrastSwatches
+        container.removeAllViews()
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+        val boxSize = (40 * density).toInt()
+        val poppinsMedium = ResourcesCompat.getFont(this, R.font.poppins_medium)
+        val selectedNoAlpha = textColor or 0xFF000000.toInt()
+        val swatchColors = intArrayOf(
+            Color.parseColor("#FFFFFF"),
+            Color.parseColor("#000000"),
+            Color.parseColor("#D4BBFF"),
+            Color.parseColor("#BD98FF"),
+            Color.parseColor("#A379F5")
+        )
+        val labels = arrayOf("50Δ", "50Δ", "40Δ", "30Δ", "20Δ")
+
+        swatchColors.forEachIndexed { idx, color ->
+            val isSelected = color == selectedNoAlpha
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener { applyColor(color) }
+            }
+
+            val boxFrame = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(boxSize, boxSize)
+                background = GradientDrawable().apply {
+                    cornerRadius = 6f * density
+                    setColor(color)
+                    setStroke(
+                        ((if (isSelected) 1.6f else 1f) * density).toInt(),
+                        if (isSelected) resolved.accent else Color.parseColor("#737373")
+                    )
+                }
+            }
+            if (isSelected) {
+                val check = ImageView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams((16 * density).toInt(), (16 * density).toInt(), Gravity.CENTER)
+                    setImageResource(R.drawable.ic_check)
+                    setColorFilter(if (ColorUtils.calculateLuminance(color) > 0.5) Color.BLACK else Color.WHITE)
+                }
+                boxFrame.addView(check)
+            }
+
+            val tvDelta = TextView(this).apply {
+                text = labels[idx]
+                textSize = 12f
+                typeface = poppinsMedium
+                gravity = Gravity.CENTER
+                setTextColor(resolved.textPrimary)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (4 * density).toInt() }
+            }
+
+            col.addView(boxFrame)
+            col.addView(tvDelta)
+            container.addView(col)
+        }
+    }
+
+    private fun refreshAccentPalettes() {
+        populateRoundedSquareGrid(
+            binding.gridAccentPalette,
+            FIGMA_ACCENT_PALETTE,
+            FIGMA_ACCENT_PALETTE_LABELS,
+            accentColor
+        )
+        populateRoundedSquareGrid(
+            binding.gridAccentFixedColors,
+            FIGMA_ACCENT_FIXED,
+            FIGMA_ACCENT_FIXED_LABELS,
+            accentColor
+        )
+    }
+
+    private fun populateRoundedSquareGrid(
+        grid: GridLayout,
+        colors: IntArray,
+        labels: Array<String>,
+        selectedColor: Int
+    ) {
+        grid.removeAllViews()
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+        val boxSize = (40 * density).toInt()
+        val pad = (4 * density).toInt()
+        val poppinsMedium = ResourcesCompat.getFont(this, R.font.poppins_medium)
+        val selectedNoAlpha = selectedColor or 0xFF000000.toInt()
+
+        colors.forEachIndexed { idx, rawColor ->
+            val color = rawColor or 0xFF000000.toInt()
+            val isSelected = color == selectedNoAlpha
+
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                }
+                setPadding(pad, pad, pad, pad)
+                setOnClickListener { applyColor(color) }
+            }
+
+            val boxFrame = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(boxSize, boxSize)
+                background = GradientDrawable().apply {
+                    cornerRadius = 6f * density
+                    setColor(color)
+                    setStroke(
+                        ((if (isSelected) 1.6f else 1f) * density).toInt(),
+                        if (isSelected) resolved.accent else Color.parseColor("#737373")
+                    )
+                }
+            }
+            if (isSelected) {
+                val check = ImageView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams((16 * density).toInt(), (16 * density).toInt(), Gravity.CENTER)
+                    setImageResource(R.drawable.ic_check)
+                    setColorFilter(if (ColorUtils.calculateLuminance(color) > 0.5) Color.BLACK else Color.WHITE)
+                }
+                boxFrame.addView(check)
+            }
+
+            val tvDelta = TextView(this).apply {
+                text = labels.getOrElse(idx) { "20Δ" }
+                textSize = 11f
+                typeface = poppinsMedium
+                gravity = Gravity.CENTER
+                setTextColor(resolved.textPrimary)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (3 * density).toInt() }
+            }
+
+            col.addView(boxFrame)
+            col.addView(tvDelta)
+            grid.addView(col)
+        }
+    }
+
+    private fun refreshLowContrastPreviewStrips() {
+        val container = binding.layoutLowContrastPreview
+        container.removeAllViews()
+        val poppinsSemiBold = ResourcesCompat.getFont(this, R.font.poppins_semi_bold)
+        val stripBgs = intArrayOf(
+            Color.parseColor("#FFFFFF"),
+            Color.parseColor("#B9B9B9"),
+            Color.parseColor("#777777"),
+            Color.parseColor("#3B3B3B"),
+            Color.parseColor("#000000")
+        )
+        val stripLabels = arrayOf("100", "75", "50", "25", "0")
+        val innerRadius = (
+            resources.getDimension(com.intuit.sdp.R.dimen._12sdp) -
+                resources.getDimension(com.intuit.sdp.R.dimen._1sdp)
+            ).coerceAtLeast(0f)
+
+        val density = resources.displayMetrics.density
+        val baseFgColor = if (activeTab == Tab.ACCENT) accentColor else textColor
+        val minDelta = if (activeTab == Tab.ACCENT) accentMinContrast else textMinContrast
+
+        stripBgs.forEachIndexed { idx, bgColor ->
+            val previewTextColor = if (adjustLowContrast) {
+                SearchBarConfig.resolveContrastColor(baseFgColor, bgColor, minDelta)
+            } else {
+                baseFgColor
+            }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                when (idx) {
+                    0 -> background = GradientDrawable().apply {
+                        setColor(bgColor)
+                        cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, innerRadius, innerRadius)
+                    }
+                    stripBgs.lastIndex -> background = GradientDrawable().apply {
+                        setColor(bgColor)
+                        cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, innerRadius, innerRadius, 0f, 0f)
+                    }
+                    else -> setBackgroundColor(bgColor)
+                }
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            }
+            if (activeTab == Tab.ACCENT) {
+                val sqSize = (21 * density).toInt()
+                val sq = View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(sqSize, sqSize)
+                    background = GradientDrawable().apply {
+                        cornerRadius = 3.15f * density
+                        setColor(previewTextColor)
+                        setStroke((0.84f * density).toInt().coerceAtLeast(1), Color.parseColor("#737373"))
+                    }
+                }
+                val tvNum = TextView(this).apply {
+                    text = stripLabels[idx]
+                    textSize = 13f
+                    typeface = poppinsSemiBold
+                    gravity = Gravity.CENTER
+                    setTextColor(previewTextColor)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (2 * density).toInt() }
+                }
+                cell.addView(sq)
+                cell.addView(tvNum)
+            } else {
+                val tvA = TextView(this).apply {
+                    text = "A\n${stripLabels[idx]}"
+                    textSize = 14f
+                    typeface = poppinsSemiBold
+                    gravity = Gravity.CENTER
+                    setTextColor(previewTextColor)
+                }
+                cell.addView(tvA)
+            }
+            container.addView(cell)
+        }
     }
 
     private fun populateCircleGrid(grid: GridLayout, colors: IntArray, selectedColor: Int) {
@@ -295,29 +812,35 @@ class DockColorActivity : AppCompatActivity() {
     private fun updateCustomSliderTrackColors(color: Int) {
         binding.tvCustomColorHex.text = String.format("#%06x", 0xFFFFFF and color)
         val density = resources.displayMetrics.density
+        val trackHeight = (6f * density).toInt().coerceAtLeast(2)
         val radius = 3f * density
+
+        fun makeTrack(colors: IntArray): LayerDrawable {
+            val grad = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors).apply {
+                cornerRadius = radius
+                setSize(-1, trackHeight)
+            }
+            return LayerDrawable(arrayOf(grad)).apply {
+                setId(0, android.R.id.background)
+                setLayerGravity(0, Gravity.CENTER_VERTICAL)
+            }
+        }
 
         val hueColors = intArrayOf(
             Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED
         )
-        binding.sbHue.progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, hueColors).apply {
-            cornerRadius = radius
-        }
+        binding.sbHue.progressDrawable = makeTrack(hueColors)
 
-        val pureHue = Color.HSVToColor(floatArrayOf(currentHsv[0], 1f, 1f))
-        binding.sbSaturation.progressDrawable = GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.DKGRAY, pureHue)
-        ).apply {
-            cornerRadius = radius
-        }
+        val satStart = Color.HSVToColor(floatArrayOf(currentHsv[0], 0f, currentHsv[2].coerceAtLeast(0.25f)))
+        val satEnd = Color.HSVToColor(floatArrayOf(currentHsv[0], 1f, currentHsv[2].coerceAtLeast(0.25f)))
+        binding.sbSaturation.progressDrawable = makeTrack(intArrayOf(satStart, satEnd))
 
-        binding.sbBrightness.progressDrawable = GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.BLACK, pureHue)
-        ).apply {
-            cornerRadius = radius
-        }
+        val valEnd = Color.HSVToColor(floatArrayOf(currentHsv[0], currentHsv[1], 1f))
+        binding.sbBrightness.progressDrawable = makeTrack(intArrayOf(Color.BLACK, valEnd))
+
+        binding.sbMinContrast.progressDrawable = makeTrack(
+            intArrayOf(Color.parseColor("#B3B3B3"), Color.WHITE)
+        )
     }
 
     private fun applyTheme() {
@@ -340,8 +863,10 @@ class DockColorActivity : AppCompatActivity() {
         binding.tvHeaderTitle.setTextColor(textPrimary)
 
         binding.cardColorPicker.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        binding.cardTextContrast.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         binding.cardCustomColor.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         binding.dividerColorCard.setBackgroundColor(resolved.cardStroke)
+        binding.dividerTextCard.setBackgroundColor(resolved.cardStroke)
         binding.dividerCustomColor.setBackgroundColor(resolved.cardStroke)
 
         binding.ivColorCardIcon.setColorFilter(textPrimary)
@@ -351,6 +876,12 @@ class DockColorActivity : AppCompatActivity() {
         binding.tvTransparencyLabel.setTextColor(textPrimary)
         binding.tvTransparencyValue.setTextColor(textPrimary)
 
+        binding.ivTextCardIcon.setColorFilter(textPrimary)
+        binding.tvTextCardTitle.setTextColor(textPrimary)
+        binding.tvTextContrastNotice.setTextColor(textSecondary)
+        binding.tvMinContrastLabel.setTextColor(textPrimary)
+        binding.tvMinContrastValue.setTextColor(textPrimary)
+
         binding.tvCustomColorTitle.setTextColor(textPrimary)
         binding.tvCustomColorHex.setTextColor(textSecondary)
         binding.tvHueLabel.setTextColor(textPrimary)
@@ -359,11 +890,17 @@ class DockColorActivity : AppCompatActivity() {
         binding.tvSaturationValue.setTextColor(textPrimary)
         binding.tvBrightnessLabel.setTextColor(textPrimary)
         binding.tvBrightnessValue.setTextColor(textPrimary)
+        binding.tvLowContrastLabel.setTextColor(textPrimary)
+        binding.tvLowContrastMode.setTextColor(textPrimary)
+        binding.tvLowContrastMode.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        TextViewCompat.setCompoundDrawableTintList(binding.tvLowContrastMode, ColorStateList.valueOf(textPrimary))
 
         val stepperTint = ColorUtils.setAlphaComponent(textPrimary, 128)
         listOf(
             binding.btnTransparencyMinus,
             binding.btnTransparencyPlus,
+            binding.btnMinContrastMinus,
+            binding.btnMinContrastPlus,
             binding.btnHueMinus,
             binding.btnHuePlus,
             binding.btnSaturationMinus,
@@ -383,20 +920,107 @@ class DockColorActivity : AppCompatActivity() {
     }
 
     private fun updatePreview() {
-        binding.dockPreviewBar.background = if (dockBgConfig.enabled) {
-            DockBackgroundDrawable(dockBgConfig, resources.displayMetrics.density)
+        if (target == ColorTarget.SEARCH_BAR) {
+            val cfg = searchBarConfig ?: return
+            val density = resources.displayMetrics.density
+            binding.searchBarPreviewPill.background = SearchBarConfig.buildBarBackground(cfg, density)
+            binding.searchBarPreviewPill.elevation = if (cfg.hasShadow) 6f * density else 0f
+
+            val logoRes = when (cfg.logoStyle) {
+                SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
+                SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
+                SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
+                else -> R.drawable.ic_bar_logo_nova_dots
+            }
+            val effectiveAccent = if (adjustLowContrast) {
+                cfg.effectiveAccentColor()
+            } else {
+                cfg.accentColor
+            }
+            binding.ivSearchPreviewLogo.setImageResource(logoRes)
+            binding.ivSearchPreviewLogo.setColorFilter(effectiveAccent)
+
+            binding.tvSearchPreviewHint.text = if (searchBarMode == SearchBarConfig.MODE_NOVA_NOW) "Search apps" else ""
+            binding.tvSearchPreviewHint.setTextColor(cfg.effectiveTextColor())
+
+            binding.containerSearchPreviewActions.removeAllViews()
+            if (searchBarMode != SearchBarConfig.MODE_NOVA_NOW) {
+                val iconSize = (20 * density).toInt()
+                val padEnd = (8 * density).toInt()
+                for (action in cfg.orderedActions) {
+                    if (!cfg.enabledActions.contains(action)) continue
+                    if (action == SearchBarConfig.ACTION_DATE) {
+                        val tv = TextView(this).apply {
+                            text = SearchBarConfig.formatDate(cfg.dateFormat)
+                            textSize = 11f
+                            setTextColor(cfg.effectiveTextColor())
+                            setPadding(padEnd, 0, 4, 0)
+                        }
+                        binding.containerSearchPreviewActions.addView(tv)
+                    } else {
+                        val res = when (action) {
+                            SearchBarConfig.ACTION_WEATHER -> R.drawable.ic_bar_weather
+                            SearchBarConfig.ACTION_VOICE_SEARCH -> R.drawable.ic_bar_voice_search
+                            SearchBarConfig.ACTION_ASSISTANT -> R.drawable.ic_bar_assistant
+                            SearchBarConfig.ACTION_PLAY_STORE -> R.drawable.ic_bar_play_store
+                            SearchBarConfig.ACTION_GOOGLE_APP -> R.drawable.ic_bar_logo_google_g
+                            SearchBarConfig.ACTION_NOVA_SEARCH -> R.drawable.ic_bar_logo_nova_dots
+                            SearchBarConfig.ACTION_APP_DRAWER -> R.drawable.ic_bar_app_drawer
+                            SearchBarConfig.ACTION_GOOGLE_LENS -> R.drawable.ic_bar_lens
+                            else -> R.drawable.ic_search
+                        }
+                        val iv = ImageView(this).apply {
+                            layoutParams = LinearLayout.LayoutParams(iconSize + padEnd, iconSize).apply {
+                                marginStart = (4 * density).toInt()
+                            }
+                            setImageResource(res)
+                            setColorFilter(effectiveAccent)
+                        }
+                        binding.containerSearchPreviewActions.addView(iv)
+                    }
+                }
+            }
+            return
+        }
+        if (target == ColorTarget.DOCK) {
+            binding.dockPreviewBar.background = if (dockBgConfig.enabled) {
+                DockBackgroundDrawable(dockBgConfig, resources.displayMetrics.density)
+            } else {
+                null
+            }
         } else {
-            null
+            binding.dockPreviewBar.setBackgroundColor(surfaceColor)
+        }
+        val effectiveText = if (adjustLowContrast) {
+            SearchBarConfig.resolveContrastColor(textColor, surfaceColor, textMinContrast)
+        } else {
+            textColor
         }
         listOf(
             binding.tvDockPrev1,
             binding.tvDockPrev2,
             binding.tvDockPrev3,
             binding.tvDockPrev4
-        ).forEach { it.setTextColor(dockLabelColor) }
+        ).forEach { it.setTextColor(effectiveText) }
     }
 
     companion object {
+        private const val EXTRA_TARGET = "extra_color_target"
+        private const val EXTRA_SEARCH_BAR_MODE = "extra_search_bar_mode"
+
+        fun createIntent(context: Context, target: ColorTarget): Intent {
+            return Intent(context, DockColorActivity::class.java).apply {
+                putExtra(EXTRA_TARGET, target.key)
+            }
+        }
+
+        fun createSearchBarIntent(context: Context, mode: String): Intent {
+            return Intent(context, DockColorActivity::class.java).apply {
+                putExtra(EXTRA_TARGET, ColorTarget.SEARCH_BAR.key)
+                putExtra(EXTRA_SEARCH_BAR_MODE, mode)
+            }
+        }
+
         private val FIGMA_SYSTEM_PALETTE = intArrayOf(
             Color.parseColor("#FFFBFF"), Color.parseColor("#FFEDE6"), Color.parseColor("#FFDCC9"),
             Color.parseColor("#FFB590"), Color.parseColor("#E7986F"), Color.parseColor("#C87E57"),
@@ -437,6 +1061,37 @@ class DockColorActivity : AppCompatActivity() {
             Color.parseColor("#3E008F"), Color.parseColor("#24005A"), Color.parseColor("#160040"),
             Color.parseColor("#777777"), Color.parseColor("#5E5E5E"), Color.parseColor("#474747"),
             Color.parseColor("#303030"), Color.parseColor("#1B1B1B"), Color.parseColor("#000000")
+        )
+
+        private val FIGMA_ACCENT_PALETTE = intArrayOf(
+            Color.parseColor("#FFDCC9"), Color.parseColor("#FFB590"), Color.parseColor("#E6996F"),
+            Color.parseColor("#E6996D"), Color.parseColor("#E6996F"),
+            Color.parseColor("#532202"), Color.parseColor("#351101")
+        )
+
+        private val FIGMA_ACCENT_PALETTE_LABELS = arrayOf(
+            "40Δ", "30Δ", "20Δ", "20Δ", "20Δ", "30Δ", "40Δ"
+        )
+
+        private val FIGMA_ACCENT_FIXED = intArrayOf(
+            Color.parseColor("#FCFCFC"), Color.parseColor("#FDEDEE"), Color.parseColor("#FFD8E0"),
+            Color.parseColor("#FFB3C0"), Color.parseColor("#FF859E"),
+            Color.parseColor("#FFFBF8"), Color.parseColor("#FFEED0"), Color.parseColor("#FFDF9A"),
+            Color.parseColor("#FABD00"), Color.parseColor("#D8A201"),
+            Color.parseColor("#F4FFEE"), Color.parseColor("#C7FFBE"), Color.parseColor("#94F98F"),
+            Color.parseColor("#78DD77"), Color.parseColor("#5CC05E"),
+            Color.parseColor("#FCFCFE"), Color.parseColor("#E8F1FF"), Color.parseColor("#D0E4FD"),
+            Color.parseColor("#9CCAFE"), Color.parseColor("#61B0FD"),
+            Color.parseColor("#FFFBFC"), Color.parseColor("#F8EDFE"), Color.parseColor("#ECDCFF"),
+            Color.parseColor("#D4BBFF"), Color.parseColor("#BD98FF")
+        )
+
+        private val FIGMA_ACCENT_FIXED_LABELS = arrayOf(
+            "49Δ", "45Δ", "40Δ", "30Δ", "20Δ",
+            "49Δ", "45Δ", "40Δ", "30Δ", "20Δ",
+            "49Δ", "45Δ", "40Δ", "30Δ", "20Δ",
+            "49Δ", "45Δ", "40Δ", "30Δ", "20Δ",
+            "49Δ", "45Δ", "40Δ", "30Δ", "20Δ"
         )
     }
 }

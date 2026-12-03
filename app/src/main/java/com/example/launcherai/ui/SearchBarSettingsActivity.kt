@@ -61,7 +61,8 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         binding = ActivitySearchBarSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(this, isLightTheme = resolved.isLight, transparentBars = false, hideNavigationBar = true)
         SystemBarHelper.applyStatusBarInsets(binding.root)
         prefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
         mode = intent.getStringExtra(EXTRA_MODE) ?: SearchBarConfig.MODE_DESKTOP
@@ -70,9 +71,9 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         binding.tvBarTitle.text = when (mode) {
-            SearchBarConfig.MODE_DRAWER -> "Drawer search bar"
-            SearchBarConfig.MODE_NOVA_NOW -> "Settings search bar"
-            else -> "Desktop search bar"
+            SearchBarConfig.MODE_DRAWER -> "Drawer Search Bar"
+            SearchBarConfig.MODE_NOVA_NOW -> "Settings Search Bar"
+            else -> "Desktop Search Bar"
         }
 
         setupWallpaperBackdrop()
@@ -83,6 +84,65 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         setupAdditionalActions()
         setupSearchInterface()
         refreshAllUi()
+        applySearchBarSettingsStyle(resolved)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::prefs.isInitialized) {
+            config = SearchBarConfig.load(prefs, mode)
+            refreshAllUi()
+        }
+    }
+
+    private fun applySearchBarSettingsStyle(resolved: SettingsCardStyleHelper.ResolvedStyle) {
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.layoutHeader.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvBarTitle.setTextColor(resolved.textPrimary)
+
+        listOf(
+            binding.rowPlacement,
+            binding.rowNovaNowEnable,
+            binding.cardColorsAccordion,
+            binding.cardTransparencyAndChecks,
+            binding.rowCornerRadius,
+            binding.cardLogoSelector,
+            binding.rowNovaSearchInterface,
+            binding.rowDirectlyUseGoogleApp
+        ).forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        }
+
+        binding.btnPlacementDropdown.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        binding.tvPlacementValue.setTextColor(resolved.textPrimary)
+        binding.ivColorRowIcon.setColorFilter(resolved.textPrimary)
+        binding.ivColorsChevron.setColorFilter(resolved.textPrimary)
+
+        val accentTint = android.content.res.ColorStateList.valueOf(resolved.accent)
+        binding.sbCornerRadius.progressTintList = accentTint
+
+        listOf(
+            binding.cbWireframe,
+            binding.cbShadow,
+            binding.cbMonochrome,
+            binding.cbDirectlyUseGoogle
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        listOf(
+            binding.indLogo0,
+            binding.indLogo1,
+            binding.indLogo2,
+            binding.indLogo3
+        ).forEach { it.setBackgroundColor(resolved.accent) }
+
+        listOf(
+            binding.tvSectionLogo,
+            binding.tvSectionAdditionalActions,
+            binding.tvSectionSearchInterface
+        ).forEach { it.setTextColor(resolved.textPrimary) }
     }
 
     private fun saveConfig() {
@@ -122,7 +182,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         } else {
             binding.rowPlacement.visibility = View.VISIBLE
             binding.rowNovaNowEnable.visibility = View.GONE
-            binding.sbCornerRadius.max = 22
+            binding.sbCornerRadius.max = 28
             if (mode == SearchBarConfig.MODE_DRAWER) {
                 binding.rowDirectlyUseGoogleApp.visibility = View.GONE
             }
@@ -131,28 +191,19 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                 if (mode == SearchBarConfig.MODE_DESKTOP) {
                     val labels = arrayOf("None", "Widget", "Dock (Above icons)", "Dock (Below icons)", "Persistent")
                     val values = arrayOf("NONE", "WIDGET", "DOCK_ABOVE", "DOCK_BELOW", "PERSISTENT")
-                    val curIdx = values.indexOf(config.placement).coerceAtLeast(3)
-                    AlertDialog.Builder(this)
-                        .setTitle("Placement")
-                        .setSingleChoiceItems(labels, curIdx) { dialog, idx ->
-                            config = config.copy(placement = values[idx])
-                            saveConfig()
-                            refreshPlacementLabel()
-                            dialog.dismiss()
-                        }
-                        .show()
+                    SetupDropdownPopup.show(this, binding.btnPlacementDropdown, labels) { chosen ->
+                        val idx = labels.indexOf(chosen).coerceAtLeast(0)
+                        config = config.copy(placement = values[idx])
+                        saveConfig()
+                        refreshPlacementLabel()
+                    }
                 } else {
                     val labels = arrayOf("None", "Top", "Bottom")
-                    val curIdx = labels.indexOfFirst { it.equals(config.placement, ignoreCase = true) }.coerceAtLeast(1)
-                    AlertDialog.Builder(this)
-                        .setTitle("Placement")
-                        .setSingleChoiceItems(labels, curIdx) { dialog, idx ->
-                            config = config.copy(placement = labels[idx])
-                            saveConfig()
-                            refreshPlacementLabel()
-                            dialog.dismiss()
-                        }
-                        .show()
+                    SetupDropdownPopup.show(this, binding.btnPlacementDropdown, labels) { chosen ->
+                        config = config.copy(placement = chosen)
+                        saveConfig()
+                        refreshPlacementLabel()
+                    }
                 }
             }
         }
@@ -163,12 +214,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     // =========================================================================
     private fun setupColorsAccordion() {
         binding.rowColorsHeader.setOnClickListener {
-            isColorsExpanded = !isColorsExpanded
-            binding.containerColorsExpanded.visibility = if (isColorsExpanded) View.VISIBLE else View.GONE
-            binding.ivColorsChevron.setImageResource(
-                if (isColorsExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
-            )
-            if (isColorsExpanded) rebuildPaletteGrids()
+            startActivity(DockColorActivity.createSearchBarIntent(this, mode))
         }
 
         binding.tabColorSurface.setOnClickListener { switchColorTab(TAB_SURFACE) }
@@ -201,14 +247,18 @@ class SearchBarSettingsActivity : AppCompatActivity() {
 
     private fun switchColorTab(tab: Int) {
         activeColorTab = tab
-        val activeColor = Color.parseColor("#6D3B68")
-        val inactiveColor = ContextCompat.getColor(this, R.color.nova_text_brown_secondary)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val activeColor = resolved.accent
+        val inactiveColor = resolved.textSecondary
 
         val tabs = arrayOf(binding.tabColorSurface, binding.tabColorText, binding.tabColorAccent)
         tabs.forEachIndexed { idx, tv ->
             val selected = idx == tab
             tv.setTextColor(if (selected) activeColor else inactiveColor)
-            tv.setBackgroundColor(if (selected) Color.parseColor("#D9CEEC") else Color.TRANSPARENT)
+            tv.setBackgroundColor(
+                if (selected) androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, 32)
+                else Color.TRANSPARENT
+            )
         }
         val showContrast = (tab == TAB_TEXT || tab == TAB_ACCENT)
         binding.rowMinimumContrast.visibility = if (showContrast) View.VISIBLE else View.GONE
@@ -281,9 +331,9 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                     shape = GradientDrawable.OVAL
                     setColor(color)
                     if (isSelected) {
-                        setStroke((3 * density).toInt(), Color.parseColor("#6D3B68"))
+                        setStroke((3 * density).toInt(), SettingsCardStyleHelper.resolve(this@SearchBarSettingsActivity).accent)
                     } else {
-                        setStroke((1 * density).toInt(), Color.parseColor("#33000000"))
+                        setStroke((1 * density).toInt(), Color.parseColor("#33FFFFFF"))
                     }
                 }
                 setOnClickListener { applyColorForActiveTab(color) }
@@ -310,7 +360,24 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     // TRANSPARENCY, WIREFRAME, SHADOW, CORNER RADIUS
     // =========================================================================
     private fun setupSlidersAndCheckboxes() {
-        // Transparency
+        // Transparency (Figma: white-gradient track with white thumb)
+        val density = resources.displayMetrics.density
+        val trackHeight = (5f * density).toInt().coerceAtLeast(2)
+        val transparencyTrack = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.parseColor("#33FFFFFF"), Color.WHITE)
+        ).apply {
+            cornerRadius = trackHeight / 2f
+            setSize(-1, trackHeight)
+        }
+        binding.sbTransparency.progressDrawable = android.graphics.drawable.LayerDrawable(
+            arrayOf(transparencyTrack)
+        ).apply {
+            setLayerHeight(0, trackHeight)
+            setLayerGravity(0, android.view.Gravity.CENTER_VERTICAL)
+        }
+        binding.sbTransparency.thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+
         binding.sbTransparency.progress = config.transparencyPercent
         binding.tvTransparencyValue.text = "${config.transparencyPercent}%"
         binding.sbTransparency.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -360,8 +427,9 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         }
 
         // Corner Radius
-        val maxRad = if (mode == SearchBarConfig.MODE_NOVA_NOW) 100 else 22
+        val maxRad = if (mode == SearchBarConfig.MODE_NOVA_NOW) 100 else 28
         val suffix = if (mode == SearchBarConfig.MODE_NOVA_NOW) "%" else "dp"
+        binding.sbCornerRadius.max = maxRad
         binding.sbCornerRadius.progress = config.cornerRadius.coerceIn(0, maxRad)
         binding.tvCornerRadiusValue.text = "${config.cornerRadius}$suffix"
         binding.sbCornerRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -392,7 +460,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             saveConfig()
         }
         binding.tvCornerRadiusValue.setOnClickListener {
-            showPrecisionNumberDialog("Corner radius", config.cornerRadius, 0, maxRad) { v ->
+            showPrecisionNumberDialog("Widget corner radius", config.cornerRadius, 0, maxRad) { v ->
                 config = config.copy(cornerRadius = v)
                 binding.sbCornerRadius.progress = v
                 binding.tvCornerRadiusValue.text = "$v$suffix"
@@ -431,6 +499,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             }
         }
 
+        binding.tvNovaSearchInterfaceTitle.text = "${getString(R.string.app_name)} Search"
         binding.cbMonochrome.isChecked = config.isMonochrome
         binding.cbMonochrome.setOnCheckedChangeListener { _, isChecked ->
             config = config.copy(isMonochrome = isChecked)
@@ -444,6 +513,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     private fun setupAdditionalActions() {
         val items = config.orderedActions.toMutableList()
         actionAdapter = AdditionalActionsAdapter(items)
+        binding.rvAdditionalActions.setHasFixedSize(false)
         binding.rvAdditionalActions.layoutManager = LinearLayoutManager(this)
         binding.rvAdditionalActions.adapter = actionAdapter
 
@@ -521,10 +591,11 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad)
         }
 
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val tvUnits = TextView(this).apply {
             text = "Units: ${config.weatherUnits}"
             textSize = 16f
-            setTextColor(ContextCompat.getColor(this@SearchBarSettingsActivity, R.color.nova_text_brown_primary))
+            setTextColor(resolved.textPrimary)
             setPadding(0, 12, 0, 12)
             setOnClickListener {
                 val next = if (config.weatherUnits == "Fahrenheit") "Celsius" else "Fahrenheit"
@@ -537,7 +608,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         val tvNotice = TextView(this).apply {
             text = "AccuWeather\nLauncherAI and AccuWeather's partnership provides weather information that clicks through to https://accuweather.com."
             textSize = 13f
-            setTextColor(ContextCompat.getColor(this@SearchBarSettingsActivity, R.color.nova_text_brown_secondary))
+            setTextColor(resolved.textSecondary)
             setPadding(0, 16, 0, 16)
         }
 
@@ -553,7 +624,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         val tvLocation = TextView(this).apply {
             text = "Location: ${config.weatherLocation} (Tap to toggle Auto/Manual)"
             textSize = 15f
-            setTextColor(ContextCompat.getColor(this@SearchBarSettingsActivity, R.color.nova_text_brown_primary))
+            setTextColor(resolved.textPrimary)
             setPadding(0, 18, 0, 8)
             setOnClickListener {
                 val next = if (config.weatherLocation == "Auto") "Manual" else "Auto"
@@ -629,10 +700,11 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshColorBadges() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
         binding.badgeColorPreview.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(config.surfaceColor)
-            setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#6D3B68"))
+            setStroke((1.5f * resources.displayMetrics.density).toInt(), resolved.accent)
         }
         binding.tvBadgeTt.setTextColor(config.effectiveTextColor())
         binding.viewBadgeAccentDot.background = GradientDrawable().apply {
@@ -661,11 +733,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             else -> R.drawable.ic_bar_logo_nova_dots
         }
         binding.ivPreviewLeftLogo.setImageResource(logoRes)
-        if (config.isMonochrome || config.logoStyle == SearchBarConfig.LOGO_MAGNIFIER) {
-            binding.ivPreviewLeftLogo.setColorFilter(config.effectiveAccentColor())
-        } else {
-            binding.ivPreviewLeftLogo.clearColorFilter()
-        }
+        binding.ivPreviewLeftLogo.setColorFilter(config.effectiveAccentColor())
 
         binding.tvPreviewHint.text = if (mode == SearchBarConfig.MODE_NOVA_NOW) "Search apps" else ""
         binding.tvPreviewHint.setTextColor(config.effectiveTextColor())
@@ -702,11 +770,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                             marginStart = (4 * density).toInt()
                         }
                         setImageResource(res)
-                        if (config.isMonochrome) {
-                            setColorFilter(config.accentColor)
-                        } else {
-                            clearColorFilter()
-                        }
+                        setColorFilter(config.effectiveAccentColor())
                     }
                     binding.containerPreviewActions.addView(iv)
                 }
@@ -752,6 +816,14 @@ class SearchBarSettingsActivity : AppCompatActivity() {
                 SearchBarConfig.ACTION_GOOGLE_LENS -> Quad("Google Lens", null, R.drawable.ic_bar_lens, false)
                 else -> Quad(key, null, R.drawable.ic_search, false)
             }
+
+            val resolved = SettingsCardStyleHelper.resolve(this@SearchBarSettingsActivity)
+            holder.itemView.background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
+            holder.tvTitle.setTextColor(resolved.textPrimary)
+            holder.tvSubtitle.setTextColor(resolved.textSecondary)
+            holder.btnGear.setColorFilter(resolved.textPrimary)
+            holder.ivHandle.setColorFilter(resolved.textPrimary)
+            holder.cbEnabled.background = SettingsCardStyleHelper.createCheckboxDrawable(this@SearchBarSettingsActivity, resolved)
 
             holder.tvTitle.text = title
             if (subtitle != null) {

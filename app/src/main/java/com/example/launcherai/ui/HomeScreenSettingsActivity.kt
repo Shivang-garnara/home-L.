@@ -217,6 +217,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         ).forEach { tv ->
             androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tv, chevronTint)
         }
+        binding.ivSearchBarPlacementSettings.setColorFilter(textPrimary)
 
         // Apply identical bg_ls_card styling to all setting cards in the ScrollView
         val scrollChild = (binding.root.getChildAt(2) as? android.widget.ScrollView)?.getChildAt(0) as? android.view.ViewGroup
@@ -278,11 +279,14 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
 
     private fun updateSearchBarPlacementUI() {
         binding.tvSearchBarPlacementSubtitle.text = when (searchBarPlacement) {
-            "NONE" -> "None"
-            "TOP" -> "Persistent (Top of screen)"
-            "DOCK_ABOVE" -> "Dock (Above icons)"
-            else -> "Dock (Below icons)"
+            "NONE" -> getString(R.string.hs_placement_none)
+            "WIDGET" -> getString(R.string.hs_placement_widget)
+            "PERSISTENT", "TOP" -> getString(R.string.hs_placement_persistent)
+            "DOCK_ABOVE" -> getString(R.string.setup_placement_dock_above)
+            else -> getString(R.string.setup_placement_dock_below)
         }
+        binding.ivSearchBarPlacementSettings.visibility =
+            if (searchBarPlacement == "NONE") View.GONE else View.VISIBLE
     }
 
     private fun updateAdvancedSectionUI() {
@@ -453,6 +457,15 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         // Search Placement Listener
         binding.rowSearchBarPlacement.setOnClickListener {
             showSearchBarPlacementDialog()
+        }
+        binding.tvSearchBarPlacementSubtitle.setOnClickListener {
+            showSearchBarPlacementDialog()
+        }
+        binding.ivSearchBarPlacementSettings.setOnClickListener {
+            val intent = android.content.Intent(this, SearchBarSettingsActivity::class.java).apply {
+                putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DESKTOP)
+            }
+            startActivity(intent)
         }
 
         // Scroll & Transitions Listeners
@@ -700,26 +713,16 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
 
     private fun showWallpaperScrollingDialog() {
         val options = arrayOf("On", "Off", "Reverse")
-        val currentIndex = when (wallpaperScroll) {
-            "OFF" -> 1
-            "REVERSE" -> 2
-            else -> 0
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Wallpaper scrolling")
-            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
-                wallpaperScroll = when (which) {
-                    1 -> "OFF"
-                    2 -> "REVERSE"
-                    else -> "ON"
-                }
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("key_wallpaper_scroll", wallpaperScroll).apply()
-                updateScrollSectionUI()
-                dialog.dismiss()
+        SetupDropdownPopup.show(this, binding.tvWallpaperScrollingValue, options) { selected ->
+            wallpaperScroll = when (selected) {
+                "Off" -> "OFF"
+                "Reverse" -> "REVERSE"
+                else -> "ON"
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("key_wallpaper_scroll", wallpaperScroll).apply()
+            updateScrollSectionUI()
+        }
     }
 
     private fun showWidgetCornerRadiusDialog() {
@@ -794,25 +797,22 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
     }
 
     private fun showSearchBarPlacementDialog() {
-        val options = arrayOf(
-            "None",
-            "Persistent (Top of screen)",
-            "Dock (Above icons)",
-            "Dock (Below icons)"
-        )
-        val values = arrayOf("NONE", "TOP", "DOCK_ABOVE", "DOCK_BELOW")
-        val currentIndex = values.indexOf(searchBarPlacement).coerceAtLeast(0)
+        val noneLabel = getString(R.string.hs_placement_none)
+        val widgetLabel = getString(R.string.hs_placement_widget)
+        val dockAboveLabel = getString(R.string.setup_placement_dock_above)
+        val dockBelowLabel = getString(R.string.setup_placement_dock_below)
+        val persistentLabel = getString(R.string.hs_placement_persistent)
 
-        AlertDialog.Builder(this)
-            .setTitle("Search bar placement")
-            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
-                searchBarPlacement = values[which]
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("key_search_bar_placement_home", searchBarPlacement).apply()
-                updateSearchBarPlacementUI()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        val options = arrayOf(noneLabel, widgetLabel, dockAboveLabel, dockBelowLabel, persistentLabel)
+        val values = arrayOf("NONE", "WIDGET", "DOCK_ABOVE", "DOCK_BELOW", "PERSISTENT")
+
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.show(this, binding.tvSearchBarPlacementSubtitle, options) { chosen ->
+            val index = options.indexOf(chosen).coerceAtLeast(0)
+            searchBarPlacement = values[index]
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("key_search_bar_placement_home", searchBarPlacement).apply()
+            updateSearchBarPlacementUI()
+        }
     }
 }
