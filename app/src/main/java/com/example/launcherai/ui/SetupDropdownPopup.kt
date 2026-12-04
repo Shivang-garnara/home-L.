@@ -38,17 +38,40 @@ object SetupDropdownPopup {
         options: Array<String>,
         onSelected: (String) -> Unit
     ): PopupWindow {
+        val resources = activity.resources
+        val poppinsMedium = ResourcesCompat.getFont(activity, R.font.poppins_medium)
+        val itemVerticalPadding = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._6sdp)
+        val textSizePx = resources.getDimension(com.intuit.ssp.R.dimen._13ssp)
+        return showViews(activity, anchor, options.size, { index, textColor ->
+            TextView(activity).apply {
+                text = options[index]
+                setTextColor(textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx)
+                typeface = poppinsMedium
+                includeFontPadding = false
+                maxLines = 1
+                setPadding(0, itemVerticalPadding, 0, itemVerticalPadding)
+            }
+        }) { index ->
+            onSelected(options[index])
+        }
+    }
+
+    fun showViews(
+        activity: Activity,
+        anchor: View,
+        itemCount: Int,
+        createView: (index: Int, textColor: Int) -> View,
+        onSelected: (index: Int) -> Unit
+    ): PopupWindow {
         val context = activity
         val resources = activity.resources
         val popupRoot = LayoutInflater.from(context)
             .inflate(R.layout.popup_setup_dropdown, null) as FrameLayout
         val popupCard = popupRoot.findViewById<LinearLayout>(R.id.popupCard)
 
-        val poppinsMedium = ResourcesCompat.getFont(context, R.font.poppins_medium)
-        val itemVerticalPadding = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._6sdp)
         val dividerHeight = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp)
         val dividerMargin = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._2sdp)
-        val textSizePx = resources.getDimension(com.intuit.ssp.R.dimen._13ssp)
         val isSetup = activity is SetupActivity
         val resolved = if (isSetup) null else SettingsCardStyleHelper.resolve(context)
         if (resolved == null || resolved.isDefaultDark) {
@@ -78,15 +101,8 @@ object SetupDropdownPopup {
 
         var maxItemWidth = 0
 
-        options.forEachIndexed { index, option ->
-            val itemView = TextView(context).apply {
-                text = option
-                setTextColor(textColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx)
-                typeface = poppinsMedium
-                includeFontPadding = false
-                maxLines = 1
-                setPadding(0, itemVerticalPadding, 0, itemVerticalPadding)
+        for (index in 0 until itemCount) {
+            val itemView = createView(index, textColor).apply {
                 measure(
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -95,7 +111,7 @@ object SetupDropdownPopup {
                     maxItemWidth = measuredWidth
                 }
                 setOnClickListener {
-                    onSelected(option)
+                    onSelected(index)
                     popupWindow.dismiss()
                 }
             }
@@ -107,7 +123,7 @@ object SetupDropdownPopup {
                 )
             )
 
-            if (index < options.lastIndex) {
+            if (index < itemCount - 1) {
                 val divider = View(context).apply {
                     setBackgroundColor(dividerColor)
                 }

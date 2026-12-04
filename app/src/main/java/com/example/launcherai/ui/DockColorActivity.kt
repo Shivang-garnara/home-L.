@@ -214,6 +214,7 @@ class DockColorActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnBack.setOnClickListener { finish() }
+        binding.tvCustomColorHex.setOnClickListener { showHexColorDialog() }
         binding.tabSurface.setOnClickListener { selectTab(Tab.SURFACE) }
         binding.tabText.setOnClickListener { selectTab(Tab.TEXT) }
         binding.tabAccent.setOnClickListener { selectTab(Tab.ACCENT) }
@@ -315,6 +316,129 @@ class DockColorActivity : AppCompatActivity() {
                 applyColor(Color.HSVToColor(currentHsv), syncSliders = false)
             }
         )
+    }
+
+    private fun showHexColorDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_hex_color, null)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+
+        val card = dialogView.findViewById<LinearLayout>(R.id.cardHexDialog)
+        val title = dialogView.findViewById<TextView>(R.id.tvHexDialogTitle)
+        val stepper = dialogView.findViewById<View>(R.id.layoutHexStepper)
+        val btnMinus = dialogView.findViewById<android.widget.ImageButton>(R.id.btnHexMinus)
+        val etHex = dialogView.findViewById<android.widget.EditText>(R.id.etHexValue)
+        val btnPlus = dialogView.findViewById<android.widget.ImageButton>(R.id.btnHexPlus)
+        val btnCancel = dialogView.findViewById<TextView>(R.id.btnHexCancel)
+        val btnOk = dialogView.findViewById<TextView>(R.id.btnHexOk)
+
+        card.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 20f * density
+            setColor(if (resolved.isDefaultDark) Color.parseColor("#1B1E27") else resolved.cardFill)
+            setStroke(
+                (1f * density).toInt().coerceAtLeast(1),
+                if (resolved.isDefaultDark) Color.parseColor("#2B2D36") else resolved.cardStroke
+            )
+        }
+        stepper.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(Color.TRANSPARENT)
+            setStroke(
+                (1f * density).toInt().coerceAtLeast(1),
+                if (resolved.isDefaultDark) Color.parseColor("#2B2D36") else resolved.cardStroke
+            )
+        }
+        val cancelFill = if (resolved.isDefaultDark) {
+            Color.parseColor("#173C49")
+        } else {
+            ColorUtils.setAlphaComponent(resolved.accent, 36)
+        }
+        btnCancel.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(cancelFill)
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
+        }
+        btnOk.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(resolved.accent)
+        }
+
+        title.setTextColor(resolved.textPrimary)
+        etHex.setTextColor(resolved.textPrimary)
+        btnCancel.setTextColor(resolved.textPrimary)
+        btnOk.setTextColor(if (ColorUtils.calculateLuminance(resolved.accent) > 0.5) Color.BLACK else Color.WHITE)
+        val stepperIconTint = ColorUtils.setAlphaComponent(resolved.textPrimary, 128)
+        btnMinus.setColorFilter(stepperIconTint)
+        btnPlus.setColorFilter(stepperIconTint)
+
+        fun parseHexOrCurrent(): Int {
+            val raw = etHex.text.toString().trim().removePrefix("#")
+            return if (raw.length == 6) {
+                try {
+                    Color.parseColor("#$raw")
+                } catch (_: IllegalArgumentException) {
+                    currentColor()
+                }
+            } else {
+                currentColor()
+            }
+        }
+
+        fun stepHexShade(delta: Int) {
+            val base = parseHexOrCurrent()
+            val r = (Color.red(base) + delta).coerceIn(0, 255)
+            val g = (Color.green(base) + delta).coerceIn(0, 255)
+            val b = (Color.blue(base) + delta).coerceIn(0, 255)
+            val next = Color.rgb(r, g, b)
+            val hexStr = String.format("%06x", 0xFFFFFF and next)
+            etHex.setText(hexStr)
+            etHex.setSelection(hexStr.length)
+        }
+
+        val initialHex = String.format("%06x", 0xFFFFFF and currentColor())
+        etHex.setText(initialHex)
+        etHex.setSelection(initialHex.length)
+
+        btnMinus.setOnClickListener { stepHexShade(-1) }
+        btnPlus.setOnClickListener { stepHexShade(1) }
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(dialogView)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnOk.setOnClickListener {
+            val raw = etHex.text.toString().trim().removePrefix("#")
+            if (raw.length == 6 || raw.length == 8) {
+                try {
+                    val parsed = Color.parseColor("#$raw")
+                    applyColor(parsed, syncSliders = true)
+                    dialog.dismiss()
+                } catch (_: IllegalArgumentException) {
+                    etHex.error = "Invalid hex"
+                }
+            } else {
+                etHex.error = "Enter 6 hex digits"
+            }
+        }
+
+        dialog.show()
+        dialog.window?.let { w ->
+            w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                w.setBackgroundBlurRadius(12)
+            }
+            w.setLayout(
+                (resources.displayMetrics.widthPixels - (32f * density).toInt()),
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
     }
 
     private fun saveMinContrast(delta: Int) {

@@ -8,6 +8,7 @@ import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
@@ -312,12 +313,13 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         binding.swInfiniteScroll.isChecked = infiniteScroll
 
         binding.tvPageIndicatorValue.text = when (pageIndicatorStyle) {
-            "LINE" -> "Line"
-            "NONE" -> "None"
-            else -> "Dots"
+            "LINE" -> "────"
+            "SCALE_DOTS" -> "• ● •"
+            "NONE" -> "Off"
+            else -> "• • •"
         }
         binding.viewPageIndicatorColorSwatch.backgroundTintList = android.content.res.ColorStateList.valueOf(pageIndicatorColor)
-        binding.viewPageIndicatorColorSwatch.visibility = if (pageIndicatorStyle == "NONE") View.GONE else View.VISIBLE
+        binding.viewPageIndicatorColorSwatch.visibility = View.GONE
     }
 
     private fun updateDockSubtitle() {
@@ -735,54 +737,362 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
     }
 
     private fun showTransitionEffectDialog() {
-        val effects = WorkspacePageTransformer.Effect.entries.toTypedArray()
-        val options = effects.map { it.displayName }.toTypedArray()
-        val currentEffect = WorkspacePageTransformer.Effect.fromString(transitionEffect)
-        val currentIndex = effects.indexOf(currentEffect).coerceAtLeast(0)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_transition_effect, null)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
 
-        AlertDialog.Builder(this)
-            .setTitle("Transition effect")
-            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
-                transitionEffect = effects[which].name
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("key_page_transition_effect", transitionEffect).apply()
-                updateScrollSectionUI()
-                dialog.dismiss()
+        val card = dialogView.findViewById<LinearLayout>(R.id.cardTransitionDialog)
+        val title = dialogView.findViewById<TextView>(R.id.tvTransitionDialogTitle)
+        val previewFrame = dialogView.findViewById<android.widget.FrameLayout>(R.id.frameTransitionPreview)
+        val pagesContainer = dialogView.findViewById<android.widget.FrameLayout>(R.id.containerTransitionPages)
+        val optionsContainer = dialogView.findViewById<LinearLayout>(R.id.containerTransitionOptions)
+        val btnCancel = dialogView.findViewById<TextView>(R.id.btnTransitionCancel)
+        val btnOk = dialogView.findViewById<TextView>(R.id.btnTransitionOk)
+
+        card.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 20f * density
+            setColor(if (resolved.isDefaultDark) Color.parseColor("#1B1E27") else resolved.cardFill)
+            setStroke(
+                (1f * density).toInt().coerceAtLeast(1),
+                if (resolved.isDefaultDark) Color.parseColor("#2B2D36") else resolved.cardStroke
+            )
+        }
+        previewFrame.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 10f * density
+            setColor(Color.parseColor("#141720"))
+        }
+        previewFrame.foreground = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 10f * density
+            setColor(Color.TRANSPARENT)
+            setStroke((1f * density).toInt().coerceAtLeast(1), Color.parseColor("#888888"))
+        }
+
+        val cancelFill = if (resolved.isDefaultDark) {
+            Color.parseColor("#173C49")
+        } else {
+            androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, 36)
+        }
+        btnCancel.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(cancelFill)
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
+        }
+        btnOk.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(resolved.accent)
+        }
+
+        title.setTextColor(resolved.textPrimary)
+        btnCancel.setTextColor(resolved.textPrimary)
+        btnOk.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.5) Color.BLACK else Color.WHITE
+        )
+
+        val dialogEffects = listOf(
+            WorkspacePageTransformer.Effect.NONE,
+            WorkspacePageTransformer.Effect.SIMPLE,
+            WorkspacePageTransformer.Effect.CUBE,
+            WorkspacePageTransformer.Effect.CARD_STACK,
+            WorkspacePageTransformer.Effect.TABLET,
+            WorkspacePageTransformer.Effect.REVOLVING_DOOR,
+            WorkspacePageTransformer.Effect.FLIP
+        )
+        var pendingEffect = WorkspacePageTransformer.Effect.fromString(transitionEffect)
+        if (pendingEffect !in dialogEffects) {
+            pendingEffect = WorkspacePageTransformer.Effect.SIMPLE
+        }
+
+        fun buildPreviewPage(isNoneLayout: Boolean): LinearLayout {
+            val padH = (10f * density).toInt()
+            val padV = (10f * density).toInt()
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                setPadding(padH, padV, padH, padV)
+
+                val sqColor = Color.parseColor("#D9D9D9")
+                val sqRadius = 3f * density
+                val sqSize = (22f * density).toInt()
+                val sqGap = (6f * density).toInt()
+
+                if (!isNoneLayout) {
+                    val widgetBar = View(this@HomeScreenSettingsActivity).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            (22f * density).toInt()
+                        )
+                        background = GradientDrawable().apply {
+                            cornerRadius = sqRadius
+                            setColor(sqColor)
+                        }
+                    }
+                    addView(widgetBar)
+                }
+
+                addView(View(this@HomeScreenSettingsActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 0, 1f)
+                })
+
+                val rowCount = if (isNoneLayout) 1 else 2
+                for (r in 0 until rowCount) {
+                    val row = LinearLayout(this@HomeScreenSettingsActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_HORIZONTAL
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            if (r > 0) topMargin = (6f * density).toInt()
+                        }
+                    }
+                    for (c in 0 until 4) {
+                        val sq = View(this@HomeScreenSettingsActivity).apply {
+                            layoutParams = LinearLayout.LayoutParams(sqSize, sqSize).apply {
+                                if (c > 0) marginStart = sqGap
+                            }
+                            background = GradientDrawable().apply {
+                                cornerRadius = sqRadius
+                                setColor(sqColor)
+                            }
+                        }
+                        row.addView(sq)
+                    }
+                    addView(row)
+                }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+
+        var pageA = buildPreviewPage(pendingEffect == WorkspacePageTransformer.Effect.NONE)
+        var pageB = buildPreviewPage(pendingEffect == WorkspacePageTransformer.Effect.NONE)
+        pagesContainer.addView(pageA)
+        pagesContainer.addView(pageB)
+
+        val transformer = WorkspacePageTransformer(pendingEffect)
+        val previewAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1400L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.REVERSE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+            addUpdateListener { anim ->
+                val p = anim.animatedValue as Float
+                val w = pagesContainer.width.toFloat()
+                if (w <= 0f) return@addUpdateListener
+
+                if (pendingEffect == WorkspacePageTransformer.Effect.NONE) {
+                    pageA.alpha = if (p < 0.5f) 1f else 0f
+                    pageB.alpha = if (p >= 0.5f) 1f else 0f
+                    pageA.translationX = 0f
+                    pageB.translationX = 0f
+                    pageA.rotationY = 0f
+                    pageB.rotationY = 0f
+                    pageA.scaleX = 1f
+                    pageA.scaleY = 1f
+                    pageB.scaleX = 1f
+                    pageB.scaleY = 1f
+                } else {
+                    transformer.effect = pendingEffect
+                    pageA.translationX = 0f
+                    pageB.translationX = 0f
+                    transformer.transformPage(pageA, -p)
+                    transformer.transformPage(pageB, 1f - p)
+                    pageA.translationX += (-p) * w
+                    pageB.translationX += (1f - p) * w
+                }
+            }
+        }
+
+        val radioIndicators = mutableListOf<View>()
+        val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
+        val radioSize = (20f * density).toInt()
+        val rowPadV = (7f * density).toInt()
+
+        fun makeRadioDrawable(selected: Boolean): android.graphics.drawable.Drawable {
+            if (!selected) {
+                return GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.TRANSPARENT)
+                    setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.parseColor("#AEAEAE"))
+                }
+            }
+            val outer = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.TRANSPARENT)
+                setStroke((1.5f * density).toInt().coerceAtLeast(1), resolved.accent)
+            }
+            val innerSize = (10f * density).toInt()
+            val inner = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(resolved.accent)
+                setSize(innerSize, innerSize)
+            }
+            return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner)).apply {
+                setLayerGravity(1, android.view.Gravity.CENTER)
+            }
+        }
+
+        fun refreshRadioSelection() {
+            dialogEffects.forEachIndexed { idx, effect ->
+                radioIndicators[idx].background = makeRadioDrawable(effect == pendingEffect)
+            }
+        }
+
+        dialogEffects.forEach { effect ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                setPadding(0, rowPadV, 0, rowPadV)
+                setOnClickListener {
+                    val wasNone = pendingEffect == WorkspacePageTransformer.Effect.NONE
+                    val isNowNone = effect == WorkspacePageTransformer.Effect.NONE
+                    pendingEffect = effect
+                    if (wasNone != isNowNone) {
+                        pagesContainer.removeAllViews()
+                        pageA = buildPreviewPage(isNowNone)
+                        pageB = buildPreviewPage(isNowNone)
+                        pagesContainer.addView(pageA)
+                        pagesContainer.addView(pageB)
+                    }
+                    refreshRadioSelection()
+                }
+            }
+
+            val label = TextView(this).apply {
+                text = effect.displayName
+                textSize = 15f
+                typeface = poppinsMedium
+                setTextColor(resolved.textPrimary)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val radio = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(radioSize, radioSize)
+            }
+            radioIndicators.add(radio)
+            row.addView(label)
+            row.addView(radio)
+            optionsContainer.addView(row)
+        }
+        refreshRadioSelection()
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .create()
+
+        dialog.setOnDismissListener { previewAnimator.cancel() }
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnOk.setOnClickListener {
+            transitionEffect = pendingEffect.name
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("key_page_transition_effect", transitionEffect).apply()
+            updateScrollSectionUI()
+            dialog.dismiss()
+        }
+
+        dialog.show()
+        dialog.window?.let { w ->
+            w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                w.setBackgroundBlurRadius(12)
+            }
+            w.setLayout(
+                (resources.displayMetrics.widthPixels - (32f * density).toInt()),
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        previewFrame.post { previewAnimator.start() }
     }
 
     private fun showPageIndicatorDialog() {
-        val options = arrayOf("Dots", "Line", "None", "Change Accent Color...")
-        AlertDialog.Builder(this)
-            .setTitle("Page indicator")
-            .setItems(options) { dialog, which ->
-                val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                when (which) {
-                    0 -> {
-                        pageIndicatorStyle = "DOTS"
-                        prefs.edit().putString("key_page_indicator_style", "DOTS").apply()
-                        updateScrollSectionUI()
+        val values = arrayOf("NONE", "DOTS", "SCALE_DOTS", "LINE")
+        val density = resources.displayMetrics.density
+        val padV = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._6sdp)
+        val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
+
+        fun makeDot(sizeDp: Float, color: Int): View = View(this).apply {
+            val px = (sizeDp * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(px, px)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+        }
+
+        activePopup?.dismiss()
+        activePopup = SetupDropdownPopup.showViews(
+            activity = this,
+            anchor = binding.pillPageIndicator,
+            itemCount = values.size,
+            createView = { index, textColor ->
+                when (index) {
+                    0 -> TextView(this).apply {
+                        text = "Off"
+                        setTextColor(textColor)
+                        textSize = 15f
+                        typeface = poppinsMedium
+                        includeFontPadding = false
+                        setPadding(0, padV, 0, padV)
                     }
-                    1 -> {
-                        pageIndicatorStyle = "LINE"
-                        prefs.edit().putString("key_page_indicator_style", "LINE").apply()
-                        updateScrollSectionUI()
+                    1 -> LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(0, padV, 0, padV)
+                        val gap = (6f * density).toInt()
+                        addView(makeDot(8f, textColor))
+                        addView(makeDot(8f, textColor).apply {
+                            (layoutParams as LinearLayout.LayoutParams).marginStart = gap
+                        })
+                        addView(makeDot(8f, textColor).apply {
+                            (layoutParams as LinearLayout.LayoutParams).marginStart = gap
+                        })
                     }
-                    2 -> {
-                        pageIndicatorStyle = "NONE"
-                        prefs.edit().putString("key_page_indicator_style", "NONE").apply()
-                        updateScrollSectionUI()
+                    2 -> LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(0, padV, 0, padV)
+                        val gap = (6f * density).toInt()
+                        addView(makeDot(8f, textColor))
+                        addView(makeDot(10f, textColor).apply {
+                            (layoutParams as LinearLayout.LayoutParams).marginStart = gap
+                        })
+                        addView(makeDot(8f, textColor).apply {
+                            (layoutParams as LinearLayout.LayoutParams).marginStart = gap
+                        })
                     }
-                    3 -> {
-                        showPageIndicatorColorDialog()
+                    else -> LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(0, padV + (4f * density).toInt(), 0, padV + (4f * density).toInt())
+                        addView(View(this@HomeScreenSettingsActivity).apply {
+                            layoutParams = LinearLayout.LayoutParams(
+                                (43f * density).toInt(),
+                                (2f * density).toInt().coerceAtLeast(2)
+                            )
+                            setBackgroundColor(textColor)
+                        })
                     }
                 }
-                dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        ) { index ->
+            pageIndicatorStyle = values[index]
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("key_page_indicator_style", pageIndicatorStyle).apply()
+            updateScrollSectionUI()
+        }
     }
 
     private fun showPageIndicatorColorDialog() {

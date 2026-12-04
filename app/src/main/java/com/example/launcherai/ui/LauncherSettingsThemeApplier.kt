@@ -34,7 +34,8 @@ object LauncherSettingsThemeApplier {
         DockSettingsActivity::class.java.name, // has its own fine-grained applier
         DockBackgroundSettingsActivity::class.java.name, // has its own fine-grained applier
         DockColorActivity::class.java.name, // has its own fine-grained applier
-        SearchBarSettingsActivity::class.java.name // has its own fine-grained applier
+        SearchBarSettingsActivity::class.java.name, // has its own fine-grained applier
+        AppDrawerSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(

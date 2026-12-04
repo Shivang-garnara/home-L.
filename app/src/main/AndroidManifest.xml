@@ -124,7 +124,7 @@
             android:name=".ui.AppDrawerSettingsActivity"
             android:exported="true"
             android:label="App drawer"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Drawer Groups (App Drawer Folders) Activity -->
         <activity

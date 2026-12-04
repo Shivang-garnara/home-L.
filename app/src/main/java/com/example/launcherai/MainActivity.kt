@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
                 val density = resources.displayMetrics.density
                 drawerTop.setPadding(
                     drawerTop.paddingLeft,
-                    (24 * density).toInt() + statusInsets.top,
+                    (12 * density).toInt(),
                     drawerTop.paddingRight,
                     drawerTop.paddingBottom
                 )
@@ -308,7 +308,7 @@ class MainActivity : AppCompatActivity() {
 
             layoutAppDrawerOverlay.setPadding(
                 layoutAppDrawerOverlay.paddingLeft,
-                layoutAppDrawerOverlay.paddingTop,
+                statusInsets.top,
                 layoutAppDrawerOverlay.paddingRight,
                 navInsets.bottom
             )
@@ -488,6 +488,7 @@ class MainActivity : AppCompatActivity() {
                 workspace.alpha = 1f
                 dockHotseat.alpha = 1f
                 etDrawerSearch.setText("")
+                updateSystemBarsForAppDrawer(isOpen = false)
             }
         }
     }
@@ -3024,6 +3025,7 @@ class MainActivity : AppCompatActivity() {
 
         // Auto-organize apps into Smart Folders automatically on App Drawer open
         viewModel.refreshInstalledApps()
+        updateSystemBarsForAppDrawer(isOpen = true)
 
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val animMode = prefs.getString("key_drawer_animation", "SLIDE") ?: "SLIDE"
@@ -3566,6 +3568,7 @@ class MainActivity : AppCompatActivity() {
                         layoutAppDrawerOverlay.scaleY = 1f
                         etDrawerSearch.setText("")
                         applyDrawerPlacementAndSettings()
+                        updateSystemBarsForAppDrawer(isOpen = false)
                     }.start()
                 workspace.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(240).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
@@ -3576,6 +3579,7 @@ class MainActivity : AppCompatActivity() {
                     layoutAppDrawerOverlay.visibility = View.GONE
                     etDrawerSearch.setText("")
                     applyDrawerPlacementAndSettings()
+                    updateSystemBarsForAppDrawer(isOpen = false)
                 }.start()
                 workspace.animate().alpha(1f).setDuration(200).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
@@ -3590,11 +3594,32 @@ class MainActivity : AppCompatActivity() {
                         layoutAppDrawerOverlay.translationY = 0f
                         etDrawerSearch.setText("")
                         applyDrawerPlacementAndSettings()
+                        updateSystemBarsForAppDrawer(isOpen = false)
                     }.start()
                 workspace.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(240).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
             }
         }
+    }
+
+    private fun updateSystemBarsForAppDrawer(isOpen: Boolean) {
+        if (!isOpen) {
+            applyLookFeelSettings()
+            return
+        }
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        val drawerBgColor = prefs.getInt("key_drawer_background_color", 0xFFF7F2EE.toInt())
+        val drawerBgAlpha = prefs.getInt("key_drawer_background_alpha", 0)
+        val alpha255 = (((100 - drawerBgAlpha) * 255) / 100).coerceIn(0, 255)
+        if (alpha255 < 128) {
+            applyLookFeelSettings()
+            return
+        }
+        val isLightBg = ColorUtils.calculateLuminance(drawerBgColor) > 0.5
+        val win = window ?: return
+        val controller = androidx.core.view.WindowCompat.getInsetsController(win, win.decorView)
+        controller.isAppearanceLightStatusBars = isLightBg
+        controller.isAppearanceLightNavigationBars = isLightBg
     }
 
     fun showUndoBar(item: WorkspaceResolvedItem) {
