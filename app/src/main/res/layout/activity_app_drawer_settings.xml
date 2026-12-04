@@ -146,7 +146,7 @@
                             android:layout_gravity="center"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Apps"
+                            android:text="@string/drawer_preview_apps_tab"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp" />
 
@@ -235,7 +235,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="2"
-                        android:text="App\nName"
+                        android:text="@string/drawer_preview_app_name_multiline"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_9ssp" />
                 </LinearLayout>
@@ -264,7 +264,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:text="Messages"
+                        android:text="@string/preview_app_messages"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_9ssp" />
                 </LinearLayout>
@@ -293,7 +293,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:text="Safari"
+                        android:text="@string/drawer_preview_safari"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_9ssp" />
                 </LinearLayout>
@@ -322,7 +322,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:text="Music"
+                        android:text="@string/drawer_preview_music"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_9ssp" />
                 </LinearLayout>
@@ -354,7 +354,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Layout"
+                android:text="@string/drawer_section_layout"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 
@@ -392,7 +392,7 @@
                         android:layout_centerVertical="true"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="125%"
+                        android:text="@string/drawer_default_icon_size"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_12ssp" />
                 </RelativeLayout>
@@ -463,7 +463,7 @@
                     android:layout_toStartOf="@id/cbDrawerMatchDesktopSize"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Match desktop size"
+                    android:text="@string/drawer_match_desktop_size"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -505,7 +505,7 @@
                         android:layout_centerVertical="true"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Label"
+                        android:text="@string/drawer_label"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -547,7 +547,7 @@
                             android:layout_centerVertical="true"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Size"
+                            android:text="@string/drawer_label_size"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_12ssp" />
 
@@ -566,7 +566,7 @@
                             android:paddingTop="@dimen/_6sdp"
                             android:paddingEnd="@dimen/_10sdp"
                             android:paddingBottom="@dimen/_6sdp"
-                            android:text="Condensed"
+                            android:text="@string/drawer_label_condensed"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp"
                             app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -673,7 +673,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Drawer grid"
+                        android:text="@string/drawer_grid_title"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -684,7 +684,7 @@
                         android:layout_marginTop="@dimen/_3sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="6 x 5"
+                        android:text="@string/drawer_default_grid"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -770,7 +770,7 @@
                     android:layout_toStartOf="@id/tvDrawerStyleValue"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="App Drawer Style"
+                    android:text="@string/drawer_style_title"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -789,7 +789,7 @@
                     android:paddingTop="@dimen/_6sdp"
                     android:paddingEnd="@dimen/_10sdp"
                     android:paddingBottom="@dimen/_6sdp"
-                    android:text="Vertical"
+                    android:text="@string/setup_drawer_style_vertical"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -815,7 +815,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Transition animation"
+                    android:text="@string/drawer_transition_animation"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -826,7 +826,7 @@
                     android:layout_marginTop="@dimen/_3sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Slide up"
+                    android:text="@string/drawer_anim_slide_up"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -854,7 +854,7 @@
                     android:layout_toStartOf="@id/llSearchBarActions"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Search bar placement"
+                    android:text="@string/drawer_search_bar_placement"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -890,7 +890,7 @@
                         android:paddingTop="@dimen/_6sdp"
                         android:paddingEnd="@dimen/_10sdp"
                         android:paddingBottom="@dimen/_6sdp"
-                        android:text="Top"
+                        android:text="@string/drawer_placement_top"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_11ssp"
                         app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -920,7 +920,7 @@
                     android:layout_toStartOf="@id/llTabBarActions"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Tab bar placement"
+                    android:text="@string/drawer_tab_bar_placement"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -956,7 +956,7 @@
                         android:paddingTop="@dimen/_6sdp"
                         android:paddingEnd="@dimen/_10sdp"
                         android:paddingBottom="@dimen/_6sdp"
-                        android:text="None"
+                        android:text="@string/drawer_placement_none"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_11ssp"
                         app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -991,7 +991,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Frequently used apps"
+                        android:text="@string/drawer_frequent_apps"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1002,7 +1002,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Display frequently used apps at the top for faster access."
+                        android:text="@string/drawer_frequent_apps_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1052,7 +1052,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Frequently used shortcuts"
+                        android:text="@string/drawer_frequent_shortcuts"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1063,7 +1063,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Display your most-used items at the top for quick access."
+                        android:text="@string/drawer_frequent_shortcuts_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1113,7 +1113,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Smart folders"
+                        android:text="@string/drawer_smart_folders"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1124,7 +1124,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Keep your app drawer neat with automatic app folders."
+                        android:text="@string/drawer_smart_folders_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1174,7 +1174,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Help improve folder"
+                        android:text="@string/drawer_help_improve_folder"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1185,7 +1185,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Share app categorization data to make the product better."
+                        android:text="@string/drawer_help_improve_folder_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1205,7 +1205,7 @@
                     android:paddingTop="@dimen/_6sdp"
                     android:paddingEnd="@dimen/_10sdp"
                     android:paddingBottom="@dimen/_6sdp"
-                    android:text="Don't send"
+                    android:text="@string/drawer_help_improve_dont_send"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -1234,7 +1234,7 @@
                     android:layout_toStartOf="@id/llOpenDrawerActions"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Open app drawer"
+                    android:text="@string/drawer_open_app_drawer"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -1270,7 +1270,7 @@
                         android:paddingTop="@dimen/_6sdp"
                         android:paddingEnd="@dimen/_10sdp"
                         android:paddingBottom="@dimen/_6sdp"
-                        android:text="Swipe"
+                        android:text="@string/drawer_open_mode_swipe"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_11ssp"
                         app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -1305,7 +1305,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Pull to search"
+                        android:text="@string/drawer_pull_to_search"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1316,7 +1316,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Open the search window with a downward swipe."
+                        android:text="@string/drawer_pull_to_search_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1366,7 +1366,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Show keyboard"
+                        android:text="@string/drawer_show_keyboard"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1377,7 +1377,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Display the keyboard instantly when the drawer opens."
+                        android:text="@string/drawer_show_keyboard_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1427,7 +1427,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Fast scrollbar"
+                        android:text="@string/drawer_fast_scrollbar"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1438,7 +1438,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Quickly browse apps alphabetically using a thumb slider."
+                        android:text="@string/drawer_fast_scrollbar_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1467,7 +1467,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Apps"
+                android:text="@string/drawer_section_apps"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 
@@ -1499,7 +1499,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Frequently used apps"
+                        android:text="@string/drawer_frequent_apps"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1510,7 +1510,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Show top row with predictive/recently used apps"
+                        android:text="@string/drawer_apps_frequent_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1560,7 +1560,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Drawer groups"
+                        android:text="@string/drawer_groups"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1571,7 +1571,7 @@
                         android:layout_marginTop="@dimen/_3sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Customize folders in the drawer"
+                        android:text="@string/drawer_groups_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1614,7 +1614,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Folders first"
+                        android:text="@string/drawer_folders_first"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1625,7 +1625,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Sort folders before apps in the app drawer"
+                        android:text="@string/drawer_folders_first_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1675,7 +1675,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Hide apps"
+                        android:text="@string/drawer_hide_apps"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1686,7 +1686,7 @@
                         android:layout_marginTop="@dimen/_3sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="None hidden"
+                        android:text="@string/drawer_hide_apps_none"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1708,7 +1708,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Horizontal scroll"
+                android:text="@string/drawer_section_horizontal_scroll"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 
@@ -1740,7 +1740,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Infinite scroll"
+                        android:text="@string/drawer_infinite_scroll"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1751,7 +1751,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Enable continuous scrolling across drawer pages."
+                        android:text="@string/drawer_infinite_scroll_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1789,7 +1789,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Transition effect"
+                    android:text="@string/drawer_transition_effect"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -1801,7 +1801,7 @@
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
                     android:lineSpacingExtra="@dimen/_2sdp"
-                    android:text="Apply smooth effects when navigating between pages."
+                    android:text="@string/drawer_transition_effect_desc"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -1813,7 +1813,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Advanced"
+                android:text="@string/drawer_section_advanced"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 
@@ -1845,7 +1845,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Automatically close"
+                        android:text="@string/drawer_auto_close"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1856,7 +1856,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Close the drawer instantly when launching an app."
+                        android:text="@string/drawer_auto_close_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1902,7 +1902,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Remember position"
+                        android:text="@string/drawer_remember_position"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1913,7 +1913,7 @@
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:text="Keep your current drawer position after screen lock or app launch."
+                        android:text="@string/drawer_remember_position_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>

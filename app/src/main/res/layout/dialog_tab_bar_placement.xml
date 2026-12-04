@@ -13,7 +13,7 @@
         android:fontFamily="@font/poppins_semi_bold"
         android:gravity="center"
         android:includeFontPadding="false"
-        android:text="Tab bar placement"
+        android:text="@string/drawer_tab_bar_placement"
         android:textColor="@color/white"
         android:textSize="@dimen/_15ssp" />
 
@@ -40,7 +40,7 @@
             android:layout_toStartOf="@id/tvTabTypeValue"
             android:fontFamily="@font/poppins_medium"
             android:includeFontPadding="false"
-            android:text="Tab type"
+            android:text="@string/drawer_tab_type"
             android:textColor="@color/white"
             android:textSize="@dimen/_13ssp" />
 
@@ -59,7 +59,7 @@
             android:paddingTop="@dimen/_6sdp"
             android:paddingEnd="@dimen/_10sdp"
             android:paddingBottom="@dimen/_6sdp"
-            android:text="Classic"
+            android:text="@string/drawer_tab_type_classic"
             android:textColor="@color/white"
             android:textSize="@dimen/_11ssp"
             app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -93,7 +93,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:includeFontPadding="false"
-                android:text="Isolate tabs"
+                android:text="@string/drawer_isolate_tabs"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_13ssp" />
 
@@ -104,7 +104,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:includeFontPadding="false"
                 android:lineSpacingExtra="@dimen/_2sdp"
-                android:text="Disable automatic tab switching during page swipes."
+                android:text="@string/drawer_isolate_tabs_desc"
                 android:textColor="@color/setup_text_secondary"
                 android:textSize="@dimen/_10ssp" />
         </LinearLayout>
@@ -129,7 +129,7 @@
         android:layout_marginTop="@dimen/_14sdp"
         android:fontFamily="@font/poppins_medium"
         android:includeFontPadding="false"
-        android:text="Menu action icons"
+        android:text="@string/drawer_menu_action_icons"
         android:textColor="#06B6D4"
         android:textSize="@dimen/_11ssp" />
 
@@ -151,7 +151,7 @@
             android:layout_centerVertical="true"
             android:fontFamily="@font/poppins_medium"
             android:includeFontPadding="false"
-            android:text="Search"
+            android:text="@string/drawer_action_search"
             android:textColor="@color/white"
             android:textSize="@dimen/_13ssp" />
 
@@ -186,7 +186,7 @@
             android:layout_centerVertical="true"
             android:fontFamily="@font/poppins_medium"
             android:includeFontPadding="false"
-            android:text="Play store"
+            android:text="@string/drawer_action_play_store"
             android:textColor="@color/white"
             android:textSize="@dimen/_13ssp" />
 
@@ -221,7 +221,7 @@
             android:layout_centerVertical="true"
             android:fontFamily="@font/poppins_medium"
             android:includeFontPadding="false"
-            android:text="Menu"
+            android:text="@string/drawer_action_menu"
             android:textColor="@color/white"
             android:textSize="@dimen/_13ssp" />
 

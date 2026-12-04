@@ -56,6 +56,8 @@ class DockColorActivity : AppCompatActivity() {
     private var accentColor: Int = Color.parseColor("#06B6D4")
     private var textMinContrast: Int = 20
     private var accentMinContrast: Int = 35
+    private var drawerTransparencyPercent: Int = 0
+    private var hasCustomDrawerAccent: Boolean = false
     private var adjustLowContrast: Boolean = true
     private var updatingSlidersProgrammatically = false
     private val currentHsv = floatArrayOf(0f, 0f, 1f)
@@ -113,8 +115,16 @@ class DockColorActivity : AppCompatActivity() {
                 val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER)
                 surfaceColor = prefs.getInt("key_drawer_background_color", style.surfaceColor)
                 textColor = prefs.getInt("key_drawer_label_color", style.textColor)
+                accentColor = style.accentColor
+                hasCustomDrawerAccent = style.hasCustomAccent
                 textMinContrast = style.textMinContrast.coerceIn(20, 99)
+                accentMinContrast = style.accentMinContrast.coerceIn(20, 99)
+                drawerTransparencyPercent = prefs.getInt("key_drawer_background_alpha", 0).coerceIn(0, 100)
                 adjustLowContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
+                binding.dockPreviewBar.visibility = View.GONE
+                binding.drawerPreviewContainer.visibility = View.VISIBLE
+                binding.viewDrawerPreviewOverlay.visibility = View.VISIBLE
+                binding.tabAccent.visibility = View.VISIBLE
             }
             ColorTarget.FOLDERS -> {
                 val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.FOLDERS)
@@ -176,6 +186,9 @@ class DockColorActivity : AppCompatActivity() {
                 val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(accentColor = opaque)
                 searchBarConfig = updated
                 SearchBarConfig.save(searchPrefs, updated)
+            } else if (target == ColorTarget.APP_DRAWER) {
+                hasCustomDrawerAccent = true
+                SurfaceStyleConfig.saveAccentColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
             }
         } else {
             textColor = opaque
@@ -220,20 +233,20 @@ class DockColorActivity : AppCompatActivity() {
         binding.tabAccent.setOnClickListener { selectTab(Tab.ACCENT) }
 
         binding.btnTransparencyMinus.setOnClickListener {
-            val cur = if (target == ColorTarget.SEARCH_BAR) {
-                searchBarConfig?.transparencyPercent ?: 0
-            } else {
-                dockBgConfig.transparencyPercent
+            val cur = when (target) {
+                ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
+                ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+                else -> dockBgConfig.transparencyPercent
             }
             val next = (cur - 5).coerceAtLeast(0)
             binding.sbTransparency.progress = next
             saveTransparency(next)
         }
         binding.btnTransparencyPlus.setOnClickListener {
-            val cur = if (target == ColorTarget.SEARCH_BAR) {
-                searchBarConfig?.transparencyPercent ?: 0
-            } else {
-                dockBgConfig.transparencyPercent
+            val cur = when (target) {
+                ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
+                ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+                else -> dockBgConfig.transparencyPercent
             }
             val next = (cur + 5).coerceAtMost(100)
             binding.sbTransparency.progress = next
@@ -248,11 +261,13 @@ class DockColorActivity : AppCompatActivity() {
         })
 
         binding.btnMinContrastMinus.setOnClickListener {
-            val next = (textMinContrast - 5).coerceIn(20, 99)
+            val cur = if (activeTab == Tab.ACCENT) accentMinContrast else textMinContrast
+            val next = (cur - 5).coerceIn(20, 99)
             saveMinContrast(next)
         }
         binding.btnMinContrastPlus.setOnClickListener {
-            val next = (textMinContrast + 5).coerceIn(20, 99)
+            val cur = if (activeTab == Tab.ACCENT) accentMinContrast else textMinContrast
+            val next = (cur + 5).coerceIn(20, 99)
             saveMinContrast(next)
         }
         binding.sbMinContrast.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -442,7 +457,11 @@ class DockColorActivity : AppCompatActivity() {
     }
 
     private fun saveMinContrast(delta: Int) {
-        textMinContrast = delta
+        if (activeTab == Tab.ACCENT) {
+            accentMinContrast = delta
+        } else {
+            textMinContrast = delta
+        }
         binding.sbMinContrast.progress = (delta - 20).coerceIn(0, 79)
         binding.tvMinContrastValue.text = "${delta}Δ"
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
@@ -450,8 +469,13 @@ class DockColorActivity : AppCompatActivity() {
             ColorTarget.DOCK -> prefs.edit().putInt("key_dock_text_min_contrast", delta).apply()
             ColorTarget.HOME_SCREEN ->
                 SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.HOME_SCREEN, delta)
-            ColorTarget.APP_DRAWER ->
-                SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, delta)
+            ColorTarget.APP_DRAWER -> {
+                if (activeTab == Tab.ACCENT) {
+                    SurfaceStyleConfig.saveAccentMinContrast(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, delta)
+                } else {
+                    SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, delta)
+                }
+            }
             ColorTarget.FOLDERS ->
                 SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.FOLDERS, delta)
             ColorTarget.SEARCH_BAR -> {
@@ -514,15 +538,25 @@ class DockColorActivity : AppCompatActivity() {
     }
 
     private fun saveTransparency(percent: Int) {
-        if (target == ColorTarget.SEARCH_BAR) {
-            val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
-            val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode))
-                .copy(transparencyPercent = percent)
-            searchBarConfig = updated
-            SearchBarConfig.save(searchPrefs, updated)
-        } else {
-            dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
-            dockBgConfig.save(this)
+        when (target) {
+            ColorTarget.SEARCH_BAR -> {
+                val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode))
+                    .copy(transparencyPercent = percent)
+                searchBarConfig = updated
+                SearchBarConfig.save(searchPrefs, updated)
+            }
+            ColorTarget.APP_DRAWER -> {
+                drawerTransparencyPercent = percent.coerceIn(0, 100)
+                getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt("key_drawer_background_alpha", drawerTransparencyPercent)
+                    .apply()
+            }
+            else -> {
+                dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
+                dockBgConfig.save(this)
+            }
         }
         binding.tvTransparencyValue.text = "$percent%"
         updatePreview()
@@ -545,17 +579,21 @@ class DockColorActivity : AppCompatActivity() {
             }
         )
 
-        val currentTransparency = if (target == ColorTarget.SEARCH_BAR) {
-            searchBarConfig?.transparencyPercent ?: 0
-        } else {
-            dockBgConfig.transparencyPercent
+        val currentTransparency = when (target) {
+            ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
+            ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+            else -> dockBgConfig.transparencyPercent
         }
         binding.layoutTransparencySection.visibility =
-            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR)) View.VISIBLE else View.GONE
+            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER)) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
         binding.sbTransparency.progress = currentTransparency
         binding.tvTransparencyValue.text = "${currentTransparency}%"
 
-        val activeMinContrast = if (tab == Tab.ACCENT && target == ColorTarget.SEARCH_BAR) {
+        val activeMinContrast = if (tab == Tab.ACCENT && (target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER)) {
             accentMinContrast
         } else {
             textMinContrast
@@ -1103,6 +1141,132 @@ class DockColorActivity : AppCompatActivity() {
                         binding.containerSearchPreviewActions.addView(iv)
                     }
                 }
+            }
+            return
+        }
+        if (target == ColorTarget.APP_DRAWER) {
+            val density = resources.displayMetrics.density
+            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            val alpha255 = (((100 - drawerTransparencyPercent) * 255) / 100).coerceIn(0, 255)
+            binding.viewDrawerPreviewOverlay.setBackgroundColor(
+                ColorUtils.setAlphaComponent(surfaceColor, alpha255)
+            )
+
+            val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+            val searchCfg = SearchBarConfig.load(searchPrefs, SearchBarConfig.MODE_DRAWER)
+            val searchSurface = if (searchCfg.surfaceColor != 0) searchCfg.surfaceColor else Color.parseColor("#A379F5")
+            val searchAccent = if (searchCfg.accentColor != 0) searchCfg.accentColor else Color.WHITE
+            binding.llDrawerPreviewSearchBar.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 500f * density
+                setColor(searchSurface)
+            }
+            binding.ivDrawerPreviewSearchLogo.setColorFilter(searchAccent)
+            binding.ivDrawerPreviewSearchMic.setColorFilter(searchAccent)
+            binding.ivDrawerPreviewSearchSun.setColorFilter(searchAccent)
+
+            val effectiveText = if (adjustLowContrast) {
+                SearchBarConfig.resolveContrastColor(textColor, surfaceColor, textMinContrast)
+            } else {
+                textColor
+            }
+            val effectiveAccent = if (adjustLowContrast) {
+                SearchBarConfig.resolveContrastColor(accentColor, surfaceColor, accentMinContrast)
+            } else {
+                accentColor
+            }
+
+            // Tab bar Classic vs Bubble + menu action icons
+            val tabType = prefs.getString("key_drawer_tab_type", "Classic") ?: "Classic"
+            val isBubble = tabType.equals("Bubble", ignoreCase = true)
+            if (isBubble) {
+                val bubbleColor = if (hasCustomDrawerAccent) effectiveAccent else searchSurface
+                binding.flDrawerPreviewTabPill.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 500f * density
+                    setColor(bubbleColor)
+                }
+                binding.tvDrawerPreviewTabLabel.setTextColor(
+                    if (ColorUtils.calculateLuminance(bubbleColor) > 0.65) Color.BLACK else Color.WHITE
+                )
+                binding.viewDrawerPreviewTabClassicIndicator.visibility = View.GONE
+                binding.viewDrawerPreviewTabClassicDivider.visibility = View.GONE
+            } else {
+                binding.flDrawerPreviewTabPill.background = null
+                binding.tvDrawerPreviewTabLabel.setTextColor(effectiveText)
+                binding.viewDrawerPreviewTabClassicIndicator.setBackgroundColor(
+                    if (hasCustomDrawerAccent) effectiveAccent else Color.parseColor("#06B6D4")
+                )
+                binding.viewDrawerPreviewTabClassicDivider.setBackgroundColor(
+                    ColorUtils.setAlphaComponent(effectiveText, 0x55)
+                )
+                binding.viewDrawerPreviewTabClassicIndicator.visibility = View.VISIBLE
+                binding.viewDrawerPreviewTabClassicDivider.visibility = View.VISIBLE
+            }
+
+            val tabActionSearch = prefs.getBoolean("key_drawer_tab_action_search", true)
+            val tabActionPlayStore = prefs.getBoolean("key_drawer_tab_action_play_store", false)
+            val tabActionMenu = prefs.getBoolean("key_drawer_tab_action_menu", false)
+            binding.ivDrawerTabPreviewSearch.setColorFilter(effectiveText)
+            binding.ivDrawerTabPreviewPlayStore.setColorFilter(effectiveText)
+            binding.ivDrawerTabPreviewMenu.setColorFilter(effectiveText)
+            binding.ivDrawerTabPreviewSearch.visibility = if (tabActionSearch) View.VISIBLE else View.GONE
+            binding.ivDrawerTabPreviewPlayStore.visibility = if (tabActionPlayStore) View.VISIBLE else View.GONE
+            binding.ivDrawerTabPreviewMenu.visibility = if (tabActionMenu) View.VISIBLE else View.GONE
+            binding.llDrawerPreviewTabActions.visibility =
+                if (tabActionSearch || tabActionPlayStore || tabActionMenu) View.VISIBLE else View.GONE
+
+            // Reorder Search bar & Tab bar inside drawerPreviewContainer based on Top / Bottom / None
+            var searchPlacement = prefs.getString("key_search_bar_placement_drawer", "Top") ?: "Top"
+            if (searchPlacement.equals("Hidden", ignoreCase = true)) searchPlacement = "None"
+            val tabPlacement = prefs.getString("key_drawer_tab_bar_placement", "None") ?: "None"
+
+            val showSearchTop = searchPlacement.equals("Top", ignoreCase = true)
+            val showSearchBottom = searchPlacement.equals("Bottom", ignoreCase = true)
+            val showTabTop = tabPlacement.equals("Top", ignoreCase = true)
+            val showTabBottom = tabPlacement.equals("Bottom", ignoreCase = true)
+
+            val previewParent = binding.drawerPreviewContainer
+            val searchView = binding.llDrawerPreviewSearchBar
+            val tabView = binding.llDrawerPreviewTabBar
+            val iconsView = binding.rowDrawerPreviewIcons
+
+            searchView.visibility = if (showSearchTop || showSearchBottom) View.VISIBLE else View.GONE
+            tabView.visibility = if (showTabTop || showTabBottom) View.VISIBLE else View.GONE
+
+            previewParent.removeAllViews()
+            if (showSearchTop) previewParent.addView(searchView)
+            if (showTabTop) previewParent.addView(tabView)
+            previewParent.addView(iconsView)
+            if (showTabBottom) previewParent.addView(tabView)
+            if (showSearchBottom) previewParent.addView(searchView)
+
+            val gapPx = (10f * density).toInt()
+            (searchView.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                topMargin = if (showSearchBottom) gapPx else 0
+                bottomMargin = if (showSearchTop && showTabTop) gapPx else 0
+                searchView.layoutParams = this
+            }
+            (tabView.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                topMargin = if (showTabBottom) gapPx else 0
+                bottomMargin = 0
+                tabView.layoutParams = this
+            }
+            (iconsView.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                topMargin = if (showSearchTop || showTabTop) gapPx else 0
+                bottomMargin = 0
+                iconsView.layoutParams = this
+            }
+
+            val labelVisible = prefs.getBoolean("key_drawer_label_visible", true)
+            listOf(
+                binding.tvDrawerPrev1,
+                binding.tvDrawerPrev2,
+                binding.tvDrawerPrev3,
+                binding.tvDrawerPrev4
+            ).forEach { tv ->
+                tv.visibility = if (labelVisible) View.VISIBLE else View.GONE
+                tv.setTextColor(effectiveText)
             }
             return
         }

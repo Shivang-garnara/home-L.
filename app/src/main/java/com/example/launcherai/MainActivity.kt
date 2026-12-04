@@ -3152,24 +3152,43 @@ class MainActivity : AppCompatActivity() {
         val searchContainer = findViewById<View>(R.id.barDrawerSearchContainer) ?: return
         val drawerLayout = findViewById<LinearLayout>(R.id.layoutAppDrawerOverlay) ?: return
 
+        // Apply App drawer Surface Style (Surface, Text, Accent + contrast adjustment)
+        val drawerSurfaceStyle = com.example.launcherai.ui.SurfaceStyleConfig.loadSurfaceStyle(
+            this,
+            com.example.launcherai.ui.SurfaceStyleConfig.SurfaceId.APP_DRAWER
+        )
+        val adjustDrawerContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
+
         // Apply drawer background color and transparency (Nova drawer_background_color / drawer_background_alpha)
-        val drawerBgColor = prefs.getInt("key_drawer_background_color", 0xFFF7F2EE.toInt())
+        val drawerBgColor = prefs.getInt("key_drawer_background_color", drawerSurfaceStyle.surfaceColor)
         val drawerBgAlpha = prefs.getInt("key_drawer_background_alpha", 0)
         val alpha255 = (((100 - drawerBgAlpha) * 255) / 100).coerceIn(0, 255)
         val compositeDrawerBg = ColorUtils.setAlphaComponent(drawerBgColor, alpha255)
         drawerLayout.setBackgroundColor(compositeDrawerBg)
 
-        // Apply fast scroll accent color
-        val fastScrollColor = prefs.getInt("key_drawer_fastscroll_color", 0xFFD54526.toInt())
-        fastScroller.setAccentColor(fastScrollColor)
+        val rawDrawerText = prefs.getInt("key_drawer_label_color", drawerSurfaceStyle.textColor)
+        val drawerTextCol = if (adjustDrawerContrast) {
+            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+                rawDrawerText,
+                drawerBgColor,
+                drawerSurfaceStyle.textMinContrast
+            )
+        } else {
+            rawDrawerText
+        }
+        val rawDrawerAccent = prefs.getInt("key_drawer_fastscroll_color", drawerSurfaceStyle.accentColor)
+        val drawerAccentCol = if (adjustDrawerContrast) {
+            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+                rawDrawerAccent,
+                drawerBgColor,
+                drawerSurfaceStyle.accentMinContrast
+            )
+        } else {
+            rawDrawerAccent
+        }
 
-        // Apply App drawer Surface Style to fixed chips (LauncherAI Settings, + Folder) & headers
-        val drawerSurfaceStyle = com.example.launcherai.ui.SurfaceStyleConfig.loadSurfaceStyle(
-            this,
-            com.example.launcherai.ui.SurfaceStyleConfig.SurfaceId.APP_DRAWER
-        )
-        val drawerTextCol = drawerSurfaceStyle.effectiveTextColor()
-        val drawerAccentCol = drawerSurfaceStyle.effectiveAccentColor()
+        // Apply fast scroll accent color
+        fastScroller.setAccentColor(drawerAccentCol)
         val chipInactiveFill = ColorUtils.blendARGB(
             drawerBgColor,
             drawerTextCol,

@@ -90,7 +90,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="Phone"
+                    android:text="@string/preview_app_phone"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp" />
             </LinearLayout>
@@ -118,7 +118,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="Messages"
+                    android:text="@string/preview_app_messages"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp" />
             </LinearLayout>
@@ -146,7 +146,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="Browser"
+                    android:text="@string/preview_app_browser"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp" />
             </LinearLayout>
@@ -174,7 +174,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="Camera"
+                    android:text="@string/preview_app_camera"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp" />
             </LinearLayout>
@@ -203,7 +203,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="Clock"
+                    android:text="@string/preview_app_clock"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp" />
             </LinearLayout>
@@ -396,7 +396,7 @@
                             android:layout_centerVertical="true"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="100%"
+                            android:text="@string/hs_default_icon_size"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp" />
                     </RelativeLayout>
@@ -447,7 +447,7 @@
                             android:paddingTop="@dimen/_6sdp"
                             android:paddingEnd="@dimen/_10sdp"
                             android:paddingBottom="@dimen/_6sdp"
-                            android:text="Normal"
+                            android:text="@string/hs_default_font"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp"
                             app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -565,7 +565,7 @@
                         android:layout_marginTop="@dimen/_3sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="6 x 5"
+                        android:text="@string/drawer_default_grid"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -611,7 +611,7 @@
                     android:layout_marginTop="@dimen/_3sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="None ✕ None"
+                    android:text="@string/hs_default_padding"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -803,7 +803,7 @@
                     android:paddingTop="@dimen/_6sdp"
                     android:paddingEnd="@dimen/_10sdp"
                     android:paddingBottom="@dimen/_6sdp"
-                    android:text="On"
+                    android:text="@string/hs_default_on"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -861,7 +861,7 @@
                         android:layout_centerVertical="true"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="16dp"
+                        android:text="@string/hs_default_corner_radius"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_12ssp" />
                 </RelativeLayout>
@@ -960,7 +960,7 @@
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Simple"
+                    android:text="@string/hs_default_transition"
                     android:textColor="@color/accent_cyan"
                     android:textSize="@dimen/_11ssp" />
             </RelativeLayout>
@@ -1092,7 +1092,7 @@
                         android:layout_marginEnd="@dimen/_5sdp"
                         android:fontFamily="@font/poppins_regular"
                         android:includeFontPadding="false"
-                        android:text="Dots"
+                        android:text="@string/hs_default_page_indicator"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_11ssp" />
 
