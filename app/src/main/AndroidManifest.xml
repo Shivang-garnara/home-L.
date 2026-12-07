@@ -186,6 +186,12 @@
             android:label="@string/search_settings_title"
             android:parentActivityName=".ui.LauncherSettingsActivity"
             android:theme="@style/Theme.NovaDark" />
+        <activity
+            android:name=".ui.SearchMoreProvidersActivity"
+            android:exported="false"
+            android:label="@string/search_more_providers_screen_title"
+            android:parentActivityName=".ui.SearchSettingsActivity"
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Dedicated Desktop / Drawer / Nova Now Search Bar Customization Activity -->
         <activity

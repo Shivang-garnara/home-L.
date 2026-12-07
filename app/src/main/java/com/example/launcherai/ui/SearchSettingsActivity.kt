@@ -17,6 +17,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -42,6 +43,7 @@ class SearchSettingsActivity : AppCompatActivity() {
     private lateinit var prefs: SharedPreferences
     private var activePopup: PopupWindow? = null
     private var microresultsInfoDialog: Dialog? = null
+    private var contactPermissionDialog: Dialog? = null
 
     companion object {
         const val PREFS_NAME = "workspace_prefs"
@@ -56,6 +58,8 @@ class SearchSettingsActivity : AppCompatActivity() {
         const val KEY_CONTACT_CARD_VIEW = "key_contact_card_view"
         const val KEY_WEB_SUGGESTIONS = "key_web_suggestions"
         const val KEY_SEARCH_PROVIDERS = "key_search_providers"
+        const val KEY_SEARCH_PROVIDERS_ORDER = "key_search_providers_order"
+        const val KEY_CUSTOM_SEARCH_PROVIDERS = "key_custom_search_providers"
 
         const val KEY_RECENT_SEARCH_SHORTCUTS = "key_recent_search_shortcuts"
         const val KEY_PRIVATE_KEYBOARD = "key_private_keyboard"
@@ -75,11 +79,24 @@ class SearchSettingsActivity : AppCompatActivity() {
 
         val ALL_PROVIDERS = arrayOf(
             "Google", "DuckDuckGo", "Play Store", "Wikipedia",
-            "Google Maps", "Spotify", "YouTube", "YouTube Music"
+            "Google Maps", "YouTube", "Google (web)", "YouTube Music", "Spotify"
         )
         val DEFAULT_PROVIDERS = setOf(
             "Google", "DuckDuckGo", "Play Store", "Wikipedia", "Google Maps", "Spotify", "YouTube"
         )
+
+        fun getProviderIconRes(provider: String): Int = when (provider) {
+            "Google" -> R.drawable.ic_bar_logo_google_g
+            "DuckDuckGo" -> R.drawable.ic_provider_duckduckgo
+            "Play Store" -> R.drawable.ic_bar_play_store
+            "Wikipedia" -> R.drawable.ic_provider_wikipedia
+            "Google Maps" -> R.drawable.ic_provider_maps
+            "Spotify" -> R.drawable.ic_provider_spotify
+            "YouTube" -> R.drawable.ic_provider_youtube
+            "Google (web)" -> R.drawable.ic_provider_google_web
+            "YouTube Music" -> R.drawable.ic_provider_youtube_music
+            else -> R.drawable.ic_search
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,6 +140,8 @@ class SearchSettingsActivity : AppCompatActivity() {
         activePopup = null
         microresultsInfoDialog?.dismiss()
         microresultsInfoDialog = null
+        contactPermissionDialog?.dismiss()
+        contactPermissionDialog = null
         super.onDestroy()
     }
 
@@ -314,8 +333,8 @@ class SearchSettingsActivity : AppCompatActivity() {
 
         binding.cbContactSearch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CONTACTS), 201)
                 binding.cbContactSearch.isChecked = false
+                showContactPermissionDialog()
             } else {
                 prefs.edit().putBoolean(KEY_CONTACT_SEARCH, isChecked).apply()
                 updateContactCardViewEnabled(isChecked)
@@ -348,20 +367,7 @@ class SearchSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowSearchProviders.setOnClickListener {
-            val saved = prefs.getStringSet(KEY_SEARCH_PROVIDERS, DEFAULT_PROVIDERS) ?: DEFAULT_PROVIDERS
-            val checked = BooleanArray(ALL_PROVIDERS.size) { saved.contains(ALL_PROVIDERS[it]) }
-            AlertDialog.Builder(this)
-                .setTitle(getString(R.string.search_more_providers_title))
-                .setMultiChoiceItems(ALL_PROVIDERS, checked) { _, which, isChecked ->
-                    checked[which] = isChecked
-                }
-                .setPositiveButton("Apply") { _, _ ->
-                    val newSet = ALL_PROVIDERS.filterIndexed { i, _ -> checked[i] }.toSet()
-                    prefs.edit().putStringSet(KEY_SEARCH_PROVIDERS, newSet).apply()
-                    refreshUi()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            startActivity(Intent(this, SearchMoreProvidersActivity::class.java))
         }
     }
 
@@ -411,6 +417,93 @@ class SearchSettingsActivity : AppCompatActivity() {
         infoDialog.show()
         infoDialog.window?.setLayout(
             (resources.displayMetrics.widthPixels * 0.91).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun showContactPermissionDialog() {
+        if (contactPermissionDialog?.isShowing == true) return
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val permView = LayoutInflater.from(this).inflate(R.layout.dialog_contact_permission, null)
+        val card = permView.findViewById<LinearLayout>(R.id.cardContactPermission)
+        val iconCircle = permView.findViewById<FrameLayout>(R.id.containerContactPermIcon)
+        val ivIcon = permView.findViewById<ImageView>(R.id.ivContactPermIcon)
+        val tvTitle = permView.findViewById<TextView>(R.id.tvContactPermTitle)
+        val tvDesc = permView.findViewById<TextView>(R.id.tvContactPermDesc)
+        val btnAllow = permView.findViewById<TextView>(R.id.btnContactPermAllow)
+        val btnDeny = permView.findViewById<TextView>(R.id.btnContactPermDeny)
+
+        card.background = createOpaqueDialogBackground(resolved)
+
+        val circleColor = if (resolved.isLight) {
+            ColorUtils.setAlphaComponent(resolved.accent, 28)
+        } else {
+            ColorUtils.blendARGB(resolved.cardFill, Color.WHITE, 0.08f)
+        }
+        iconCircle.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(circleColor)
+        }
+        ivIcon.setColorFilter(resolved.accent)
+        tvTitle.setTextColor(resolved.textPrimary)
+        tvDesc.setTextColor(resolved.textSecondary)
+
+        val btnRadius = resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+        btnAllow.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = btnRadius
+            setColor(resolved.accent)
+        }
+        btnAllow.setTextColor(
+            if (ColorUtils.calculateLuminance(resolved.accent) > 0.65) Color.BLACK else Color.WHITE
+        )
+
+        val denyFill = ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 20 else 28)
+        btnDeny.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = btnRadius
+            setColor(denyFill)
+            setStroke(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                resolved.accent
+            )
+        }
+        btnDeny.setTextColor(resolved.textPrimary)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            binding.root.setRenderEffect(
+                RenderEffect.createBlurEffect(10f, 10f, Shader.TileMode.CLAMP)
+            )
+        }
+
+        val permDialog = Dialog(this).apply {
+            window?.apply {
+                requestFeature(Window.FEATURE_NO_TITLE)
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                setDimAmount(0.5f)
+            }
+            setContentView(permView)
+            setOnDismissListener {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    binding.root.setRenderEffect(null)
+                }
+                contactPermissionDialog = null
+            }
+        }
+
+        btnAllow.setOnClickListener {
+            permDialog.dismiss()
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CONTACTS), 201)
+        }
+        btnDeny.setOnClickListener {
+            permDialog.dismiss()
+        }
+
+        contactPermissionDialog = permDialog
+        permDialog.show()
+        permDialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.86).toInt(),
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
@@ -508,7 +601,16 @@ class SearchSettingsActivity : AppCompatActivity() {
             ?: getString(R.string.search_web_google)
 
         val providers = prefs.getStringSet(KEY_SEARCH_PROVIDERS, DEFAULT_PROVIDERS) ?: DEFAULT_PROVIDERS
-        val orderedProviders = ALL_PROVIDERS.filter { providers.contains(it) }
+        val customProviders = prefs.getStringSet(KEY_CUSTOM_SEARCH_PROVIDERS, emptySet()) ?: emptySet()
+        val allKnown = (ALL_PROVIDERS.toList() + customProviders).distinct()
+        val savedOrderRaw = prefs.getString(KEY_SEARCH_PROVIDERS_ORDER, null)
+        val orderedAll = if (!savedOrderRaw.isNullOrBlank()) {
+            val savedList = savedOrderRaw.split("|").filter { it.isNotBlank() && allKnown.contains(it) }
+            savedList + allKnown.filter { !savedList.contains(it) }
+        } else {
+            allKnown
+        }
+        val orderedProviders = orderedAll.filter { providers.contains(it) }
         val providerText = if (orderedProviders.isEmpty()) "None" else orderedProviders.joinToString(", ")
         binding.tvSearchProvidersSubtitle.text = providerText
 
@@ -581,16 +683,7 @@ class SearchSettingsActivity : AppCompatActivity() {
         val distributeEvenly = orderedProviders.size > 4
 
         orderedProviders.forEachIndexed { index, provider ->
-            val iconRes = when (provider) {
-                "Google" -> R.drawable.ic_bar_logo_google_g
-                "DuckDuckGo" -> R.drawable.ic_provider_duckduckgo
-                "Play Store" -> R.drawable.ic_bar_play_store
-                "Wikipedia" -> R.drawable.ic_provider_wikipedia
-                "Google Maps" -> R.drawable.ic_provider_maps
-                "Spotify" -> R.drawable.ic_provider_spotify
-                "YouTube", "YouTube Music" -> R.drawable.ic_provider_youtube
-                else -> R.drawable.ic_search
-            }
+            val iconRes = getProviderIconRes(provider)
             val iv = ImageView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
                     if (!distributeEvenly && index < orderedProviders.lastIndex) {

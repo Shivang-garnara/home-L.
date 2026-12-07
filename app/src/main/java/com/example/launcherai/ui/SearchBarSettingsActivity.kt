@@ -1,27 +1,37 @@
 package com.example.launcherai.ui
 
+import android.app.Dialog
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -48,6 +58,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     private var isColorsExpanded = false
     private lateinit var actionAdapter: AdditionalActionsAdapter
     private lateinit var itemTouchHelper: ItemTouchHelper
+    private var activeGearDialog: Dialog? = null
 
     companion object {
         const val EXTRA_MODE = "extra_bar_mode"
@@ -85,6 +96,12 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         setupSearchInterface()
         refreshAllUi()
         applySearchBarSettingsStyle(resolved)
+    }
+
+    override fun onDestroy() {
+        activeGearDialog?.dismiss()
+        activeGearDialog = null
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -584,94 +601,329 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     // SUB-DIALOGS FOR GEAR ICONS (WEATHER, ASSISTANT, DATE)
     // =========================================================================
     private fun showWeatherGearDialog() {
+        if (activeGearDialog?.isShowing == true) return
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
-        val pad = (20 * density).toInt()
+        val pad = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._18sdp)
+        val rowPadH = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._12sdp)
+        val rowPadV = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._10sdp)
+        val gap = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._10sdp)
+
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
+            background = createOpaqueDialogBackground(resolved)
         }
 
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        val tvUnits = TextView(this).apply {
-            text = "Units: ${config.weatherUnits}"
-            textSize = 16f
+        val tvTitle = TextView(this).apply {
+            text = "Weather"
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(resolved.textPrimary)
-            setPadding(0, 12, 0, 12)
-            setOnClickListener {
-                val next = if (config.weatherUnits == "Fahrenheit") "Celsius" else "Fahrenheit"
-                config = config.copy(weatherUnits = next)
-                text = "Units: $next"
-                saveConfig()
-            }
+            setPadding(0, 0, 0, gap)
         }
+        container.addView(tvTitle)
 
-        val tvNotice = TextView(this).apply {
-            text = "AccuWeather\nLauncherAI and AccuWeather's partnership provides weather information that clicks through to https://accuweather.com."
+        // Units row
+        val rowUnits = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(rowPadH, rowPadV, rowPadH, rowPadV)
+            background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = gap }
+        }
+        val tvUnitsLabel = TextView(this).apply {
+            text = "Units"
+            textSize = 14f
+            setTextColor(resolved.textPrimary)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val tvUnitsValue = TextView(this).apply {
+            text = config.weatherUnits
             textSize = 13f
-            setTextColor(resolved.textSecondary)
-            setPadding(0, 16, 0, 16)
+            setTextColor(resolved.textPrimary)
+            background = SettingsCardStyleHelper.createDropdownPillBackground(this@SearchBarSettingsActivity, resolved)
+            setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
         }
+        rowUnits.addView(tvUnitsLabel)
+        rowUnits.addView(tvUnitsValue)
+        rowUnits.setOnClickListener {
+            val next = if (config.weatherUnits == "Fahrenheit") "Celsius" else "Fahrenheit"
+            config = config.copy(weatherUnits = next)
+            tvUnitsValue.text = next
+            saveConfig()
+        }
+        container.addView(rowUnits)
 
-        val swCustomTab = MaterialSwitch(this).apply {
+        // Open in Custom Tab row
+        val rowCustomTab = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(rowPadH, rowPadV, rowPadH, rowPadV)
+            background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = gap }
+        }
+        val tvCustomTabLabel = TextView(this).apply {
             text = "Open in Custom Tab"
+            textSize = 14f
+            setTextColor(resolved.textPrimary)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val swCustomTab = Switch(this).apply {
             isChecked = config.weatherCustomTab
+            trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this@SearchBarSettingsActivity, resolved.accent)
+            thumbDrawable = ContextCompat.getDrawable(this@SearchBarSettingsActivity, R.drawable.bg_switch_thumb_cyan)
             setOnCheckedChangeListener { _, isChecked ->
                 config = config.copy(weatherCustomTab = isChecked)
                 saveConfig()
             }
         }
+        rowCustomTab.addView(tvCustomTabLabel)
+        rowCustomTab.addView(swCustomTab)
+        rowCustomTab.setOnClickListener { swCustomTab.toggle() }
+        container.addView(rowCustomTab)
 
-        val tvLocation = TextView(this).apply {
-            text = "Location: ${config.weatherLocation} (Tap to toggle Auto/Manual)"
-            textSize = 15f
-            setTextColor(resolved.textPrimary)
-            setPadding(0, 18, 0, 8)
-            setOnClickListener {
-                val next = if (config.weatherLocation == "Auto") "Manual" else "Auto"
-                config = config.copy(weatherLocation = next)
-                text = "Location: $next (Tap to toggle Auto/Manual)"
-                saveConfig()
-            }
+        // Location row
+        val rowLocation = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(rowPadH, rowPadV, rowPadH, rowPadV)
+            background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = gap }
         }
+        val tvLocationLabel = TextView(this).apply {
+            text = "Location"
+            textSize = 14f
+            setTextColor(resolved.textPrimary)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val tvLocationValue = TextView(this).apply {
+            text = config.weatherLocation
+            textSize = 13f
+            setTextColor(resolved.textPrimary)
+            background = SettingsCardStyleHelper.createDropdownPillBackground(this@SearchBarSettingsActivity, resolved)
+            setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
+        }
+        rowLocation.addView(tvLocationLabel)
+        rowLocation.addView(tvLocationValue)
+        rowLocation.setOnClickListener {
+            val next = if (config.weatherLocation == "Auto") "Manual" else "Auto"
+            config = config.copy(weatherLocation = next)
+            tvLocationValue.text = next
+            saveConfig()
+        }
+        container.addView(rowLocation)
 
-        container.addView(tvUnits)
+        val tvNotice = TextView(this).apply {
+            text = "AccuWeather\nLauncherAI and AccuWeather's partnership provides weather information that clicks through to https://accuweather.com."
+            textSize = 12f
+            setTextColor(resolved.textSecondary)
+            setPadding(0, (4 * density).toInt(), 0, (14 * density).toInt())
+        }
         container.addView(tvNotice)
-        container.addView(swCustomTab)
-        container.addView(tvLocation)
 
-        AlertDialog.Builder(this)
-            .setTitle("Weather")
-            .setView(container)
-            .setPositiveButton("OK", null)
-            .show()
+        val btnOk = TextView(this).apply {
+            text = getString(R.string.hs_ok)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(if (ColorUtils.calculateLuminance(resolved.accent) > 0.65) Color.BLACK else Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+                setColor(resolved.accent)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._100sdp),
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._36sdp)
+            ).apply { gravity = Gravity.END }
+        }
+        container.addView(btnOk)
+
+        val dialog = buildThemedDialog(container)
+        btnOk.setOnClickListener { dialog.dismiss() }
+        activeGearDialog = dialog
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showAssistantGearDialog() {
         val options = arrayOf("Assistant", "Gemini")
-        val curIdx = options.indexOf(config.assistantIcon).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("Assistant icon")
-            .setSingleChoiceItems(options, curIdx) { dialog, idx ->
-                config = config.copy(assistantIcon = options[idx])
-                saveConfig()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        showSingleChoiceGearDialog(
+            title = "Assistant icon",
+            options = options,
+            current = config.assistantIcon
+        ) { chosen ->
+            config = config.copy(assistantIcon = chosen)
+            saveConfig()
+        }
     }
 
     private fun showDateGearDialog() {
         val options = arrayOf("January 31", "Jan 31", "1/31")
-        val curIdx = options.indexOf(config.dateFormat).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("Date format")
-            .setSingleChoiceItems(options, curIdx) { dialog, idx ->
-                config = config.copy(dateFormat = options[idx])
-                saveConfig()
-                dialog.dismiss()
+        showSingleChoiceGearDialog(
+            title = "Date format",
+            options = options,
+            current = config.dateFormat
+        ) { chosen ->
+            config = config.copy(dateFormat = chosen)
+            saveConfig()
+        }
+    }
+
+    private fun showSingleChoiceGearDialog(
+        title: String,
+        options: Array<String>,
+        current: String,
+        onSelected: (String) -> Unit
+    ) {
+        if (activeGearDialog?.isShowing == true) return
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+        val pad = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._18sdp)
+        val rowPadH = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._14sdp)
+        val rowPadV = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._11sdp)
+        val gap = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._9sdp)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+            background = createOpaqueDialogBackground(resolved)
+        }
+
+        val tvTitle = TextView(this).apply {
+            text = title
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(resolved.textPrimary)
+            setPadding(0, 0, 0, gap)
+        }
+        container.addView(tvTitle)
+
+        var dialogRef: Dialog? = null
+        options.forEach { option ->
+            val isSelected = option.equals(current, ignoreCase = true)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(rowPadH, rowPadV, rowPadH, rowPadV)
+                background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            val tvOption = TextView(this).apply {
+                text = option
+                textSize = 14f
+                setTextColor(if (isSelected) resolved.accent else resolved.textPrimary)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val ivCheck = ImageView(this).apply {
+                val size = (18 * density).toInt()
+                layoutParams = LinearLayout.LayoutParams(size, size)
+                if (isSelected) {
+                    setImageResource(R.drawable.ic_setup_check_cyan)
+                    setColorFilter(resolved.accent)
+                    visibility = View.VISIBLE
+                } else {
+                    visibility = View.INVISIBLE
+                }
+            }
+            row.addView(tvOption)
+            row.addView(ivCheck)
+            row.setOnClickListener {
+                onSelected(option)
+                dialogRef?.dismiss()
+            }
+            container.addView(row)
+        }
+
+        val btnCancel = TextView(this).apply {
+            text = getString(android.R.string.cancel)
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(resolved.textPrimary)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+                setColor(ColorUtils.setAlphaComponent(resolved.accent, 24))
+                setStroke(
+                    resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                    resolved.accent
+                )
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._100sdp),
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._36sdp)
+            ).apply {
+                gravity = Gravity.END
+                topMargin = (4 * density).toInt()
+            }
+        }
+        container.addView(btnCancel)
+
+        val dialog = buildThemedDialog(container)
+        dialogRef = dialog
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        activeGearDialog = dialog
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.88).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun buildThemedDialog(contentView: View): Dialog {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            binding.root.setRenderEffect(
+                RenderEffect.createBlurEffect(10f, 10f, Shader.TileMode.CLAMP)
+            )
+        }
+        return Dialog(this).apply {
+            window?.apply {
+                requestFeature(Window.FEATURE_NO_TITLE)
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                setDimAmount(0.5f)
+            }
+            setContentView(contentView)
+            setOnDismissListener {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    binding.root.setRenderEffect(null)
+                }
+                activeGearDialog = null
+            }
+        }
+    }
+
+    private fun createOpaqueDialogBackground(
+        resolved: SettingsCardStyleHelper.ResolvedStyle
+    ): android.graphics.drawable.Drawable? {
+        if (resolved.isDefaultDark) {
+            return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()
+        }
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = resources.getDimension(com.intuit.sdp.R.dimen._14sdp)
+            setColor(resolved.cardFill or 0xFF000000.toInt())
+            setStroke(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                resolved.cardStroke
+            )
+        }
     }
 
     // =========================================================================
