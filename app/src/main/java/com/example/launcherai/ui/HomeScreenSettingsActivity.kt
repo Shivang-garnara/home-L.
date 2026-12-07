@@ -1007,7 +1007,10 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             w.setDimAmount(0.5f)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                w.setBackgroundBlurRadius(12)
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
             }
             w.setLayout(
                 (resources.displayMetrics.widthPixels - (32f * density).toInt()),

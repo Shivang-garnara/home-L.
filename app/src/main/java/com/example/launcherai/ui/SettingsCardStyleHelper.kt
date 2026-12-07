@@ -142,26 +142,21 @@ object SettingsCardStyleHelper {
     }
 
     fun createCheckboxDrawable(context: Context, resolved: ResolvedStyle): Drawable? {
-        val defaultCyan = ContextCompat.getColor(context, R.color.accent_cyan)
-        if (!resolved.isLight && resolved.accent == defaultCyan) {
-            return ContextCompat.getDrawable(context, R.drawable.btn_checkbox_cyan)?.mutate()
-        }
         val res = context.resources
         val cornerRadius = res.getDimension(com.intuit.sdp.R.dimen._4sdp)
         val strokeWidth = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp)
-        val checkedFill = if (resolved.isLight) {
-            ColorUtils.setAlphaComponent(resolved.accent, 28)
-        } else {
-            ContextCompat.getColor(context, R.color.setup_dropdown_bg)
-        }
+        val accent = resolved.accent
+
+        // Checked state: Dark translucent fill of selected accent + stroke of selected accent + checkmark of selected accent
+        val checkedFill = ColorUtils.setAlphaComponent(accent, 35)
         val checkedBox = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             this.cornerRadius = cornerRadius
             setColor(checkedFill)
-            setStroke(strokeWidth, resolved.accent)
+            setStroke(strokeWidth, accent)
         }
         val checkIcon = ContextCompat.getDrawable(context, R.drawable.ic_setup_check_cyan)?.mutate()?.also {
-            DrawableCompat.setTint(it, resolved.accent)
+            DrawableCompat.setTint(it, accent)
         }
         val checkedLayer = if (checkIcon != null) {
             LayerDrawable(arrayOf(checkedBox, checkIcon)).apply {
@@ -170,6 +165,8 @@ object SettingsCardStyleHelper {
         } else {
             checkedBox
         }
+
+        // Unchecked state: Transparent background + stroke of unchecked gray
         val uncheckedStroke = if (resolved.isLight) {
             ColorUtils.setAlphaComponent(resolved.textPrimary, 95)
         } else {
@@ -181,6 +178,7 @@ object SettingsCardStyleHelper {
             setColor(Color.TRANSPARENT)
             setStroke(strokeWidth, uncheckedStroke)
         }
+
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_checked), checkedLayer)
             addState(intArrayOf(), uncheckedBox)

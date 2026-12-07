@@ -3,6 +3,7 @@ package com.example.launcherai.icons
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
@@ -10,6 +11,7 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.core.graphics.PathParser
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -126,17 +128,15 @@ object IconShapeMasker {
                 path.addRoundRect(rect, radii, Path.Direction.CW)
             }
             "flower" -> {
-                val numPetals = 8
-                val innerR = radius * 0.82f
-                val outerR = radius
-                for (i in 0 until 360) {
-                    val angle = Math.toRadians(i.toDouble())
-                    val r = innerR + (outerR - innerR) * (0.5f + 0.5f * sin(angle * numPetals)).toFloat()
-                    val x = cx + r * cos(angle).toFloat()
-                    val y = cy + r * sin(angle).toFloat()
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                val parsed = PathParser.createPathFromPathData(
+                    "M20.4594,3.8963C21.5525,-0.9429 28.4475,-0.9429 29.5406,3.8963C30.2491,7.0325 33.8481,8.5233 36.5667,6.8066C40.7615,4.1577 45.637,9.0333 42.9881,13.228C41.2714,15.9466 42.7622,19.5456 45.8984,20.2541C50.7376,21.3472 50.7376,28.2422 45.8984,29.3353C42.7622,30.0438 41.2714,33.6428 42.9881,36.3614C45.637,40.5562 40.7615,45.4317 36.5667,42.7829C33.8481,41.0661 30.2491,42.5569 29.5406,45.6932C28.4475,50.5323 21.5525,50.5323 20.4594,45.6932C19.7509,42.5569 16.1519,41.0661 13.4333,42.7829C9.2385,45.4317 4.363,40.5562 7.0119,36.3614C8.7286,33.6428 7.2378,30.0438 4.1016,29.3353C-0.7376,28.2422 -0.7376,21.3472 4.1016,20.2541C7.2378,19.5456 8.7286,15.9466 7.0119,13.228C4.363,9.0333 9.2385,4.1577 13.4333,6.8066C16.1519,8.5233 19.7509,7.0325 20.4594,3.8963Z"
+                )
+                val matrix = Matrix().apply {
+                    val s = size / 50f
+                    setScale(s, s)
                 }
-                path.close()
+                parsed.transform(matrix)
+                path.set(parsed)
             }
             "pentagon" -> {
                 createPolygonPath(path, cx, cy, radius, 5)

@@ -7,23 +7,20 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.InputType
 import android.view.Gravity
 import android.view.View
-import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
 import com.example.launcherai.util.AppManager
 import com.example.launcherai.databinding.ActivityFolderIconAppearanceBinding
+import com.example.launcherai.icons.FolderGeometry
 import com.example.launcherai.icons.FolderIconRenderer
 import com.example.launcherai.icons.IconShapeMasker
 import kotlinx.coroutines.Dispatchers
@@ -49,47 +46,113 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
     private var matchWindowColor: Boolean = true
     private var customBgColor: Int = 0xFFE0E0E0.toInt()
     private var customBgTransparency: Int = 20
-    private var isCustomPaletteExpanded: Boolean = true
 
-    private val mainShapes = listOf(
-        FolderIconRenderer.SHAPE_SYSTEM to "Adaptive",
-        FolderIconRenderer.SHAPE_ROUND to "Round",
-        FolderIconRenderer.SHAPE_SQUIRCLE to "Squircle",
-        FolderIconRenderer.SHAPE_ROUNDED_SQUARE to "Rounded square",
-        FolderIconRenderer.SHAPE_FLOWER to "Flower",
-        FolderIconRenderer.SHAPE_PLATFORM to "Platform"
-    )
+    private val mainShapes by lazy {
+        listOf(
+            FolderIconRenderer.SHAPE_SYSTEM to getString(R.string.folder_icon_shape_adaptive),
+            FolderIconRenderer.SHAPE_ROUND to getString(R.string.folder_icon_shape_round),
+            FolderIconRenderer.SHAPE_SQUIRCLE to getString(R.string.folder_icon_shape_squircle),
+            FolderIconRenderer.SHAPE_ROUNDED_SQUARE to getString(R.string.folder_icon_shape_rounded_square),
+            FolderIconRenderer.SHAPE_FLOWER to getString(R.string.folder_icon_shape_flower),
+            FolderIconRenderer.SHAPE_PLATFORM to getString(R.string.folder_icon_shape_platform)
+        )
+    }
 
-    private val layoutOptions = listOf(
-        FolderIconRenderer.PREVIEW_GRID to "Grid",
-        FolderIconRenderer.PREVIEW_GRID_9 to "Grid",
-        FolderIconRenderer.PREVIEW_RADIAL_5 to "Radial",
-        FolderIconRenderer.PREVIEW_RADIAL_9 to "Radial",
-        FolderIconRenderer.PREVIEW_STACK to "Stack",
-        FolderIconRenderer.PREVIEW_FAN to "Fan",
-        FolderIconRenderer.PREVIEW_LINE to "Line"
-    )
+    private val layoutOptions by lazy {
+        listOf(
+            FolderIconRenderer.PREVIEW_GRID to getString(R.string.folder_icon_layout_grid),
+            FolderIconRenderer.PREVIEW_GRID_9 to getString(R.string.folder_icon_layout_grid),
+            FolderIconRenderer.PREVIEW_RADIAL_5 to getString(R.string.folder_icon_layout_radial),
+            FolderIconRenderer.PREVIEW_RADIAL_9 to getString(R.string.folder_icon_layout_radial),
+            FolderIconRenderer.PREVIEW_STACK to getString(R.string.folder_icon_layout_stack),
+            FolderIconRenderer.PREVIEW_FAN to getString(R.string.folder_icon_layout_fan),
+            FolderIconRenderer.PREVIEW_LINE to getString(R.string.folder_icon_layout_line)
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = false,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
         binding = ActivityFolderIconAppearanceBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = true)
+        SystemBarHelper.applyEdgeToEdgeInsets(
+            insetsRootView = binding.root,
+            topInsetView = binding.headerContainer,
+            bottomInsetView = null
+        )
+
         prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
         loadState()
         setupWallpaperBackdrop()
         loadSampleIcons()
         setupViews()
+        applyTheme()
         refreshAll()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val isLight = SettingsCardStyleHelper.resolve(this).isLight
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = isLight,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
+        loadState()
+        applyTheme()
+        refreshAll()
+    }
+
+    private fun applyTheme() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
+        binding.previewBottomDivider.setBackgroundColor(resolved.cardStroke)
+
+        binding.tvIconLayoutSectionTitle.setTextColor(resolved.textPrimary)
+        binding.tvBgShapeSectionTitle.setTextColor(resolved.textPrimary)
+        binding.tvClipToBackground.setTextColor(resolved.textPrimary)
+        binding.tvOutlineLabel.setTextColor(resolved.textPrimary)
+        binding.tvMatchWindowColorLabel.setTextColor(resolved.textPrimary)
+
+        listOf(
+            binding.cardIconLayouts,
+            binding.cardBgShapes,
+            binding.rowClipToBackground,
+            binding.rowOutline,
+            binding.rowMatchWindowColor
+        ).forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        }
+
+        binding.cbClipToBackground.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        binding.cbOutline.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        binding.cbMatchWindowColor.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
     }
 
     private fun loadState() {
         previewLayout = prefs.getString("key_folder_icon_preview", FolderIconRenderer.PREVIEW_GRID)
             ?: FolderIconRenderer.PREVIEW_GRID
-        shape = prefs.getString("key_folder_icon_shape", FolderIconRenderer.SHAPE_SYSTEM)
-            ?: FolderIconRenderer.SHAPE_SYSTEM
+        val savedShape = prefs.getString("key_folder_icon_shape", null)
+        shape = when {
+            savedShape.isNullOrBlank() || savedShape.equals("Adaptive", ignoreCase = true) -> {
+                prefs.edit().putString("key_folder_icon_shape", FolderIconRenderer.SHAPE_SYSTEM).apply()
+                FolderIconRenderer.SHAPE_SYSTEM
+            }
+            else -> savedShape
+        }
         clipToBounds = prefs.getBoolean("key_folder_icon_clip", true)
         outline = prefs.getBoolean("key_folder_icon_outline", true)
         matchWindowColor = prefs.getBoolean("key_folder_icon_match_window_color", true)
@@ -147,50 +210,20 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
         binding.cbMatchWindowColor.setOnCheckedChangeListener { _, isChecked ->
             matchWindowColor = isChecked
             prefs.edit().putBoolean("key_folder_icon_match_window_color", isChecked).apply()
-            refreshColorSectionVisibility()
             refreshLivePreview()
         }
         binding.rowMatchWindowColor.setOnClickListener {
             binding.cbMatchWindowColor.isChecked = !binding.cbMatchWindowColor.isChecked
         }
-
-        binding.rowIconColorsHeader.setOnClickListener {
-            isCustomPaletteExpanded = !isCustomPaletteExpanded
-            binding.containerIconColorsBody.visibility = if (isCustomPaletteExpanded) View.VISIBLE else View.GONE
-            binding.ivIconColorsChevron.setImageResource(
-                if (isCustomPaletteExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
-            )
-        }
-
-        binding.rowIconCustomColor.setOnClickListener {
-            showCustomHexDialog()
-        }
-
-        binding.sbIconTransparency.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                customBgTransparency = progress.coerceIn(0, 100)
-                binding.tvIconTransparencyValue.text = "$customBgTransparency%"
-                if (fromUser) {
-                    prefs.edit().putInt("key_folder_icon_bg_alpha", customBgTransparency).apply()
-                    refreshLivePreview()
-                }
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })
     }
 
     private fun refreshAll() {
         binding.cbClipToBackground.isChecked = clipToBounds
         binding.cbOutline.isChecked = outline
         binding.cbMatchWindowColor.isChecked = matchWindowColor
-        binding.sbIconTransparency.progress = customBgTransparency
-        binding.tvIconTransparencyValue.text = "$customBgTransparency%"
         refreshClipEnabledState()
-        refreshColorSectionVisibility()
         buildIconLayoutGrid()
         buildBackgroundShapeGrid()
-        rebuildPaletteSwatches()
         refreshLivePreview()
     }
 
@@ -200,20 +233,16 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
         binding.rowClipToBackground.alpha = if (isPlatform) 0.45f else 1.0f
     }
 
-    private fun refreshColorSectionVisibility() {
-        binding.containerCustomIconColors.visibility = if (matchWindowColor) View.GONE else View.VISIBLE
-        if (!matchWindowColor) {
-            rebuildPaletteSwatches()
-        }
-    }
-
     private fun buildIconLayoutGrid() {
         val grid = binding.gridIconLayouts
         grid.removeAllViews()
         val density = resources.displayMetrics.density
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val thumbPx = (44 * density).toInt()
-        val activeColor = Color.parseColor("#6D3B68")
-        val normalColor = ContextCompat.getColor(this, R.color.nova_text_brown_primary)
+        val activeColor = resolved.accent
+        val activeBgColor = ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 24 else 38)
+        val strokeColor = resolved.cardStroke
+        val normalColor = resolved.textPrimary
 
         val fallback = ContextCompat.getDrawable(this, R.mipmap.ic_launcher)!!
         val iconsForThumb = if (sampleDrawables.isNotEmpty()) sampleDrawables else List(9) { fallback }
@@ -230,11 +259,12 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
                     setMargins((3 * density).toInt(), (4 * density).toInt(), (3 * density).toInt(), (4 * density).toInt())
                 }
                 background = GradientDrawable().apply {
-                    cornerRadius = 12f * density
-                    setColor(if (isSelected) Color.parseColor("#EDE5F4") else Color.TRANSPARENT)
-                    if (isSelected) {
-                        setStroke((2 * density).toInt(), activeColor)
-                    }
+                    cornerRadius = 10f * density
+                    setColor(if (isSelected) activeBgColor else Color.TRANSPARENT)
+                    setStroke(
+                        (if (isSelected) 1.5f * density else 1f * density).toInt().coerceAtLeast(1),
+                        if (isSelected) activeColor else strokeColor
+                    )
                 }
                 setOnClickListener {
                     previewLayout = layoutKey
@@ -253,11 +283,11 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
                         children = iconsForThumb,
                         targetSizePx = thumbPx,
                         previewLayout = layoutKey,
-                        shape = shape,
-                        bgColor = 0xFFE8E0DF.toInt(),
-                        bgAlphaPercent = 15,
-                        outline = true,
-                        clipToBounds = clipToBounds
+                        shape = FolderIconRenderer.SHAPE_ROUNDED_SQUARE,
+                        bgColor = Color.TRANSPARENT,
+                        bgAlphaPercent = 100,
+                        outline = false,
+                        clipToBounds = false
                     )
                 )
             }
@@ -279,36 +309,37 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
         val grid = binding.gridBackgroundShapes
         grid.removeAllViews()
         val density = resources.displayMetrics.density
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val thumbPx = (38 * density).toInt()
-        val activeColor = Color.parseColor("#6D3B68")
-        val normalTint = ContextCompat.getColor(this, R.color.nova_text_brown_secondary)
+        val activeColor = resolved.accent
+        val normalTint = resolved.textSecondary
+        val normalTextColor = resolved.textPrimary
         val isCustomMoreSelected = mainShapes.none { it.first.equals(shape, ignoreCase = true) }
 
         fun createShapeCell(
             label: String,
             isSelected: Boolean,
             thumbDrawable: Drawable?,
+            thumbBg: Drawable? = null,
+            thumbPadPx: Int = 0,
             onClick: () -> Unit
         ): LinearLayout {
             return LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
+                gravity = Gravity.CENTER_HORIZONTAL
                 setPadding((4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt())
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = 0
                     columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                     setMargins((3 * density).toInt(), (4 * density).toInt(), (3 * density).toInt(), (4 * density).toInt())
                 }
-                background = GradientDrawable().apply {
-                    cornerRadius = 12f * density
-                    setColor(if (isSelected) Color.parseColor("#EDE5F4") else Color.TRANSPARENT)
-                    if (isSelected) setStroke((2 * density).toInt(), activeColor)
-                }
                 setOnClickListener { onClick() }
 
                 val iv = ImageView(this@FolderIconAppearanceActivity).apply {
                     layoutParams = LinearLayout.LayoutParams(thumbPx, thumbPx)
                     scaleType = ImageView.ScaleType.FIT_CENTER
+                    if (thumbBg != null) background = thumbBg
+                    if (thumbPadPx > 0) setPadding(thumbPadPx, thumbPadPx, thumbPadPx, thumbPadPx)
                     if (thumbDrawable != null) setImageDrawable(thumbDrawable)
                 }
                 val tv = TextView(this@FolderIconAppearanceActivity).apply {
@@ -316,8 +347,8 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
                     textSize = 11f
                     gravity = Gravity.CENTER
                     maxLines = 2
-                    setTextColor(if (isSelected) activeColor else ContextCompat.getColor(this@FolderIconAppearanceActivity, R.color.nova_text_brown_primary))
-                    setPadding(0, (4 * density).toInt(), 0, 0)
+                    setTextColor(if (isSelected) activeColor else normalTextColor)
+                    setPadding(0, (5 * density).toInt(), 0, 0)
                 }
                 addView(iv)
                 addView(tv)
@@ -326,38 +357,56 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
 
         for ((shapeKey, label) in mainShapes) {
             val isSelected = shape.equals(shapeKey, ignoreCase = true)
-            val effectivePreviewShape = if (shapeKey == FolderIconRenderer.SHAPE_SYSTEM) {
-                prefs.getString("key_icon_shape", FolderIconRenderer.SHAPE_ROUND) ?: FolderIconRenderer.SHAPE_ROUND
-            } else {
-                shapeKey
-            }
             val thumbTint = if (isSelected) activeColor else normalTint
-            val thumb = if (shapeKey == FolderIconRenderer.SHAPE_PLATFORM) {
-                ContextCompat.getDrawable(this, R.drawable.ic_settings_folders)?.mutate()?.apply { setTint(thumbTint) }
-            } else {
-                IconShapeMasker.createShapeThumbnail(this, effectivePreviewShape, thumbPx, thumbTint)
+            var thumbBg: Drawable? = null
+            var thumbPad = 0
+            val thumb = when (shapeKey) {
+                FolderIconRenderer.SHAPE_SYSTEM -> {
+                    if (isSelected) {
+                        thumbBg = GradientDrawable().apply {
+                            cornerRadius = 10f * density
+                            setColor(activeColor)
+                        }
+                        thumbPad = (9 * density).toInt()
+                        ContextCompat.getDrawable(this, R.drawable.ic_setup_check)?.mutate()
+                    } else {
+                        IconShapeMasker.createShapeThumbnail(this, FolderIconRenderer.SHAPE_ROUNDED_SQUARE, thumbPx, thumbTint)
+                    }
+                }
+                FolderIconRenderer.SHAPE_FLOWER -> {
+                    ContextCompat.getDrawable(this, R.drawable.ic_setup_shape_flower)?.mutate()?.apply { setTint(thumbTint) }
+                }
+                FolderIconRenderer.SHAPE_PLATFORM -> {
+                    ContextCompat.getDrawable(this, R.drawable.ic_folder_shape_platform)?.mutate()?.apply { setTint(thumbTint) }
+                }
+                else -> {
+                    IconShapeMasker.createShapeThumbnail(this, shapeKey, thumbPx, thumbTint)
+                }
             }
             grid.addView(
-                createShapeCell(label, isSelected, thumb) {
+                createShapeCell(label, isSelected, thumb, thumbBg, thumbPad) {
                     shape = shapeKey
                     prefs.edit().putString("key_folder_icon_shape", shapeKey).apply()
                     refreshClipEnabledState()
                     buildBackgroundShapeGrid()
-                    buildIconLayoutGrid()
                     refreshLivePreview()
                 }
             )
         }
 
         // "More" 7th tile opening MoreShapesDialogFragment
+        val moreBg = if (!isCustomMoreSelected) {
+            ContextCompat.getDrawable(this, R.drawable.bg_folder_appearance_box)?.mutate()
+        } else null
+        val morePad = if (!isCustomMoreSelected) (8 * density).toInt() else 0
         val moreThumb = if (isCustomMoreSelected) {
             IconShapeMasker.createShapeThumbnail(this, shape, thumbPx, activeColor)
         } else {
-            ContextCompat.getDrawable(this, R.drawable.ic_plus)?.mutate()?.apply { setTint(normalTint) }
+            ContextCompat.getDrawable(this, R.drawable.ic_setup_more_hex)?.mutate()
         }
-        val moreLabel = if (isCustomMoreSelected) shape else "More"
+        val moreLabel = if (isCustomMoreSelected) shape else getString(R.string.folder_icon_shape_more)
         grid.addView(
-            createShapeCell(moreLabel, isCustomMoreSelected, moreThumb) {
+            createShapeCell(moreLabel, isCustomMoreSelected, moreThumb, moreBg, morePad) {
                 val dlg = MoreShapesDialogFragment.newInstance(
                     prefKey = "key_folder_icon_shape",
                     defaultShape = FolderIconRenderer.SHAPE_SYSTEM
@@ -366,79 +415,11 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
                     shape = chosen
                     refreshClipEnabledState()
                     buildBackgroundShapeGrid()
-                    buildIconLayoutGrid()
                     refreshLivePreview()
                 }
                 dlg.show(supportFragmentManager, MoreShapesDialogFragment.TAG)
             }
         )
-    }
-
-    private fun rebuildPaletteSwatches() {
-        populateSwatchGrid(binding.gridIconSystemPalette, SearchBarConfig.SYSTEM_PALETTE_COLORS)
-        populateSwatchGrid(binding.gridIconFixedPalette, SearchBarConfig.FIXED_PALETTE_COLORS)
-        binding.tvIconCustomHex.text = String.format("#%06X", 0xFFFFFF and customBgColor)
-        (binding.viewIconColorBadge.background as? GradientDrawable)?.setColor(customBgColor or 0xFF000000.toInt())
-    }
-
-    private fun populateSwatchGrid(grid: GridLayout, colors: IntArray) {
-        grid.removeAllViews()
-        val density = resources.displayMetrics.density
-        val sizePx = (38 * density).toInt()
-        val marginPx = (5 * density).toInt()
-
-        for (color in colors) {
-            val circle = View(this).apply {
-                layoutParams = GridLayout.LayoutParams().apply {
-                    width = sizePx
-                    height = sizePx
-                    setMargins(marginPx, marginPx, marginPx, marginPx)
-                }
-                val isSelected = (color and 0xFFFFFF) == (customBgColor and 0xFFFFFF)
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(color)
-                    if (isSelected) {
-                        setStroke((3 * density).toInt(), Color.parseColor("#6D3B68"))
-                    } else {
-                        setStroke((1 * density).toInt(), Color.parseColor("#33000000"))
-                    }
-                }
-                setOnClickListener {
-                    customBgColor = color
-                    prefs.edit().putInt("key_folder_icon_bg_color", color).apply()
-                    rebuildPaletteSwatches()
-                    refreshLivePreview()
-                }
-            }
-            grid.addView(circle)
-        }
-    }
-
-    private fun showCustomHexDialog() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_TEXT
-            setText(String.format("%06X", 0xFFFFFF and customBgColor))
-            hint = "Hex e.g. E0E0E0"
-            setPadding(48, 32, 48, 24)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Custom color")
-            .setView(input)
-            .setPositiveButton("OK") { _, _ ->
-                val raw = input.text.toString().trim().removePrefix("#")
-                try {
-                    val parsed = Integer.parseInt(raw, 16) or 0xFF000000.toInt()
-                    customBgColor = parsed
-                    prefs.edit().putInt("key_folder_icon_bg_color", parsed).apply()
-                    rebuildPaletteSwatches()
-                    refreshLivePreview()
-                } catch (_: Exception) {
-                    Toast.makeText(this, "Invalid hex color", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     private fun refreshLivePreview() {

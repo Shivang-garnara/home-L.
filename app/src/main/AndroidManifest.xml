@@ -159,9 +159,9 @@
         <activity
             android:name=".ui.FolderSettingsActivity"
             android:exported="true"
-            android:label="Folders"
+            android:label="My Folders"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Folder Icon Appearance Sub-Screen -->
         <activity
@@ -169,7 +169,7 @@
             android:exported="false"
             android:label="Folder icon appearance"
             android:parentActivityName=".ui.FolderSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Look & Feel Settings Activity -->
         <activity
@@ -183,9 +183,9 @@
         <activity
             android:name=".ui.SearchSettingsActivity"
             android:exported="true"
-            android:label="Search"
+            android:label="@string/search_settings_title"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Dedicated Desktop / Drawer / Nova Now Search Bar Customization Activity -->
         <activity

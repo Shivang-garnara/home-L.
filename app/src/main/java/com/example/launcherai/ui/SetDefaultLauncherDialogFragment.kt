@@ -67,10 +67,13 @@ class SetDefaultLauncherDialogFragment : DialogFragment() {
             window.setDimAmount(0.6f)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                val radius = (35 * resources.displayMetrics.density).toInt()
-                window.attributes = window.attributes.apply {
-                    blurBehindRadius = radius
+                try {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    val radius = (35 * resources.displayMetrics.density).toInt()
+                    window.attributes = window.attributes.apply {
+                        blurBehindRadius = radius
+                    }
+                } catch (_: Throwable) {
                 }
             }
         }

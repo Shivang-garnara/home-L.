@@ -492,6 +492,39 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+
+            <!-- Folder Icon Live Preview (shown when target == FOLDER_ICON) -->
+            <LinearLayout
+                android:id="@+id/folderIconPreviewContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/_12sdp"
+                android:paddingBottom="@dimen/_12sdp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivFolderIconPreview"
+                    android:layout_width="@dimen/_56sdp"
+                    android:layout_height="@dimen/_56sdp"
+                    android:contentDescription="@string/folder_settings_icon_appearance"
+                    android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/tvFolderIconPreviewLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:shadowColor="@color/setup_popup_scrim"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:text="@string/folder_settings_preview_title"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
         </FrameLayout>
     </RelativeLayout>
 

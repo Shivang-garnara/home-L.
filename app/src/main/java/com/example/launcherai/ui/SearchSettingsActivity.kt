@@ -1,28 +1,47 @@
 package com.example.launcherai.ui
 
 import android.Manifest
+import android.app.Dialog
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivitySearchSettingsBinding
 
 /**
- * Dedicated Search Settings Activity matching Nova Launcher 9.0.1 Search.
- * Supports all one-line toggles (Limit 1 row, Microresults, Folders, Shortcuts, Contacts,
- * Contact Card View, Recent Shortcuts, Private Keyboard) and clickable dialogs for
- * Mode, Web Suggestions, Search Providers, Nova AI in Search, and Search Bars.
+ * Dedicated Quick Search Settings Activity matching Figma design and Nova Launcher 9.0.1 Search.
+ * Supports live preview card, Mode, Color, Corner radius, all toggles/checkboxes, Web suggestions,
+ * Search More providers, and Desktop / Drawer / Nova Now Search Bars.
  */
 class SearchSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySearchSettingsBinding
     private lateinit var prefs: SharedPreferences
+    private var activePopup: PopupWindow? = null
+    private var microresultsInfoDialog: Dialog? = null
 
     companion object {
         const val PREFS_NAME = "workspace_prefs"
@@ -55,23 +74,37 @@ class SearchSettingsActivity : AppCompatActivity() {
         const val KEY_NOVA_NOW_BAR_RADIUS = "key_nova_now_bar_radius"
 
         val ALL_PROVIDERS = arrayOf(
-            "Google", "Play Store", "Wikipedia", "Google Maps",
-            "YouTube", "DuckDuckGo", "YouTube Music", "Spotify"
+            "Google", "DuckDuckGo", "Play Store", "Wikipedia",
+            "Google Maps", "Spotify", "YouTube", "YouTube Music"
         )
-        val DEFAULT_PROVIDERS = setOf("Google", "Play Store", "Wikipedia", "Google Maps", "YouTube")
+        val DEFAULT_PROVIDERS = setOf(
+            "Google", "DuckDuckGo", "Play Store", "Wikipedia", "Google Maps", "Spotify", "YouTube"
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
         binding = ActivitySearchSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
-        SystemBarHelper.applyStatusBarInsets(binding.root)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = resolved.isLight,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
+        SystemBarHelper.applyEdgeToEdgeInsets(
+            insetsRootView = binding.root,
+            topInsetView = binding.headerContainer,
+            bottomInsetView = null
+        )
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         binding.btnBack.setOnClickListener { finish() }
 
+        applyTheme()
         setupLayoutAndResults()
         setupShortcutSearchAndProviders()
         setupBehaviorAndPrivacy()
@@ -79,39 +112,189 @@ class SearchSettingsActivity : AppCompatActivity() {
         refreshUi()
     }
 
+    override fun onResume() {
+        super.onResume()
+        applyTheme()
+        refreshUi()
+    }
+
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        microresultsInfoDialog?.dismiss()
+        microresultsInfoDialog = null
+        super.onDestroy()
+    }
+
+    private fun applyTheme() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
+
+        binding.previewContainer.setBackgroundColor(resolved.surface)
+        binding.previewBottomDivider.setBackgroundColor(resolved.cardStroke)
+
+        // Section & row titles
+        binding.tvLayoutSectionTitle.setTextColor(resolved.textPrimary)
+        binding.tvSearchModeLabel.setTextColor(resolved.textPrimary)
+        binding.tvSearchColorLabel.setTextColor(resolved.textPrimary)
+        binding.ivSearchColorChevron.setColorFilter(resolved.textSecondary)
+        binding.tvSearchCornerRadiusLabel.setTextColor(resolved.textPrimary)
+        binding.ivSearchCornerRadiusIcon.setColorFilter(resolved.textSecondary)
+        binding.tvSearchCornerRadiusValue.setTextColor(resolved.textSecondary)
+        binding.btnSearchCornerRadiusMinus.setColorFilter(resolved.textSecondary)
+        binding.btnSearchCornerRadiusPlus.setColorFilter(resolved.textSecondary)
+
+        binding.tvLimitOneRowTitle.setTextColor(resolved.textPrimary)
+        binding.tvLimitOneRowDesc.setTextColor(resolved.textSecondary)
+        binding.tvMicroresultsTitle.setTextColor(resolved.textPrimary)
+        binding.tvMicroresultsDesc.setTextColor(resolved.textSecondary)
+        binding.ivMicroresultsInfo.setColorFilter(resolved.textSecondary)
+        binding.tvShortcutSearchTitle.setTextColor(resolved.textPrimary)
+        binding.tvShortcutSearchDesc.setTextColor(resolved.textSecondary)
+        binding.tvContactSearchTitle.setTextColor(resolved.textPrimary)
+        binding.tvContactSearchDesc.setTextColor(resolved.textSecondary)
+        binding.tvContactCardViewTitle.setTextColor(resolved.textPrimary)
+        binding.tvContactCardViewDesc.setTextColor(resolved.textSecondary)
+        binding.tvWebSuggestionsTitle.setTextColor(resolved.textPrimary)
+        binding.tvWebSuggestionsDesc.setTextColor(resolved.textSecondary)
+        binding.tvSearchProvidersTitle.setTextColor(resolved.textPrimary)
+        binding.tvSearchProvidersSubtitle.setTextColor(resolved.textSecondary)
+        binding.tvSearchFoldersTitle.setTextColor(resolved.textPrimary)
+        binding.tvSearchFoldersDesc.setTextColor(resolved.textSecondary)
+        binding.tvRecentShortcutsTitle.setTextColor(resolved.textPrimary)
+        binding.tvRecentShortcutsDesc.setTextColor(resolved.textSecondary)
+        binding.tvPrivateKeyboardTitle.setTextColor(resolved.textPrimary)
+        binding.tvPrivateKeyboardDesc.setTextColor(resolved.textSecondary)
+        binding.tvDesktopSearchBarTitle.setTextColor(resolved.textPrimary)
+        binding.tvDesktopSearchBarSubtitle.setTextColor(resolved.textSecondary)
+        binding.tvDrawerSearchBarTitle.setTextColor(resolved.textPrimary)
+        binding.tvDrawerSearchBarSubtitle.setTextColor(resolved.textSecondary)
+        binding.tvNovaNowSearchBarTitle.setTextColor(resolved.textPrimary)
+        binding.tvNovaNowSearchBarSubtitle.setTextColor(resolved.textSecondary)
+
+        // Cards using shared SettingsCardStyleHelper
+        val cards = listOf(
+            binding.rowSearchMode,
+            binding.rowSearchColor,
+            binding.rowSearchCornerRadius,
+            binding.rowLimitOneRow,
+            binding.rowMicroresults,
+            binding.rowShortcutSearch,
+            binding.rowContactSearch,
+            binding.rowContactCardView,
+            binding.rowWebSuggestions,
+            binding.rowSearchProviders,
+            binding.rowSearchFolders,
+            binding.rowRecentShortcuts,
+            binding.rowPrivateKeyboard,
+            binding.rowDesktopSearchBar,
+            binding.rowDrawerSearchBar,
+            binding.rowNovaNowSearchBar
+        )
+        cards.forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        }
+
+        // Dropdown pills
+        binding.tvSearchModeSubtitle.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        binding.tvSearchModeSubtitle.setTextColor(resolved.textPrimary)
+        binding.tvWebSuggestionsSubtitle.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        binding.tvWebSuggestionsSubtitle.setTextColor(resolved.textPrimary)
+
+        // Checkboxes
+        val checkboxes = listOf(
+            binding.cbLimitOneRow,
+            binding.cbMicroresults,
+            binding.cbContactSearch,
+            binding.cbContactCardView,
+            binding.cbSearchFolders,
+            binding.cbRecentShortcuts,
+            binding.cbPrivateKeyboard
+        )
+        checkboxes.forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        // Switch
+        binding.swShortcutSearch.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+    }
+
     // =========================================================================
     // 1. LAYOUT & ON-DEVICE RESULTS
     // =========================================================================
     private fun setupLayoutAndResults() {
         binding.rowSearchMode.setOnClickListener {
-            val modes = arrayOf("Immersive", "Window")
-            val current = prefs.getString(KEY_SEARCH_MODE, "Immersive") ?: "Immersive"
-            val idx = modes.indexOfFirst { it.equals(current, ignoreCase = true) }.coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle("Mode")
-                .setSingleChoiceItems(modes, idx) { dialog, which ->
-                    prefs.edit().putString(KEY_SEARCH_MODE, modes[which]).apply()
-                    refreshUi()
-                    dialog.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            val modes = arrayOf(
+                getString(R.string.search_mode_immersive),
+                getString(R.string.search_mode_window)
+            )
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, binding.tvSearchModeSubtitle, modes) { chosen ->
+                prefs.edit().putString(KEY_SEARCH_MODE, chosen).apply()
+                refreshUi()
+            }
         }
 
-        binding.swLimitOneRow.isChecked = prefs.getBoolean(KEY_SEARCH_LIMIT_ONE_ROW, false)
-        binding.swLimitOneRow.setOnCheckedChangeListener { _, isChecked ->
+        binding.rowSearchColor.setOnClickListener {
+            startActivity(DockColorActivity.createSearchBarIntent(this, SearchBarConfig.MODE_DESKTOP))
+        }
+
+        val initialRadius = prefs.getInt(KEY_HOME_BAR_RADIUS, 16).coerceIn(0, 32)
+        binding.sbSearchCornerRadius.progress = initialRadius
+        binding.tvSearchCornerRadiusValue.text = "${initialRadius}dp"
+
+        binding.sbSearchCornerRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                binding.tvSearchCornerRadiusValue.text = "${progress}dp"
+                updatePreviewCardRadius(progress)
+                if (fromUser) {
+                    prefs.edit().putInt(KEY_HOME_BAR_RADIUS, progress).apply()
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                refreshUi()
+            }
+        })
+
+        binding.btnSearchCornerRadiusMinus.setOnClickListener {
+            val next = (binding.sbSearchCornerRadius.progress - 1).coerceIn(0, 32)
+            binding.sbSearchCornerRadius.progress = next
+            prefs.edit().putInt(KEY_HOME_BAR_RADIUS, next).apply()
+            refreshUi()
+        }
+
+        binding.btnSearchCornerRadiusPlus.setOnClickListener {
+            val next = (binding.sbSearchCornerRadius.progress + 1).coerceIn(0, 32)
+            binding.sbSearchCornerRadius.progress = next
+            prefs.edit().putInt(KEY_HOME_BAR_RADIUS, next).apply()
+            refreshUi()
+        }
+
+        binding.cbLimitOneRow.isChecked = prefs.getBoolean(KEY_SEARCH_LIMIT_ONE_ROW, false)
+        binding.cbLimitOneRow.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_SEARCH_LIMIT_ONE_ROW, isChecked).apply()
         }
+        binding.rowLimitOneRow.setOnClickListener { binding.cbLimitOneRow.toggle() }
 
-        binding.swMicroresults.isChecked = prefs.getBoolean(KEY_SEARCH_MICRORESULTS, true)
-        binding.swMicroresults.setOnCheckedChangeListener { _, isChecked ->
+        binding.cbMicroresults.isChecked = prefs.getBoolean(KEY_SEARCH_MICRORESULTS, true)
+        binding.cbMicroresults.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_SEARCH_MICRORESULTS, isChecked).apply()
         }
+        binding.rowMicroresults.setOnClickListener { binding.cbMicroresults.toggle() }
+        binding.ivMicroresultsInfo.setOnClickListener {
+            showMicroresultsInfoDialog()
+        }
 
-        binding.swSearchFolders.isChecked = prefs.getBoolean(KEY_SEARCH_FOLDERS, true)
-        binding.swSearchFolders.setOnCheckedChangeListener { _, isChecked ->
+        binding.cbSearchFolders.isChecked = prefs.getBoolean(KEY_SEARCH_FOLDERS, true)
+        binding.cbSearchFolders.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_SEARCH_FOLDERS, isChecked).apply()
         }
+        binding.rowSearchFolders.setOnClickListener { binding.cbSearchFolders.toggle() }
     }
 
     // =========================================================================
@@ -121,44 +304,54 @@ class SearchSettingsActivity : AppCompatActivity() {
         binding.swShortcutSearch.isChecked = prefs.getBoolean(KEY_SHORTCUT_SEARCH, true)
         binding.swShortcutSearch.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_SHORTCUT_SEARCH, isChecked).apply()
+            binding.rowPreviewShortcutSetting.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
+        binding.rowShortcutSearch.setOnClickListener { binding.swShortcutSearch.toggle() }
 
         val hasContactPerm = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-        binding.swContactSearch.isChecked = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
-        binding.swContactSearch.setOnCheckedChangeListener { _, isChecked ->
+        binding.cbContactSearch.isChecked = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
+        updateContactCardViewEnabled(binding.cbContactSearch.isChecked)
+
+        binding.cbContactSearch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CONTACTS), 201)
-                binding.swContactSearch.isChecked = false
+                binding.cbContactSearch.isChecked = false
             } else {
                 prefs.edit().putBoolean(KEY_CONTACT_SEARCH, isChecked).apply()
+                updateContactCardViewEnabled(isChecked)
+            }
+        }
+        binding.rowContactSearch.setOnClickListener { binding.cbContactSearch.toggle() }
+
+        binding.cbContactCardView.isChecked = prefs.getBoolean(KEY_CONTACT_CARD_VIEW, true)
+        binding.cbContactCardView.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(KEY_CONTACT_CARD_VIEW, isChecked).apply()
+            updateContactPreviewVisibility(binding.cbContactSearch.isChecked, isChecked)
+        }
+        binding.rowContactCardView.setOnClickListener {
+            if (binding.cbContactSearch.isChecked) {
+                binding.cbContactCardView.toggle()
             }
         }
 
-        binding.swContactCardView.isChecked = prefs.getBoolean(KEY_CONTACT_CARD_VIEW, true)
-        binding.swContactCardView.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(KEY_CONTACT_CARD_VIEW, isChecked).apply()
-        }
-
         binding.rowWebSuggestions.setOnClickListener {
-            val options = arrayOf("None", "DuckDuckGo", "Google")
-            val current = prefs.getString(KEY_WEB_SUGGESTIONS, "Google") ?: "Google"
-            val idx = options.indexOfFirst { it.equals(current, ignoreCase = true) }.coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle("Web suggestions")
-                .setSingleChoiceItems(options, idx) { dialog, which ->
-                    prefs.edit().putString(KEY_WEB_SUGGESTIONS, options[which]).apply()
-                    refreshUi()
-                    dialog.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            val options = arrayOf(
+                getString(R.string.search_web_none),
+                getString(R.string.search_web_duckduckgo),
+                getString(R.string.search_web_google)
+            )
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, binding.tvWebSuggestionsSubtitle, options) { chosen ->
+                prefs.edit().putString(KEY_WEB_SUGGESTIONS, chosen).apply()
+                refreshUi()
+            }
         }
 
         binding.rowSearchProviders.setOnClickListener {
             val saved = prefs.getStringSet(KEY_SEARCH_PROVIDERS, DEFAULT_PROVIDERS) ?: DEFAULT_PROVIDERS
             val checked = BooleanArray(ALL_PROVIDERS.size) { saved.contains(ALL_PROVIDERS[it]) }
             AlertDialog.Builder(this)
-                .setTitle("Search More providers")
+                .setTitle(getString(R.string.search_more_providers_title))
                 .setMultiChoiceItems(ALL_PROVIDERS, checked) { _, which, isChecked ->
                     checked[which] = isChecked
                 }
@@ -172,24 +365,103 @@ class SearchSettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun showMicroresultsInfoDialog() {
+        if (microresultsInfoDialog?.isShowing == true) return
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val infoView = LayoutInflater.from(this).inflate(R.layout.dialog_subgrid_info, null)
+        val card = infoView.findViewById<LinearLayout>(R.id.cardSubgridInfo)
+        val tvMessage = infoView.findViewById<TextView>(R.id.tvSubgridInfoMessage)
+        val btnOk = infoView.findViewById<TextView>(R.id.btnSubgridInfoOk)
+
+        card.background = createOpaqueDialogBackground(resolved)
+        tvMessage.text = getString(R.string.search_microresults_info_message)
+        tvMessage.setTextColor(resolved.textPrimary)
+        btnOk.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+            setColor(resolved.accent)
+        }
+        btnOk.setTextColor(
+            if (ColorUtils.calculateLuminance(resolved.accent) > 0.65) Color.BLACK else Color.WHITE
+        )
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            binding.root.setRenderEffect(
+                RenderEffect.createBlurEffect(10f, 10f, Shader.TileMode.CLAMP)
+            )
+        }
+
+        val infoDialog = Dialog(this).apply {
+            window?.apply {
+                requestFeature(Window.FEATURE_NO_TITLE)
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                setDimAmount(0.5f)
+            }
+            setContentView(infoView)
+            setOnDismissListener {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    binding.root.setRenderEffect(null)
+                }
+                microresultsInfoDialog = null
+            }
+        }
+        btnOk.setOnClickListener { infoDialog.dismiss() }
+        microresultsInfoDialog = infoDialog
+        infoDialog.show()
+        infoDialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.91).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun createOpaqueDialogBackground(
+        resolved: SettingsCardStyleHelper.ResolvedStyle
+    ): android.graphics.drawable.Drawable? {
+        if (resolved.isDefaultDark) {
+            return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()
+        }
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = resources.getDimension(com.intuit.sdp.R.dimen._14sdp)
+            setColor(resolved.cardFill or 0xFF000000.toInt())
+            setStroke(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                resolved.cardStroke
+            )
+        }
+    }
+
+    private fun updateContactCardViewEnabled(contactSearchEnabled: Boolean) {
+        binding.rowContactCardView.alpha = if (contactSearchEnabled) 1.0f else 0.5f
+        binding.cbContactCardView.isEnabled = contactSearchEnabled
+        updateContactPreviewVisibility(contactSearchEnabled, binding.cbContactCardView.isChecked)
+    }
+
+    private fun updateContactPreviewVisibility(
+        contactSearchEnabled: Boolean,
+        contactCardViewEnabled: Boolean
+    ) {
+        binding.rowPreviewContact.visibility = if (contactSearchEnabled) View.VISIBLE else View.GONE
+        binding.containerPreviewContactActions.visibility =
+            if (contactSearchEnabled && contactCardViewEnabled) View.VISIBLE else View.GONE
+    }
+
     // =========================================================================
     // 3. BEHAVIOR & PRIVACY
     // =========================================================================
     private fun setupBehaviorAndPrivacy() {
-        binding.swRecentShortcuts.isChecked = prefs.getBoolean(KEY_RECENT_SEARCH_SHORTCUTS, false)
-        binding.swRecentShortcuts.setOnCheckedChangeListener { _, isChecked ->
+        binding.cbRecentShortcuts.isChecked = prefs.getBoolean(KEY_RECENT_SEARCH_SHORTCUTS, false)
+        binding.cbRecentShortcuts.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_RECENT_SEARCH_SHORTCUTS, isChecked).apply()
         }
+        binding.rowRecentShortcuts.setOnClickListener { binding.cbRecentShortcuts.toggle() }
 
-        binding.swPrivateKeyboard.isChecked = prefs.getBoolean(KEY_PRIVATE_KEYBOARD, false)
-        binding.swPrivateKeyboard.setOnCheckedChangeListener { _, isChecked ->
+        binding.cbPrivateKeyboard.isChecked = prefs.getBoolean(KEY_PRIVATE_KEYBOARD, false)
+        binding.cbPrivateKeyboard.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_PRIVATE_KEYBOARD, isChecked).apply()
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refreshUi()
+        binding.rowPrivateKeyboard.setOnClickListener { binding.cbPrivateKeyboard.toggle() }
     }
 
     // =========================================================================
@@ -197,166 +469,62 @@ class SearchSettingsActivity : AppCompatActivity() {
     // =========================================================================
     private fun setupSearchBars() {
         binding.rowDesktopSearchBar.setOnClickListener {
-            startActivity(android.content.Intent(this, SearchBarSettingsActivity::class.java).apply {
+            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DESKTOP)
             })
         }
 
         binding.rowDrawerSearchBar.setOnClickListener {
-            startActivity(android.content.Intent(this, SearchBarSettingsActivity::class.java).apply {
+            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DRAWER)
             })
         }
 
         binding.rowNovaNowSearchBar.setOnClickListener {
-            startActivity(android.content.Intent(this, SearchBarSettingsActivity::class.java).apply {
+            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_NOVA_NOW)
             })
         }
     }
 
-    private fun showDesktopSearchBarDialog() {
-        val placementLabels = arrayOf("None", "Widget", "Dock (Above icons)", "Dock (Below icons)", "Persistent")
-        val placementKeys = arrayOf("NONE", "WIDGET", "DOCK_ABOVE", "DOCK_BELOW", "PERSISTENT")
-        val currentPlacement = prefs.getString(KEY_SEARCH_BAR_PLACEMENT_HOME, "DOCK_BELOW") ?: "DOCK_BELOW"
-        val placementIdx = placementKeys.indexOf(currentPlacement).coerceAtLeast(3)
-
-        val currentRadius = prefs.getInt(KEY_HOME_BAR_RADIUS, 22)
-        val hasShadow = prefs.getBoolean(KEY_HOME_BAR_SHADOW, true)
-        val isWireframe = prefs.getBoolean(KEY_HOME_BAR_WIREFRAME, false)
-        val searchInterface = prefs.getString(KEY_HOME_BAR_INTERFACE, "Nova Search") ?: "Nova Search"
-
-        val items = arrayOf(
-            "Placement: ${placementLabels[placementIdx]}",
-            "Corner radius: ${currentRadius}dp",
-            "Shadow: ${if (hasShadow) "ON" else "OFF"}",
-            "Wireframe style: ${if (isWireframe) "ON" else "OFF"}",
-            "Search interface: $searchInterface"
-        )
-
-        AlertDialog.Builder(this)
-            .setTitle("Desktop search bar")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> AlertDialog.Builder(this)
-                        .setTitle("Placement")
-                        .setSingleChoiceItems(placementLabels, placementIdx) { d, idx ->
-                            prefs.edit().putString(KEY_SEARCH_BAR_PLACEMENT_HOME, placementKeys[idx]).apply()
-                            refreshUi()
-                            d.dismiss()
-                        }.show()
-                    1 -> {
-                        val radii = arrayOf("4dp", "10dp", "16dp", "22dp (Pill)", "28dp")
-                        val radVals = intArrayOf(4, 10, 16, 22, 28)
-                        val rIdx = radVals.indexOfFirst { it == currentRadius }.coerceAtLeast(3)
-                        AlertDialog.Builder(this)
-                            .setTitle("Corner radius")
-                            .setSingleChoiceItems(radii, rIdx) { d, idx ->
-                                prefs.edit().putInt(KEY_HOME_BAR_RADIUS, radVals[idx]).apply()
-                                refreshUi()
-                                d.dismiss()
-                            }.show()
-                    }
-                    2 -> {
-                        prefs.edit().putBoolean(KEY_HOME_BAR_SHADOW, !hasShadow).apply()
-                        refreshUi()
-                    }
-                    3 -> {
-                        prefs.edit().putBoolean(KEY_HOME_BAR_WIREFRAME, !isWireframe).apply()
-                        refreshUi()
-                    }
-                    4 -> {
-                        val interfaces = arrayOf("Nova Search", "Directly use Google App")
-                        val iIdx = interfaces.indexOf(searchInterface).coerceAtLeast(0)
-                        AlertDialog.Builder(this)
-                            .setTitle("Search interface")
-                            .setSingleChoiceItems(interfaces, iIdx) { d, idx ->
-                                prefs.edit().putString(KEY_HOME_BAR_INTERFACE, interfaces[idx]).apply()
-                                refreshUi()
-                                d.dismiss()
-                            }.show()
-                    }
-                }
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    private fun showDrawerSearchBarDialog() {
-        val placements = arrayOf("None", "Top", "Bottom")
-        val currentPlacement = prefs.getString(KEY_SEARCH_BAR_PLACEMENT_DRAWER, "Top") ?: "Top"
-        val idx = placements.indexOfFirst { it.equals(currentPlacement, ignoreCase = true) }.coerceAtLeast(1)
-        val hasVoice = prefs.getBoolean(KEY_DRAWER_BAR_VOICE, true)
-
-        val items = arrayOf(
-            "Placement: ${placements[idx]}",
-            "Voice search icon: ${if (hasVoice) "ON" else "OFF"}"
-        )
-
-        AlertDialog.Builder(this)
-            .setTitle("Drawer search bar")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> AlertDialog.Builder(this)
-                        .setTitle("Placement")
-                        .setSingleChoiceItems(placements, idx) { d, i ->
-                            prefs.edit().putString(KEY_SEARCH_BAR_PLACEMENT_DRAWER, placements[i]).apply()
-                            refreshUi()
-                            d.dismiss()
-                        }.show()
-                    1 -> {
-                        prefs.edit().putBoolean(KEY_DRAWER_BAR_VOICE, !hasVoice).apply()
-                        refreshUi()
-                    }
-                }
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    private fun showNovaNowSearchBarDialog() {
-        val enabled = prefs.getBoolean(KEY_NOVA_NOW_BAR_ENABLED, true)
-        val radius = prefs.getInt(KEY_NOVA_NOW_BAR_RADIUS, 25)
-        val items = arrayOf(
-            "Enable: ${if (enabled) "ON" else "OFF"}",
-            "Corner radius: $radius%"
-        )
-
-        AlertDialog.Builder(this)
-            .setTitle("Settings search bar")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> {
-                        prefs.edit().putBoolean(KEY_NOVA_NOW_BAR_ENABLED, !enabled).apply()
-                        refreshUi()
-                    }
-                    1 -> {
-                        val radii = arrayOf("0%", "15%", "25%", "50%")
-                        val vals = intArrayOf(0, 15, 25, 50)
-                        val idx = vals.indexOf(radius).coerceAtLeast(2)
-                        AlertDialog.Builder(this)
-                            .setTitle("Corner radius")
-                            .setSingleChoiceItems(radii, idx) { d, i ->
-                                prefs.edit().putInt(KEY_NOVA_NOW_BAR_RADIUS, vals[i]).apply()
-                                refreshUi()
-                                d.dismiss()
-                            }.show()
-                    }
-                }
-            }
-            .setNegativeButton("Close", null)
-            .show()
+    private fun updatePreviewCardRadius(radiusDp: Int) {
+        val density = resources.displayMetrics.density
+        val bg = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusDp * density
+            setColor(ContextCompat.getColor(this@SearchSettingsActivity, R.color.ls_card_bg))
+            setStroke(
+                resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                ContextCompat.getColor(this@SearchSettingsActivity, R.color.ls_card_stroke)
+            )
+        }
+        binding.cardSearchPreview.background = bg
     }
 
     private fun refreshUi() {
-        binding.tvSearchModeSubtitle.text = prefs.getString(KEY_SEARCH_MODE, "Immersive") ?: "Immersive"
-        binding.tvWebSuggestionsSubtitle.text = prefs.getString(KEY_WEB_SUGGESTIONS, "Google") ?: "Google"
+        binding.tvSearchModeSubtitle.text = prefs.getString(KEY_SEARCH_MODE, getString(R.string.search_mode_immersive))
+            ?: getString(R.string.search_mode_immersive)
+        binding.tvWebSuggestionsSubtitle.text = prefs.getString(KEY_WEB_SUGGESTIONS, getString(R.string.search_web_google))
+            ?: getString(R.string.search_web_google)
 
         val providers = prefs.getStringSet(KEY_SEARCH_PROVIDERS, DEFAULT_PROVIDERS) ?: DEFAULT_PROVIDERS
         val orderedProviders = ALL_PROVIDERS.filter { providers.contains(it) }
         val providerText = if (orderedProviders.isEmpty()) "None" else orderedProviders.joinToString(", ")
         binding.tvSearchProvidersSubtitle.text = providerText
-        binding.tvPreviewProviders.text = "Search with: $providerText"
+
+        // Populate Figma-style provider icon row in preview card
+        populatePreviewProviderIcons(orderedProviders)
+
+        val shortcutEnabled = prefs.getBoolean(KEY_SHORTCUT_SEARCH, true)
+        binding.rowPreviewShortcutSetting.visibility = if (shortcutEnabled) View.VISIBLE else View.GONE
+
+        val hasContactPerm = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+        val contactEnabled = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
+        val contactCardEnabled = prefs.getBoolean(KEY_CONTACT_CARD_VIEW, true)
+        updateContactPreviewVisibility(contactEnabled, contactCardEnabled)
 
         val placementMap = mapOf(
             "NONE" to "None", "WIDGET" to "Widget",
@@ -367,40 +535,98 @@ class SearchSettingsActivity : AppCompatActivity() {
         val drawerCfg = SearchBarConfig.load(prefs, SearchBarConfig.MODE_DRAWER)
         val novaNowCfg = SearchBarConfig.load(prefs, SearchBarConfig.MODE_NOVA_NOW)
 
+        val radius = homeCfg.cornerRadius.coerceIn(0, 32)
+        if (binding.sbSearchCornerRadius.progress != radius) {
+            binding.sbSearchCornerRadius.progress = radius
+        }
+        binding.tvSearchCornerRadiusValue.text = "${radius}dp"
+        updatePreviewCardRadius(radius)
+
         val homePlace = placementMap[homeCfg.placement] ?: "Dock (Below icons)"
         binding.tvDesktopSearchBarSubtitle.text = "$homePlace • ${homeCfg.cornerRadius}dp radius"
 
         val drawerActionsCount = drawerCfg.enabledActions.size
         binding.tvDrawerSearchBarSubtitle.text = "${drawerCfg.placement} • ${drawerCfg.cornerRadius}dp radius • $drawerActionsCount action(s)"
 
-        binding.tvNovaNowSearchBarSubtitle.text = if (novaNowCfg.enabled) "Enabled • ${novaNowCfg.cornerRadius}% corner radius" else "Disabled"
+        binding.tvNovaNowSearchBarSubtitle.text = if (novaNowCfg.enabled) {
+            "Enabled • ${novaNowCfg.cornerRadius}% corner radius"
+        } else {
+            "Disabled"
+        }
 
-        // Update Top Live Search Bar Preview from full Desktop Search Bar Config
+        // Update Top Live Search Bar Preview header bar
         val density = resources.displayMetrics.density
-        binding.previewSearchBar.background = SearchBarConfig.buildBarBackground(homeCfg, density)
         binding.previewSearchBar.elevation = if (homeCfg.hasShadow) 4f * density else 0f
-        binding.tvPreviewSearchHint.setTextColor(homeCfg.textColor)
+        binding.tvPreviewSearchHint.setTextColor(ContextCompat.getColor(this, R.color.white))
         val logoRes = when (homeCfg.logoStyle) {
-            SearchBarConfig.LOGO_CALENDAR_SEARCH -> com.example.launcherai.R.drawable.ic_bar_logo_calendar_search
-            SearchBarConfig.LOGO_MAGNIFIER -> com.example.launcherai.R.drawable.ic_search
-            SearchBarConfig.LOGO_GOOGLE_G -> com.example.launcherai.R.drawable.ic_bar_logo_google_g
-            else -> com.example.launcherai.R.drawable.ic_bar_logo_nova_dots
+            SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
+            SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
+            SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
+            else -> R.drawable.ic_bar_logo_nova_dots
         }
         binding.ivPreviewLogo.setImageResource(logoRes)
         if (homeCfg.isMonochrome || homeCfg.logoStyle == SearchBarConfig.LOGO_MAGNIFIER) {
-            binding.ivPreviewLogo.setColorFilter(homeCfg.accentColor)
+            binding.ivPreviewLogo.setColorFilter(homeCfg.effectiveAccentColor())
         } else {
             binding.ivPreviewLogo.clearColorFilter()
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    private fun populatePreviewProviderIcons(orderedProviders: List<String>) {
+        binding.containerPreviewProviderIcons.removeAllViews()
+        if (orderedProviders.isEmpty()) return
+
+        val iconSize = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._19sdp)
+        val smallCountGap = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._14sdp)
+        val distributeEvenly = orderedProviders.size > 4
+
+        orderedProviders.forEachIndexed { index, provider ->
+            val iconRes = when (provider) {
+                "Google" -> R.drawable.ic_bar_logo_google_g
+                "DuckDuckGo" -> R.drawable.ic_provider_duckduckgo
+                "Play Store" -> R.drawable.ic_bar_play_store
+                "Wikipedia" -> R.drawable.ic_provider_wikipedia
+                "Google Maps" -> R.drawable.ic_provider_maps
+                "Spotify" -> R.drawable.ic_provider_spotify
+                "YouTube", "YouTube Music" -> R.drawable.ic_provider_youtube
+                else -> R.drawable.ic_search
+            }
+            val iv = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                    if (!distributeEvenly && index < orderedProviders.lastIndex) {
+                        marginEnd = smallCountGap
+                    }
+                }
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                setImageResource(iconRes)
+                contentDescription = provider
+            }
+            binding.containerPreviewProviderIcons.addView(iv)
+
+            if (distributeEvenly && index < orderedProviders.lastIndex) {
+                val spacer = android.widget.Space(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                }
+                binding.containerPreviewProviderIcons.addView(spacer)
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 201) {
             val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             prefs.edit().putBoolean(KEY_CONTACT_SEARCH, granted).apply()
-            binding.swContactSearch.isChecked = granted
-            if (!granted) Toast.makeText(this, "Contacts permission denied", Toast.LENGTH_SHORT).show()
+            binding.cbContactSearch.isChecked = granted
+            updateContactCardViewEnabled(granted)
+            if (!granted) {
+                Toast.makeText(this, "Contacts permission denied", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

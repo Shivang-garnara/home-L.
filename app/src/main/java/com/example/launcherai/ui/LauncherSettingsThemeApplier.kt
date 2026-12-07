@@ -35,7 +35,8 @@ object LauncherSettingsThemeApplier {
         DockBackgroundSettingsActivity::class.java.name, // has its own fine-grained applier
         DockColorActivity::class.java.name, // has its own fine-grained applier
         SearchBarSettingsActivity::class.java.name, // has its own fine-grained applier
-        AppDrawerSettingsActivity::class.java.name // has its own fine-grained applier
+        AppDrawerSettingsActivity::class.java.name, // has its own fine-grained applier
+        FolderSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(
@@ -135,10 +136,11 @@ object LauncherSettingsThemeApplier {
         when (view) {
             is CompoundButton -> {
                 view.setTextColor(textPrimary)
-                view.buttonTintList = ColorStateList.valueOf(accent)
                 if (view is androidx.appcompat.widget.SwitchCompat) {
                     view.thumbTintList = ColorStateList.valueOf(accent)
                     view.trackTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 90))
+                } else if (view !is android.widget.CheckBox) {
+                    view.buttonTintList = ColorStateList.valueOf(accent)
                 }
             }
             is SeekBar -> {
@@ -166,10 +168,15 @@ object LauncherSettingsThemeApplier {
                 view.setColorFilter(textPrimary)
             }
             is ImageView -> {
-                // Skip palette quadrant icon or launcher app icons
-                if (idName != "ivPaletteIcon" && !idName.contains("Logo", ignoreCase = true)) {
+                if (idName != "ivPaletteIcon" &&
+                    !idName.contains("Logo", ignoreCase = true) &&
+                    !idName.contains("Thumb", ignoreCase = true) &&
+                    !idName.contains("Sample", ignoreCase = true) &&
+                    !idName.contains("Icon", ignoreCase = true)
+                ) {
                     if (idName.contains("Back", ignoreCase = true) ||
-                        idName.contains("Chevron", ignoreCase = true)
+                        idName.contains("Chevron", ignoreCase = true) ||
+                        idName.contains("Close", ignoreCase = true)
                     ) {
                         view.setColorFilter(textPrimary)
                     } else {

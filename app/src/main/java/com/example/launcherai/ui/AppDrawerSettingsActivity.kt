@@ -10,8 +10,10 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.PopupWindow
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
@@ -97,6 +99,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
         loadPreferences()
         setupUI()
         setupListeners()
+        applyAppDrawerSettingsStyle()
         updatePreview()
     }
 
@@ -108,6 +111,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
             transparentBars = false,
             hideNavigationBar = true
         )
+        applyAppDrawerSettingsStyle()
         loadPreviewStyle()
         updatePreview()
         updateDrawerGroupsSubtitle()
@@ -805,7 +809,10 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             w.setDimAmount(0.5f)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                w.setBackgroundBlurRadius(12)
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
             }
             w.setLayout(
                 (resources.displayMetrics.widthPixels - (32f * density).toInt()),
@@ -1008,7 +1015,10 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
             w.setBackgroundDrawableResource(android.R.color.transparent)
             w.setDimAmount(0.5f)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                w.setBackgroundBlurRadius(12)
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
             }
         }
     }
@@ -1375,6 +1385,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
         val tvSwipeTitle = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorTitle)
         val tvSwipeSubtitle = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorSubtitle)
         val swSwipeIndicator = dialogView.findViewById<android.widget.Switch>(R.id.swOpenDrawerSwipeIndicator)
+//        val swSwipeIndicator = dialogView.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.swOpenDrawerSwipeIndicator)
         val btnOk = dialogView.findViewById<android.widget.TextView>(R.id.btnOpenDrawerOk)
 
         card.background = GradientDrawable().apply {
@@ -1449,12 +1460,142 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             w.setDimAmount(0.5f)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                w.setBackgroundBlurRadius(12)
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
             }
             w.setLayout(
                 (resources.displayMetrics.widthPixels - (32f * density).toInt()),
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             )
+        }
+    }
+
+    private fun applyAppDrawerSettingsStyle() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val surface = resolved.surface
+        val textPrimary = resolved.textPrimary
+        val textSecondary = resolved.textSecondary
+        val accent = resolved.accent
+        val isLight = resolved.isLight
+
+        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = surface
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = surface
+
+        binding.root.setBackgroundColor(surface)
+        binding.headerContainer.setBackgroundColor(surface)
+        binding.btnBack.setColorFilter(textPrimary)
+        (binding.headerContainer.getChildAt(1) as? TextView)?.setTextColor(textPrimary)
+
+        listOf(
+            binding.swDrawerLabelEnabled,
+            binding.swDrawerFrequentApps,
+            binding.swDrawerFrequentShortcuts,
+            binding.swDrawerSmartFolders,
+            binding.swDrawerPullToSearch,
+            binding.swDrawerShowKeyboard,
+            binding.swDrawerFastScroll,
+            binding.swDrawerAppsFrequentApps,
+            binding.swDrawerFoldersFirst
+        ).forEach { sw ->
+            sw.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, accent)
+        }
+
+        listOf(
+            binding.cbDrawerMatchDesktopSize,
+            binding.cbDrawerShadow,
+            binding.cbDrawerSingleLine,
+            binding.cbDrawerInfiniteScroll,
+            binding.cbDrawerAutoClose,
+            binding.cbDrawerRememberPosition
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+
+        listOf(
+            binding.tvDrawerFontValue,
+            binding.tvDrawerStyleValue,
+            binding.tvDrawerAnimationValue,
+            binding.tvDrawerSearchBarPlacementValue,
+            binding.tvDrawerTabBarPlacementValue,
+            binding.tvOpenDrawerValue,
+            binding.tvDrawerHelpImproveValue
+        ).forEach { pill ->
+            pill.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        }
+
+        val chevronTint = android.content.res.ColorStateList.valueOf(textPrimary)
+        listOf(
+            binding.tvDrawerFontValue,
+            binding.tvDrawerStyleValue,
+            binding.tvDrawerAnimationValue,
+            binding.tvDrawerSearchBarPlacementValue,
+            binding.tvDrawerTabBarPlacementValue,
+            binding.tvOpenDrawerValue,
+            binding.tvDrawerHelpImproveValue
+        ).forEach { tv ->
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tv, chevronTint)
+        }
+
+        val scrollChild = (binding.root.getChildAt(2) as? android.widget.ScrollView)?.getChildAt(0) as? android.view.ViewGroup
+        if (scrollChild != null) {
+            val sectionIds = setOf(
+                binding.tvSectionLayout.id
+            )
+            for (i in 0 until scrollChild.childCount) {
+                val child = scrollChild.getChildAt(i)
+                if (child is android.view.ViewGroup && child.id !in sectionIds) {
+                    child.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+                    applyCardContentTheme(child, textPrimary, textSecondary, accent)
+                } else if (child is TextView) {
+                    child.setTextColor(textPrimary)
+                }
+            }
+        }
+    }
+
+    private fun applyCardContentTheme(
+        group: android.view.ViewGroup,
+        textPrimary: Int,
+        textSecondary: Int,
+        accent: Int
+    ) {
+        val secondaryThresholdPx = resources.getDimension(com.intuit.ssp.R.dimen._10ssp) + 1f
+        for (i in 0 until group.childCount) {
+            when (val child = group.getChildAt(i)) {
+                is TextView -> {
+                    when (child.id) {
+                        binding.tvDrawerTransitionEffectSubtitle.id -> child.setTextColor(accent)
+                        binding.tvDrawerFontValue.id,
+                        binding.tvDrawerStyleValue.id,
+                        binding.tvDrawerAnimationValue.id,
+                        binding.tvDrawerSearchBarPlacementValue.id,
+                        binding.tvDrawerTabBarPlacementValue.id,
+                        binding.tvOpenDrawerValue.id,
+                        binding.tvDrawerHelpImproveValue.id -> child.setTextColor(textPrimary)
+                        else -> child.setTextColor(
+                            if (child.textSize <= secondaryThresholdPx) textSecondary else textPrimary
+                        )
+                    }
+                }
+                is ImageView -> {
+                    if (child.id == binding.ivDrawerGridPreview.id) {
+                        child.setColorFilter(accent)
+                    } else {
+                        child.setColorFilter(textPrimary)
+                    }
+                }
+                is SeekBar -> {
+                    val accentList = android.content.res.ColorStateList.valueOf(accent)
+                    child.progressTintList = accentList
+                    child.thumbTintList = accentList
+                }
+                is android.view.ViewGroup -> applyCardContentTheme(child, textPrimary, textSecondary, accent)
+            }
         }
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
@@ -17,11 +18,18 @@ import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityDockColorBinding
+import com.example.launcherai.icons.FolderIconRenderer
+import com.example.launcherai.util.AppManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -35,6 +43,7 @@ class DockColorActivity : AppCompatActivity() {
         HOME_SCREEN("home_screen"),
         APP_DRAWER("app_drawer"),
         FOLDERS("folders"),
+        FOLDER_ICON("folder_icon"),
         SEARCH_BAR("search_bar");
 
         companion object {
@@ -57,6 +66,8 @@ class DockColorActivity : AppCompatActivity() {
     private var textMinContrast: Int = 20
     private var accentMinContrast: Int = 35
     private var drawerTransparencyPercent: Int = 0
+    private var folderIconTransparencyPercent: Int = 20
+    private var folderIconSampleDrawables: List<Drawable> = emptyList()
     private var hasCustomDrawerAccent: Boolean = false
     private var adjustLowContrast: Boolean = true
     private var updatingSlidersProgrammatically = false
@@ -133,6 +144,15 @@ class DockColorActivity : AppCompatActivity() {
                 textMinContrast = style.textMinContrast.coerceIn(20, 99)
                 adjustLowContrast = prefs.getBoolean("key_folder_low_contrast_adjust", true)
             }
+            ColorTarget.FOLDER_ICON -> {
+                surfaceColor = prefs.getInt("key_folder_icon_bg_color", 0xFFE0E0E0.toInt())
+                folderIconTransparencyPercent = prefs.getInt("key_folder_icon_bg_alpha", 20).coerceIn(0, 100)
+                binding.dockPreviewBar.visibility = View.GONE
+                binding.folderIconPreviewContainer.visibility = View.VISIBLE
+                binding.tabText.visibility = View.GONE
+                binding.tabAccent.visibility = View.GONE
+                loadFolderIconSampleDrawables()
+            }
             ColorTarget.SEARCH_BAR -> {
                 val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                 val cfg = SearchBarConfig.load(searchPrefs, searchBarMode)
@@ -172,6 +192,8 @@ class DockColorActivity : AppCompatActivity() {
                     SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
                 ColorTarget.FOLDERS ->
                     SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.FOLDERS, opaque)
+                ColorTarget.FOLDER_ICON ->
+                    prefs.edit().putInt("key_folder_icon_bg_color", opaque).apply()
                 ColorTarget.SEARCH_BAR -> {
                     val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                     val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(surfaceColor = opaque)
@@ -200,6 +222,7 @@ class DockColorActivity : AppCompatActivity() {
                     SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
                 ColorTarget.FOLDERS ->
                     SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.FOLDERS, opaque)
+                ColorTarget.FOLDER_ICON -> Unit
                 ColorTarget.SEARCH_BAR -> {
                     val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                     val updated = (searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)).copy(textColor = opaque)
@@ -236,6 +259,7 @@ class DockColorActivity : AppCompatActivity() {
             val cur = when (target) {
                 ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
                 ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+                ColorTarget.FOLDER_ICON -> folderIconTransparencyPercent
                 else -> dockBgConfig.transparencyPercent
             }
             val next = (cur - 5).coerceAtLeast(0)
@@ -246,6 +270,7 @@ class DockColorActivity : AppCompatActivity() {
             val cur = when (target) {
                 ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
                 ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+                ColorTarget.FOLDER_ICON -> folderIconTransparencyPercent
                 else -> dockBgConfig.transparencyPercent
             }
             val next = (cur + 5).coerceAtMost(100)
@@ -447,7 +472,10 @@ class DockColorActivity : AppCompatActivity() {
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             w.setDimAmount(0.5f)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                w.setBackgroundBlurRadius(12)
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
             }
             w.setLayout(
                 (resources.displayMetrics.widthPixels - (32f * density).toInt()),
@@ -478,6 +506,7 @@ class DockColorActivity : AppCompatActivity() {
             }
             ColorTarget.FOLDERS ->
                 SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.FOLDERS, delta)
+            ColorTarget.FOLDER_ICON -> Unit
             ColorTarget.SEARCH_BAR -> {
                 val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                 val cfg = searchBarConfig ?: SearchBarConfig.load(searchPrefs, searchBarMode)
@@ -503,6 +532,7 @@ class DockColorActivity : AppCompatActivity() {
             ColorTarget.HOME_SCREEN -> "key_home_low_contrast_adjust"
             ColorTarget.APP_DRAWER -> "key_drawer_low_contrast_adjust"
             ColorTarget.FOLDERS -> "key_folder_low_contrast_adjust"
+            ColorTarget.FOLDER_ICON -> "key_folder_icon_low_contrast_adjust"
             ColorTarget.SEARCH_BAR -> "key_search_bar_low_contrast_adjust"
         }
         prefs.edit().putBoolean(key, adjustLowContrast).apply()
@@ -553,6 +583,13 @@ class DockColorActivity : AppCompatActivity() {
                     .putInt("key_drawer_background_alpha", drawerTransparencyPercent)
                     .apply()
             }
+            ColorTarget.FOLDER_ICON -> {
+                folderIconTransparencyPercent = percent.coerceIn(0, 100)
+                getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt("key_folder_icon_bg_alpha", folderIconTransparencyPercent)
+                    .apply()
+            }
             else -> {
                 dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
                 dockBgConfig.save(this)
@@ -582,10 +619,11 @@ class DockColorActivity : AppCompatActivity() {
         val currentTransparency = when (target) {
             ColorTarget.SEARCH_BAR -> searchBarConfig?.transparencyPercent ?: 0
             ColorTarget.APP_DRAWER -> drawerTransparencyPercent
+            ColorTarget.FOLDER_ICON -> folderIconTransparencyPercent
             else -> dockBgConfig.transparencyPercent
         }
         binding.layoutTransparencySection.visibility =
-            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER)) {
+            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER || target == ColorTarget.FOLDER_ICON)) {
                 View.VISIBLE
             } else {
                 View.GONE
@@ -1081,7 +1119,36 @@ class DockColorActivity : AppCompatActivity() {
         updateTabVisuals()
     }
 
+    private fun loadFolderIconSampleDrawables() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val apps = AppManager.getInstalledApps(this@DockColorActivity)
+            val list = apps.take(9).mapNotNull { it.icon }
+            val fallback = ContextCompat.getDrawable(this@DockColorActivity, R.mipmap.ic_launcher)
+            val drawables = if (list.isNotEmpty()) list else if (fallback != null) List(9) { fallback } else emptyList()
+            withContext(Dispatchers.Main) {
+                folderIconSampleDrawables = drawables
+                updatePreview()
+            }
+        }
+    }
+
     private fun updatePreview() {
+        if (target == ColorTarget.FOLDER_ICON) {
+            val icons = if (folderIconSampleDrawables.isNotEmpty()) {
+                folderIconSampleDrawables
+            } else {
+                val fallback = ContextCompat.getDrawable(this, R.mipmap.ic_launcher) ?: return
+                List(9) { fallback }
+            }
+            val sizePx = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._56sdp)
+            val drawable = FolderIconRenderer.renderFolderIconFromPrefs(
+                context = this,
+                childrenDrawables = icons,
+                targetSizePx = sizePx
+            )
+            binding.ivFolderIconPreview.setImageDrawable(drawable)
+            return
+        }
         if (target == ColorTarget.SEARCH_BAR) {
             val cfg = searchBarConfig ?: return
             val density = resources.displayMetrics.density
@@ -1307,6 +1374,10 @@ class DockColorActivity : AppCompatActivity() {
                 putExtra(EXTRA_TARGET, ColorTarget.SEARCH_BAR.key)
                 putExtra(EXTRA_SEARCH_BAR_MODE, mode)
             }
+        }
+
+        fun createFolderIconIntent(context: Context): Intent {
+            return createIntent(context, ColorTarget.FOLDER_ICON)
         }
 
         private val FIGMA_SYSTEM_PALETTE = intArrayOf(

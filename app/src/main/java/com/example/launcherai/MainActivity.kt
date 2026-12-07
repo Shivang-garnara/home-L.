@@ -2308,9 +2308,9 @@ class MainActivity : AppCompatActivity() {
             prefs.getInt(FolderSettingsActivity.KEY_FOLDER_WINDOW_CORNER_RADIUS, 16)
         val shadow = prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_WINDOW_SHADOW, true)
         val cardBgEnabled =
-            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_CARD_BG, false)
+            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_CARD_BG, true)
         val alignBottom =
-            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_ALIGN_BOTTOM, false)
+            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_ALIGN_BOTTOM, true)
         val showFolderName = prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_SHOW_NAME, true)
         val rows = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_GRID_ROWS, 3).coerceIn(2, 7)
         val cols = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_GRID_COLS, 4).coerceIn(3, 6)
