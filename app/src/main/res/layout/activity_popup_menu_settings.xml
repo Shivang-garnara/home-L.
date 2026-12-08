@@ -1,48 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/setup_bg_dark"
     android:orientation="vertical">
 
-    <!-- Header Bar -->
+    <!-- Header -->
     <LinearLayout
-        android:id="@+id/appBar"
+        android:id="@+id/headerContainer"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_44sdp"
+        android:layout_height="wrap_content"
+        android:background="@color/setup_bg_dark"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/_44sdp"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/_12sdp">
+        android:paddingHorizontal="@dimen/_13sdp"
+        android:paddingVertical="@dimen/_5sdp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="@dimen/_28sdp"
-            android:layout_height="@dimen/_28sdp"
+            android:layout_width="@dimen/_26sdp"
+            android:layout_height="@dimen/_26sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/back"
-            android:padding="@dimen/_4sdp"
+            android:padding="@dimen/_3sdp"
             android:src="@drawable/ic_back"
             app:tint="@color/white" />
 
         <TextView
-            android:id="@+id/tvTitle"
+            android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_6sdp"
+            android:layout_marginStart="@dimen/_11sdp"
             android:layout_weight="1"
-            android:fontFamily="@font/inter_bold"
-            android:text="@string/popup_menu_title"
+            android:fontFamily="@font/poppins_bold"
+            android:includeFontPadding="false"
+            android:text="@string/popup_menu_header_title"
             android:textColor="@color/white"
-            android:textSize="@dimen/_16ssp"
-            android:textStyle="bold" />
+            android:textSize="@dimen/_16ssp" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true">
 
@@ -50,666 +51,740 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_12sdp"
-            android:paddingTop="@dimen/_6sdp"
-            android:paddingBottom="@dimen/_28sdp">
+            android:paddingBottom="@dimen/_24sdp">
 
-            <!-- ============================================================== -->
-            <!-- LIVE PREVIEW CONTAINER -->
-            <!-- ============================================================== -->
+            <!-- Wallpaper Preview Banner -->
             <FrameLayout
-                android:id="@+id/cardPreviewContainer"
+                android:id="@+id/previewBackdrop"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_180sdp"
-                android:background="@drawable/bg_starry_preview"
-                android:padding="@dimen/_12sdp">
+                android:layout_height="@dimen/_190sdp"
+                android:background="@drawable/bg_home_preview_wallpaper">
 
-                <!-- Floating Shortcut Popup Menu Card -->
+                <!-- Floating Popup Menu Preview Bubble -->
                 <LinearLayout
                     android:id="@+id/layoutPreviewPopupBubble"
-                    android:layout_width="@dimen/_150sdp"
-                    android:layout_height="@dimen/_160sdp"
+                    android:layout_width="@dimen/_155sdp"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_card_rounded"
-                    android:elevation="@dimen/_4sdp"
+                    android:background="@drawable/bg_popup"
+                    android:elevation="@dimen/_6sdp"
                     android:orientation="vertical"
-                    android:padding="@dimen/_12sdp">
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_14sdp">
 
-                    <!-- Top Action Icons Row -->
+                    <!-- Top Quick Action Icons Row -->
                     <LinearLayout
                         android:id="@+id/layoutPreviewHeaderActions"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/_18sdp"
+                        android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:id="@+id/ivPreviewActionCloseCircle"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:contentDescription="@string/hs_cancel"
-                            android:src="@drawable/ic_close_circle"
-                            app:tint="@color/white" />
+                            android:id="@+id/ivPreviewActionRemove"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:layout_weight="1"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_close_circle" />
 
                         <ImageView
-                            android:id="@+id/ivPreviewActionGrid"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:layout_marginStart="@dimen/_10sdp"
-                            android:contentDescription="@string/setup_app_drawer"
-                            android:src="@drawable/ic_apps_drawer"
-                            app:tint="@color/white" />
+                            android:id="@+id/ivPreviewActionWidgets"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:layout_weight="1"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_apps_drawer" />
 
                         <ImageView
                             android:id="@+id/ivPreviewActionInfo"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:layout_marginStart="@dimen/_10sdp"
-                            android:contentDescription="@string/hs_subgrid_info_desc"
-                            android:src="@drawable/ic_information_square"
-                            app:tint="@color/white" />
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:layout_weight="1"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_information_square" />
 
                         <ImageView
                             android:id="@+id/ivPreviewActionEdit"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:layout_marginStart="@dimen/_10sdp"
-                            android:contentDescription="@string/drawer_folder_edit_title"
-                            android:src="@drawable/ic_edit"
-                            app:tint="@color/white" />
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:layout_weight="1"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_edit" />
                     </LinearLayout>
 
-                    <!-- Divider -->
                     <View
                         android:id="@+id/previewDivider1"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/_1sdp"
-                        android:layout_marginVertical="@dimen/_10sdp"
-                        android:background="@color/setup_card_stroke" />
+                        android:layout_height="1dp"
+                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginBottom="@dimen/_12sdp"
+                        android:background="@color/preview_card_divider" />
 
-                    <!-- 3 Shortcut Rows -->
+                    <!-- 3 Skeleton Shortcut Rows -->
                     <LinearLayout
                         android:id="@+id/layoutPreviewShortcuts"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <!-- Item Row 1 -->
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/_18sdp"
+                            android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <View
-                                android:layout_width="@dimen/_18sdp"
-                                android:layout_height="@dimen/_18sdp"
-                                android:background="@drawable/bg_placeholder_rounded" />
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:background="@drawable/bg_popup_skeleton_icon" />
 
                             <View
-                                android:layout_width="@dimen/_80sdp"
-                                android:layout_height="@dimen/_9sdp"
+                                android:layout_width="0dp"
+                                android:layout_height="@dimen/_10sdp"
                                 android:layout_marginStart="@dimen/_10sdp"
-                                android:background="@drawable/bg_placeholder_line" />
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_popup_skeleton_bar" />
                         </LinearLayout>
 
-                        <!-- Item Row 2 -->
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/_18sdp"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/_14sdp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <View
-                                android:layout_width="@dimen/_18sdp"
-                                android:layout_height="@dimen/_18sdp"
-                                android:background="@drawable/bg_placeholder_rounded" />
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:background="@drawable/bg_popup_skeleton_icon" />
 
                             <View
-                                android:layout_width="@dimen/_80sdp"
-                                android:layout_height="@dimen/_9sdp"
+                                android:layout_width="0dp"
+                                android:layout_height="@dimen/_10sdp"
                                 android:layout_marginStart="@dimen/_10sdp"
-                                android:background="@drawable/bg_placeholder_line" />
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_popup_skeleton_bar" />
                         </LinearLayout>
 
-                        <!-- Item Row 3 -->
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/_18sdp"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/_14sdp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <View
-                                android:layout_width="@dimen/_18sdp"
-                                android:layout_height="@dimen/_18sdp"
-                                android:background="@drawable/bg_placeholder_rounded" />
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:background="@drawable/bg_popup_skeleton_icon" />
 
                             <View
-                                android:layout_width="@dimen/_80sdp"
-                                android:layout_height="@dimen/_9sdp"
+                                android:layout_width="0dp"
+                                android:layout_height="@dimen/_10sdp"
                                 android:layout_marginStart="@dimen/_10sdp"
-                                android:background="@drawable/bg_placeholder_line" />
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_popup_skeleton_bar" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
 
-            <!-- ============================================================== -->
-            <!-- CARD 1: COLOR -->
-            <!-- ============================================================== -->
+            <!-- Settings Cards Container -->
             <LinearLayout
-                android:id="@+id/rowColor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/bg_ls_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/_44sdp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_10sdp">
-
-                <ImageView
-                    android:layout_width="@dimen/_18sdp"
-                    android:layout_height="@dimen/_18sdp"
-                    android:contentDescription="@string/popup_menu_color"
-                    android:src="@drawable/ic_style_color"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:id="@+id/tvColorTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_10sdp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/poppins_medium"
-                    android:text="@string/popup_menu_color"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_12ssp" />
-
-                <ImageView
-                    android:layout_width="@dimen/_11sdp"
-                    android:layout_height="@dimen/_11sdp"
-                    android:contentDescription="@string/next"
-                    android:src="@drawable/ic_arrow_right_white"
-                    app:tint="@color/white" />
-            </LinearLayout>
-
-            <!-- ============================================================== -->
-            <!-- CARD 2: DISABLE ANIMATIONS -->
-            <!-- ============================================================== -->
-            <LinearLayout
-                android:id="@+id/rowDisableAnimations"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/bg_ls_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/_44sdp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_10sdp">
-
-                <TextView
-                    android:id="@+id/tvDisableAnimationsTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/poppins_medium"
-                    android:text="@string/popup_menu_disable_animations"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_12ssp" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swDisableAnimations"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="false"
-                    android:switchMinWidth="@dimen/_32sdp"
-                    android:thumb="@drawable/bg_switch_thumb_cyan"
-                    android:track="@drawable/bg_switch_track_cyan" />
-            </LinearLayout>
-
-            <!-- ============================================================== -->
-            <!-- CARD 3: VISUALLY GROUP SHORTCUTS -->
-            <!-- ============================================================== -->
-            <LinearLayout
-                android:id="@+id/rowGroupShortcuts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/bg_ls_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/_44sdp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_10sdp">
-
-                <TextView
-                    android:id="@+id/tvGroupShortcutsTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/poppins_medium"
-                    android:text="@string/popup_menu_group_shortcuts"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_12ssp" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swGroupShortcuts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="false"
-                    android:switchMinWidth="@dimen/_32sdp"
-                    android:thumb="@drawable/bg_switch_thumb_cyan"
-                    android:track="@drawable/bg_switch_track_cyan" />
-            </LinearLayout>
-
-            <!-- ============================================================== -->
-            <!-- CARD 4: CORNER RADIUS -->
-            <!-- ============================================================== -->
-            <LinearLayout
-                android:id="@+id/rowCornerRadius"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/bg_ls_card"
-                android:minHeight="@dimen/_68sdp"
                 android:orientation="vertical"
-                android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_10sdp">
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingTop="@dimen/_13sdp">
 
-                <!-- Top Row: Label & Value -->
+                <!-- 1. Color -->
                 <LinearLayout
+                    android:id="@+id/rowPopupColor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ls_card"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <ImageView
+                        android:id="@+id/ivPopupColorIcon"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_style_color"
+                        app:tint="@color/white" />
 
                     <TextView
+                        android:id="@+id/tvPopupColorTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/popup_menu_color_title"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <ImageView
+                        android:id="@+id/ivPopupColorChevron"
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_12sdp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_arrow_right_white"
+                        app:tint="@color/white" />
+                </LinearLayout>
+
+                <!-- 2. Disable animations -->
+                <LinearLayout
+                    android:id="@+id/rowPopupDisableAnimations"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/tvDisableAnimationsTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/popup_menu_disable_animations"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <Switch
+                        android:id="@+id/swPopupDisableAnimations"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_corner_radius"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <ImageView
-                        android:layout_width="@dimen/_14sdp"
-                        android:layout_height="@dimen/_14sdp"
-                        android:layout_marginStart="@dimen/_6sdp"
-                        android:contentDescription="@string/popup_menu_corner_radius"
-                        android:src="@drawable/ic_corner_radius"
-                        app:tint="@color/white" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/tvCornerRadiusValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/hs_default_corner_radius"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_11ssp" />
+                        android:checked="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:showText="false"
+                        android:switchMinWidth="@dimen/_36sdp"
+                        android:thumb="@drawable/bg_switch_thumb_cyan"
+                        android:thumbTextPadding="0dp"
+                        android:track="@drawable/bg_switch_track_cyan" />
                 </LinearLayout>
 
-                <!-- Bottom Row: Minus, Slider, Plus -->
+                <!-- 3. Visually group shortcuts -->
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_24sdp"
-                    android:layout_marginTop="@dimen/_8sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageButton
-                        android:id="@+id/btnRadiusDec"
-                        android:layout_width="@dimen/_24sdp"
-                        android:layout_height="@dimen/_24sdp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/decrease"
-                        android:padding="@dimen/_4sdp"
-                        android:src="@drawable/ic_minus"
-                        app:tint="@color/setup_icon_white_50" />
-
-                    <SeekBar
-                        android:id="@+id/sbCornerRadius"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="28"
-                        android:progress="14"
-                        android:progressDrawable="@drawable/seekbar_track_cyan"
-                        android:thumb="@drawable/seekbar_thumb_cyan" />
-
-                    <ImageButton
-                        android:id="@+id/btnRadiusInc"
-                        android:layout_width="@dimen/_24sdp"
-                        android:layout_height="@dimen/_24sdp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/increase"
-                        android:padding="@dimen/_4sdp"
-                        android:src="@drawable/ic_plus"
-                        app:tint="@color/setup_icon_white_50" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ============================================================== -->
-            <!-- CARD 5: ACTION MATRIX -->
-            <!-- ============================================================== -->
-            <LinearLayout
-                android:id="@+id/cardActionMatrix"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/bg_ls_card"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_12sdp">
-
-                <!-- Column Headers (Home / Drawer) -->
-                <LinearLayout
+                    android:id="@+id/rowGroupShortcuts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/tvGroupShortcutsTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/popup_menu_group_shortcuts"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <Switch
+                        android:id="@+id/swGroupShortcuts"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:showText="false"
+                        android:switchMinWidth="@dimen/_36sdp"
+                        android:thumb="@drawable/bg_switch_thumb_cyan"
+                        android:thumbTextPadding="0dp"
+                        android:track="@drawable/bg_switch_track_cyan" />
+                </LinearLayout>
+
+                <!-- 4. Corner radius -->
+                <LinearLayout
+                    android:id="@+id/cardCornerRadius"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvCornerRadiusTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_corner_radius"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <ImageView
+                            android:id="@+id/ivCornerRadiusIcon"
+                            android:layout_width="@dimen/_14sdp"
+                            android:layout_height="@dimen/_14sdp"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_corner_radius"
+                            app:tint="@color/white" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvCornerRadiusValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="14dp"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_12ssp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnRadiusDec"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/decrease"
+                            android:padding="@dimen/_6sdp"
+                            android:src="@drawable/ic_minus"
+                            app:tint="@color/white" />
+
+                        <SeekBar
+                            android:id="@+id/sbCornerRadius"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:max="28"
+                            android:progress="14"
+                            android:progressDrawable="@drawable/seekbar_track_cyan"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_thumb_cyan" />
+
+                        <ImageButton
+                            android:id="@+id/btnRadiusInc"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/increase"
+                            android:padding="@dimen/_6sdp"
+                            android:src="@drawable/ic_plus"
+                            app:tint="@color/white" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 5. Action Matrix Card -->
+                <LinearLayout
+                    android:id="@+id/cardActionMatrix"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <!-- Column Headers: Home | Drawer -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvColHome"
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_medium"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_col_home"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_10ssp" />
+
+                        <TextView
+                            android:id="@+id/tvColDrawer"
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp"
+                            android:fontFamily="@font/poppins_medium"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_col_drawer"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_10ssp" />
+                    </LinearLayout>
 
                     <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:id="@+id/matrixDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_marginBottom="@dimen/_12sdp"
+                        android:background="@color/preview_card_divider" />
 
-                    <TextView
-                        android:layout_width="@dimen/_36sdp"
+                    <!-- Row 1: Uninstall -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_medium"
-                        android:gravity="center"
-                        android:text="@string/popup_menu_home"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_10ssp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="@dimen/_36sdp"
+                        <ImageView
+                            android:id="@+id/ivActionUninstall"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_uninstall"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionUninstall"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_uninstall"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content">
+                            <CheckBox
+                                android:id="@+id/cbUninstallHome"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbUninstallDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Row 2: Play store -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_12sdp"
-                        android:fontFamily="@font/poppins_medium"
-                        android:gravity="center"
-                        android:text="@string/popup_menu_drawer"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_10ssp" />
+                        android:layout_marginTop="@dimen/_13sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivActionPlayStore"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_play_store"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionPlayStore"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_play_store"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content">
+                            <CheckBox
+                                android:id="@+id/cbPlayStoreHome"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbPlayStoreDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Row 3: Close app -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_13sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivActionCloseApp"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_close_square"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionCloseApp"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_close_app"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content">
+                            <CheckBox
+                                android:id="@+id/cbForceStopHome"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbForceStopDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Row 4: Relaunch -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_13sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivActionRelaunch"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_relaunch"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionRelaunch"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_relaunch"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content">
+                            <CheckBox
+                                android:id="@+id/cbRelaunchHome"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbRelaunchDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Row 5: Save APK -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_13sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivActionSaveApk"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_save_apk"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionSaveApk"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_save_apk"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content">
+                            <CheckBox
+                                android:id="@+id/cbSaveApkHome"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbSaveApkDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- Row 6: Hide (Drawer only) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_13sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivActionHide"
+                            android:layout_width="@dimen/_20sdp"
+                            android:layout_height="@dimen/_20sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_hide"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvActionHide"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/popup_menu_action_hide"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <Space
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="0dp" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/_46sdp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_18sdp">
+                            <CheckBox
+                                android:id="@+id/cbHideDrawer"
+                                android:layout_width="@dimen/_20sdp"
+                                android:layout_height="@dimen/_20sdp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/btn_checkbox_cyan"
+                                android:button="@null" />
+                        </FrameLayout>
+                    </LinearLayout>
                 </LinearLayout>
-
-                <!-- Header Divider -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_1sdp"
-                    android:layout_marginVertical="@dimen/_10sdp"
-                    android:background="@color/setup_card_stroke" />
-
-                <!-- Action 1: Uninstall -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_uninstall"
-                        android:src="@drawable/ic_uninstall"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_uninstall"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbUninstallHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbUninstallDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
-                <!-- Action 2: Play store -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_play_store"
-                        android:src="@drawable/ic_play_store"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_play_store"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbPlayStoreHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbPlayStoreDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
-                <!-- Action 3: Close app -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_close_app"
-                        android:src="@drawable/ic_close_square"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_close_app"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbCloseAppHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbCloseAppDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
-                <!-- Action 4: Relaunch -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_relaunch"
-                        android:src="@drawable/ic_relaunch"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_relaunch"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbRelaunchHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbRelaunchDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
-                <!-- Action 5: Save APK -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_save_apk"
-                        android:src="@drawable/ic_save_apk"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_save_apk"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbSaveApkHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbSaveApkDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
-                <!-- Action 6: Hide -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:contentDescription="@string/popup_menu_action_hide"
-                        android:src="@drawable/ic_hide"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="@string/popup_menu_action_hide"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12ssp" />
-
-                    <CheckBox
-                        android:id="@+id/cbHideHome"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_30sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-
-                    <CheckBox
-                        android:id="@+id/cbHideDrawer"
-                        android:layout_width="@dimen/_18sdp"
-                        android:layout_height="@dimen/_18sdp"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:background="@drawable/btn_checkbox_cyan"
-                        android:button="@null" />
-                </LinearLayout>
-
             </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

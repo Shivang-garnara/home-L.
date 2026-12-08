@@ -493,6 +493,12 @@
     <string name="look_feel_anim_blink">Blink</string>
     <string name="look_feel_anim_slide_left">Slide left</string>
     <string name="look_feel_popup_menu_title">Popup menu</string>
+    <string name="popup_menu_header_title">Popup Menu</string>
+    <string name="popup_menu_color_title">Color</string>
+    <string name="popup_menu_col_home">Home</string>
+    <string name="popup_menu_col_drawer">Drawer</string>
+    <string name="popup_menu_color_dialog_title">Popup Color</string>
+    <string name="popup_menu_color_default">Default</string>
     <string name="look_feel_drop_targets_title">Drop targets</string>
     <string name="look_feel_drop_targets_desc">Display quick actions when moving app icons around the home screen.</string>
     <string name="look_feel_undo_bar_title">Show undo bar</string>

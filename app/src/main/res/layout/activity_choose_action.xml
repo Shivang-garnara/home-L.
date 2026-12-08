@@ -3,91 +3,70 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/nova_light_surface"
+    android:background="@color/setup_bg_dark"
     android:orientation="vertical">
 
     <!-- Header -->
     <LinearLayout
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:background="@color/setup_bg_dark"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/_44sdp"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="16dp">
+        android:paddingHorizontal="@dimen/_13sdp"
+        android:paddingVertical="@dimen/_5sdp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="@dimen/_26sdp"
+            android:layout_height="@dimen/_26sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/nova_text_brown_primary" />
+            android:contentDescription="@string/back"
+            android:padding="@dimen/_3sdp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/white" />
 
         <TextView
             android:id="@+id/tvPickerTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/_11sdp"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="@font/poppins_bold"
+            android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="Choose action"
-            android:textColor="@color/nova_text_brown_title"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="Home button"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16ssp" />
     </LinearLayout>
 
-    <!-- Search input -->
+    <!-- Hidden search filter (kept for view-binding compatibility) -->
+    <EditText
+        android:id="@+id/etFilterActions"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <!-- 3-Tab Segmented Bar Card -->
     <LinearLayout
+        android:id="@+id/cardTabBar"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_nova_search_pill_settings"
+        android:layout_height="@dimen/_40sdp"
+        android:layout_marginHorizontal="@dimen/_13sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:background="@drawable/bg_ls_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="10dp">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_search"
-            app:tint="@color/nova_text_brown_secondary" />
-
-        <EditText
-            android:id="@+id/etFilterActions"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="Search actions, apps, shortcuts…"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/nova_text_brown_primary"
-            android:textColorHint="@color/nova_text_brown_secondary"
-            android:textSize="14sp" />
-    </LinearLayout>
-
-    <!-- 3 Nova Action Picker Tabs: NOVA | APPS | SHORTCUTS -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:orientation="horizontal"
-        android:weightSum="3">
+        android:paddingHorizontal="@dimen/_6sdp">
 
         <LinearLayout
             android:id="@+id/tabNova"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -97,28 +76,30 @@
                 android:id="@+id/tvTabNova"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:text="NOVA"
-                android:textColor="@color/nova_orange"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/poppins_semi_bold"
+                android:includeFontPadding="false"
+                android:text="@string/app_name"
+                android:textColor="@color/accent_cyan"
+                android:textSize="@dimen/_12ssp" />
 
             <View
                 android:id="@+id/indicatorTabNova"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@color/nova_orange" />
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <View
+            android:id="@+id/dividerTab1"
+            android:layout_width="1.5dp"
+            android:layout_height="@dimen/_26sdp"
+            android:background="@color/preview_card_divider" />
 
         <LinearLayout
             android:id="@+id/tabApps"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -128,29 +109,30 @@
                 android:id="@+id/tvTabApps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:text="APPS"
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/poppins_medium"
+                android:includeFontPadding="false"
+                android:text="Apps"
+                android:textColor="@color/setup_text_secondary"
+                android:textSize="@dimen/_12ssp" />
 
             <View
                 android:id="@+id/indicatorTabApps"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@color/nova_orange"
-                android:visibility="invisible" />
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <View
+            android:id="@+id/dividerTab2"
+            android:layout_width="1.5dp"
+            android:layout_height="@dimen/_26sdp"
+            android:background="@color/preview_card_divider" />
 
         <LinearLayout
             android:id="@+id/tabShortcuts"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -160,28 +142,19 @@
                 android:id="@+id/tvTabShortcuts"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:text="SHORTCUTS"
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/poppins_medium"
+                android:includeFontPadding="false"
+                android:text="Shortcuts"
+                android:textColor="@color/setup_text_secondary"
+                android:textSize="@dimen/_12ssp" />
 
             <View
                 android:id="@+id/indicatorTabShortcuts"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@color/nova_orange"
-                android:visibility="invisible" />
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:background="#D1CAC7" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -193,14 +166,26 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="24dp" />
+            android:paddingHorizontal="@dimen/_13sdp"
+            android:paddingTop="@dimen/_2sdp"
+            android:paddingBottom="@dimen/_24sdp" />
 
         <ProgressBar
             android:id="@+id/progressPicker"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvEmptyPicker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/poppins_medium"
+            android:text="No matching items"
+            android:textColor="@color/setup_text_secondary"
+            android:textSize="@dimen/_12ssp"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

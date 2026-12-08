@@ -1,6 +1,8 @@
 package com.example.launcherai.ui
 
+import android.app.WallpaperManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -8,16 +10,15 @@ import android.os.Bundle
 import android.widget.CheckBox
 import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityPopupMenuSettingsBinding
 
 /**
- * Popup Menu Settings screen matching Nova Launcher Look & Feel -> Popup Menu design.
- * Features:
- * - Wallpaper background preview with dynamic floating popup menu bubble
- * - Custom card options: Color, Disable animations, Visually group shortcuts, Corner radius
- * - Complete Action Matrix (Home vs Drawer checkboxes) with custom cyan rounded checkboxes
+ * Dedicated sub-screen for configuring the App Icon Popup Menu matching Figma design.
+ * - Live preview bubble on wallpaper backdrop with dynamic corner radius, color, and shortcut grouping
+ * - Color picker dialog, Disable animations, Visually group shortcuts, Corner radius slider (0-28dp)
+ * - Action Matrix with Home vs Drawer checkboxes (Uninstall, Play store, Close app, Relaunch, Save APK, Hide)
  */
 class PopupMenuSettingsActivity : AppCompatActivity() {
 
@@ -27,28 +28,30 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
     companion object {
         const val PREFS_NAME = "look_feel_prefs"
         const val KEY_POPUP_CARD_BG = "key_popup_card_bg"
-        const val KEY_POPUP_CARD_BG_COLOR = "key_popup_card_bg_color"
+        const val KEY_POPUP_COLOR = "key_popup_color"
+        const val KEY_POPUP_TEXT_COLOR = "key_popup_text_color"
+        const val KEY_POPUP_TRANSPARENCY = "key_popup_transparency"
+        const val KEY_POPUP_DISABLE_ANIMATIONS = "key_popup_disable_animations"
         const val KEY_POPUP_GROUP_SHORTCUTS = "key_popup_group_shortcuts"
         const val KEY_POPUP_CORNER_RADIUS = "key_popup_corner_radius"
         const val KEY_POPUP_ACTIONS_HOME = "key_popup_actions_home"
         const val KEY_POPUP_ACTIONS_DRAWER = "key_popup_actions_drawer"
-        const val KEY_DISABLE_ANIMATIONS = "key_disable_animations"
 
         const val DEFAULT_CORNER_RADIUS_DP = 14
+        val DEFAULT_POPUP_COLOR = Color.parseColor("#1B1E27")
 
         val DEFAULT_ACTIONS_HOME = setOf(
-            "Uninstall",
-            "Play Store",
-            "Close app",
-            "Relaunch",
-            "Save APK",
-            "Hide"
+            "Edit",
+            "Remove",
+            "App info",
+            "Share",
+            "Widgets"
         )
 
         val DEFAULT_ACTIONS_DRAWER = setOf(
             "Uninstall",
             "Play Store",
-            "Close app",
+            "Force stop",
             "Relaunch",
             "Save APK",
             "Hide"
@@ -56,53 +59,144 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
         binding = ActivityPopupMenuSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        SystemBarHelper.applyEdgeToEdgeInsets(binding.root, binding.appBar)
+
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = resolved.isLight,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
+        SystemBarHelper.applyEdgeToEdgeInsets(
+            insetsRootView = binding.root,
+            topInsetView = binding.headerContainer,
+            bottomInsetView = null
+        )
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+        setupWallpaperBackdrop()
         setupHeader()
-        setupControls()
+        applyTheme()
+        setupStylingControls()
         setupActionMatrix()
         updateLivePreview()
     }
 
-    private fun setupHeader() {
-        binding.btnBack.setOnClickListener {
-            finish()
+    override fun onResume() {
+        super.onResume()
+        applyTheme()
+        updateLivePreview()
+    }
+
+    private fun setupWallpaperBackdrop() {
+        try {
+            val wp = WallpaperManager.getInstance(this).drawable
+            if (wp != null) {
+                binding.previewBackdrop.background = wp
+            }
+        } catch (_: Exception) {
         }
     }
 
-    private fun setupControls() {
-        // Color Picker Row
-        binding.rowColor.setOnClickListener {
-            val currentColor = prefs.getInt(
-                KEY_POPUP_CARD_BG_COLOR,
-                ContextCompat.getColor(this, R.color.setup_card_bg)
-            )
-            val picker = NovaColorPickerBottomSheet.newInstance(
-                title = "Popup Menu Color",
-                initialColor = currentColor,
-                defaultColor = ContextCompat.getColor(this, R.color.setup_card_bg)
-            ) { selectedColor ->
-                prefs.edit().putInt(KEY_POPUP_CARD_BG_COLOR, selectedColor).apply()
-                updateLivePreview()
-            }
-            picker.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
+    private fun setupHeader() {
+        binding.btnBack.setOnClickListener { finish() }
+    }
+
+    private fun applyTheme() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
+
+        listOf(
+            binding.rowPopupColor,
+            binding.rowPopupDisableAnimations,
+            binding.rowGroupShortcuts,
+            binding.cardCornerRadius,
+            binding.cardActionMatrix
+        ).forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         }
 
-        // Disable Animations Toggle
-        val workspacePrefs = getSharedPreferences(LookFeelSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
-        binding.swDisableAnimations.isChecked = workspacePrefs.getBoolean(KEY_DISABLE_ANIMATIONS, false)
-        binding.swDisableAnimations.setOnCheckedChangeListener { _, isChecked ->
-            workspacePrefs.edit().putBoolean(KEY_DISABLE_ANIMATIONS, isChecked).apply()
-            prefs.edit().putBoolean(KEY_DISABLE_ANIMATIONS, isChecked).apply()
+        listOf(
+            binding.tvPopupColorTitle,
+            binding.tvDisableAnimationsTitle,
+            binding.tvGroupShortcutsTitle,
+            binding.tvCornerRadiusTitle,
+            binding.tvCornerRadiusValue,
+            binding.tvColHome,
+            binding.tvColDrawer,
+            binding.tvActionUninstall,
+            binding.tvActionPlayStore,
+            binding.tvActionCloseApp,
+            binding.tvActionRelaunch,
+            binding.tvActionSaveApk,
+            binding.tvActionHide
+        ).forEach { it.setTextColor(resolved.textPrimary) }
+
+        listOf(
+            binding.ivPopupColorIcon,
+            binding.ivPopupColorChevron,
+            binding.ivCornerRadiusIcon,
+            binding.btnRadiusDec,
+            binding.btnRadiusInc,
+            binding.ivActionUninstall,
+            binding.ivActionPlayStore,
+            binding.ivActionCloseApp,
+            binding.ivActionRelaunch,
+            binding.ivActionSaveApk,
+            binding.ivActionHide
+        ).forEach { it.setColorFilter(resolved.textPrimary) }
+
+        listOf(
+            binding.swPopupDisableAnimations,
+            binding.swGroupShortcuts
+        ).forEach { sw ->
+            sw.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
         }
-        binding.rowDisableAnimations.setOnClickListener {
-            binding.swDisableAnimations.toggle()
+
+        binding.sbCornerRadius.progressTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+        binding.matrixDivider.setBackgroundColor(resolved.cardStroke)
+
+        listOf(
+            binding.cbUninstallHome,
+            binding.cbUninstallDrawer,
+            binding.cbPlayStoreHome,
+            binding.cbPlayStoreDrawer,
+            binding.cbForceStopHome,
+            binding.cbForceStopDrawer,
+            binding.cbRelaunchHome,
+            binding.cbRelaunchDrawer,
+            binding.cbSaveApkHome,
+            binding.cbSaveApkDrawer,
+            binding.cbHideDrawer
+        ).forEach { cb ->
+            cb.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        }
+    }
+
+    // =========================================================================
+    // SECTION 1: STYLING CONTROLS
+    // =========================================================================
+    private fun setupStylingControls() {
+        binding.rowPopupColor.setOnClickListener {
+            startActivity(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.POPUP_MENU))
+        }
+
+        // Disable animations Toggle
+        binding.swPopupDisableAnimations.isChecked =
+            prefs.getBoolean(KEY_POPUP_DISABLE_ANIMATIONS, false)
+        binding.swPopupDisableAnimations.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(KEY_POPUP_DISABLE_ANIMATIONS, isChecked).apply()
+        }
+        binding.rowPopupDisableAnimations.setOnClickListener {
+            binding.swPopupDisableAnimations.toggle()
         }
 
         // Visually Group Shortcuts Toggle
@@ -116,7 +210,7 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
         }
 
         // Corner Radius Slider (0 to 28dp, default 14dp)
-        val curRadius = prefs.getInt(KEY_POPUP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP)
+        val curRadius = prefs.getInt(KEY_POPUP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP).coerceIn(0, 28)
         binding.sbCornerRadius.progress = curRadius
         binding.tvCornerRadiusValue.text = "${curRadius}dp"
 
@@ -155,6 +249,9 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
         }
     }
 
+    // =========================================================================
+    // SECTION 2: ACTION MATRIX
+    // =========================================================================
     private fun setupActionMatrix() {
         val homeActions = prefs.getStringSet(KEY_POPUP_ACTIONS_HOME, DEFAULT_ACTIONS_HOME)?.toMutableSet()
             ?: DEFAULT_ACTIONS_HOME.toMutableSet()
@@ -163,19 +260,21 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
 
         fun bindAction(
             actionName: String,
-            cbHome: CheckBox,
+            cbHome: CheckBox?,
             cbDrawer: CheckBox
         ) {
-            cbHome.isChecked = actionName in homeActions
-            cbDrawer.isChecked = actionName in drawerActions
-
-            cbHome.setOnCheckedChangeListener { _, isChecked ->
-                val current = prefs.getStringSet(KEY_POPUP_ACTIONS_HOME, DEFAULT_ACTIONS_HOME)?.toMutableSet()
-                    ?: DEFAULT_ACTIONS_HOME.toMutableSet()
-                if (isChecked) current.add(actionName) else current.remove(actionName)
-                prefs.edit().putStringSet(KEY_POPUP_ACTIONS_HOME, current).apply()
+            if (cbHome != null) {
+                cbHome.isChecked = actionName in homeActions
+                cbHome.setOnCheckedChangeListener { _, isChecked ->
+                    val current = prefs.getStringSet(KEY_POPUP_ACTIONS_HOME, DEFAULT_ACTIONS_HOME)?.toMutableSet()
+                        ?: DEFAULT_ACTIONS_HOME.toMutableSet()
+                    if (isChecked) current.add(actionName) else current.remove(actionName)
+                    prefs.edit().putStringSet(KEY_POPUP_ACTIONS_HOME, current).apply()
+                    updateLivePreview()
+                }
             }
 
+            cbDrawer.isChecked = actionName in drawerActions
             cbDrawer.setOnCheckedChangeListener { _, isChecked ->
                 val current = prefs.getStringSet(KEY_POPUP_ACTIONS_DRAWER, DEFAULT_ACTIONS_DRAWER)?.toMutableSet()
                     ?: DEFAULT_ACTIONS_DRAWER.toMutableSet()
@@ -186,43 +285,52 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
 
         bindAction("Uninstall", binding.cbUninstallHome, binding.cbUninstallDrawer)
         bindAction("Play Store", binding.cbPlayStoreHome, binding.cbPlayStoreDrawer)
-        bindAction("Close app", binding.cbCloseAppHome, binding.cbCloseAppDrawer)
+        bindAction("Force stop", binding.cbForceStopHome, binding.cbForceStopDrawer)
         bindAction("Relaunch", binding.cbRelaunchHome, binding.cbRelaunchDrawer)
         bindAction("Save APK", binding.cbSaveApkHome, binding.cbSaveApkDrawer)
-        bindAction("Hide", binding.cbHideHome, binding.cbHideDrawer)
+        bindAction("Hide", null, binding.cbHideDrawer)
     }
 
+    // =========================================================================
+    // SECTION 3: LIVE PREVIEW UPDATE
+    // =========================================================================
     private fun updateLivePreview() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val radiusDp = prefs.getInt(KEY_POPUP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP)
         val density = resources.displayMetrics.density
         val radiusPx = radiusDp * density
 
-        val defaultCardBg = ContextCompat.getColor(this, R.color.setup_card_bg)
-        val cardColor = prefs.getInt(KEY_POPUP_CARD_BG_COLOR, defaultCardBg)
-        val strokeColor = ContextCompat.getColor(this, R.color.setup_card_stroke)
+        val popupColor = prefs.getInt(KEY_POPUP_COLOR, DEFAULT_POPUP_COLOR)
+        val textColor = prefs.getInt(KEY_POPUP_TEXT_COLOR, Color.WHITE)
+        val transparency = prefs.getInt(KEY_POPUP_TRANSPARENCY, 0).coerceIn(0, 100)
+        val alpha255 = (((100 - transparency) * 255) / 100).coerceIn(0, 255)
+        val groupShortcuts = prefs.getBoolean(KEY_POPUP_GROUP_SHORTCUTS, false)
 
         val bgDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusPx
-            setColor(cardColor)
-            setStroke((1 * density).toInt(), strokeColor)
+            setColor(ColorUtils.setAlphaComponent(popupColor, alpha255))
+            setStroke((1 * density).toInt().coerceAtLeast(1), resolved.cardStroke)
         }
         binding.layoutPreviewPopupBubble.background = bgDrawable
 
-        val groupShortcuts = prefs.getBoolean(KEY_POPUP_GROUP_SHORTCUTS, false)
+        listOf(
+            binding.ivPreviewActionRemove,
+            binding.ivPreviewActionWidgets,
+            binding.ivPreviewActionInfo,
+            binding.ivPreviewActionEdit
+        ).forEach { it.setColorFilter(textColor) }
+
         if (groupShortcuts) {
             val shortcutBg = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 6 * density
-                setColor(Color.parseColor("#1AFFFFFF"))
+                cornerRadius = 8 * density
+                setColor(Color.parseColor("#18FFFFFF"))
             }
             binding.layoutPreviewShortcuts.background = shortcutBg
-            binding.layoutPreviewShortcuts.setPadding(
-                (6 * density).toInt(),
-                (6 * density).toInt(),
-                (6 * density).toInt(),
-                (6 * density).toInt()
-            )
+            val padH = (8 * density).toInt()
+            val padV = (8 * density).toInt()
+            binding.layoutPreviewShortcuts.setPadding(padH, padV, padH, padV)
         } else {
             binding.layoutPreviewShortcuts.background = null
             binding.layoutPreviewShortcuts.setPadding(0, 0, 0, 0)

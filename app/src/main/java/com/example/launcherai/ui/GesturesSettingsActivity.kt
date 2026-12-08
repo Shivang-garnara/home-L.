@@ -67,9 +67,15 @@ class GesturesSettingsActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaLight)
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = resolved.isLight,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
         binding = ActivityGesturesSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -82,41 +88,87 @@ class GesturesSettingsActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         buildGestureRows()
+        applyTheme()
         setupStaticListeners()
         refreshAll()
     }
 
     override fun onResume() {
         super.onResume()
+        applyTheme()
         refreshAll()
+    }
+
+    private fun applyTheme() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
+
+        listOf(
+            binding.tvSectionHomeActions,
+            binding.tvSectionGestures,
+            binding.tvSectionInputOptions,
+            binding.tvHomeButtonTitle,
+            binding.tvHomeOnlyDefaultTitle,
+            binding.tvLongMenuTitle,
+            binding.tvScreenLockMethodTitle,
+            binding.tvForceShowLongMenuTitle
+        ).forEach { it.setTextColor(resolved.textPrimary) }
+
+        listOf(
+            binding.tvHomeButtonSummary,
+            binding.tvHomeOnlyDefaultDesc,
+            binding.tvLongMenuSummary,
+            binding.tvScreenLockMethodSummary,
+            binding.tvForceShowLongMenuDesc
+        ).forEach { it.setTextColor(resolved.textSecondary) }
+
+        listOf(
+            binding.rowHomeButton,
+            binding.rowHomeOnlyDefault,
+            binding.rowLongPressMenu,
+            binding.rowScreenLockMethod,
+            binding.rowForceShowLongMenu
+        ).forEach { card ->
+            card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        }
+
+        binding.swHomeOnlyDefault.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
+        binding.swForceShowLongMenu.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+        binding.btnHomeButtonGear.setColorFilter(resolved.textPrimary)
+        binding.btnLongMenuGear.setColorFilter(resolved.textPrimary)
+        binding.ivHomeButtonIcon.setColorFilter(resolved.textPrimary)
+        binding.ivScreenLockIcon.setColorFilter(resolved.textPrimary)
+
+        rowViews.values.forEach { holder ->
+            holder.root.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+            holder.title.setTextColor(resolved.textPrimary)
+            holder.summary.setTextColor(resolved.textSecondary)
+            holder.icon.setColorFilter(resolved.textPrimary)
+            holder.gear.setColorFilter(resolved.textPrimary)
+        }
     }
 
     private fun buildGestureRows() {
         binding.containerGestureRows.removeAllViews()
         rowViews.clear()
         val inflater = LayoutInflater.from(this)
-        val brownTint = ContextCompat.getColor(this, R.color.nova_icon_tint_brown)
 
         for (slot in gestureSlots) {
-            val rowView = inflater.inflate(R.layout.item_action_picker_row, binding.containerGestureRows, false)
-            // Normalize horizontal padding to match container
-            rowView.setPadding(0, rowView.paddingTop, 0, rowView.paddingBottom)
+            val rowView = inflater.inflate(R.layout.item_gesture_card, binding.containerGestureRows, false)
             val ivIcon = rowView.findViewById<ImageView>(R.id.ivRowIcon)
             val tvTitle = rowView.findViewById<TextView>(R.id.tvRowTitle)
             val tvSubtitle = rowView.findViewById<TextView>(R.id.tvRowSubtitle)
             val btnGear = rowView.findViewById<ImageButton>(R.id.btnRowGear)
 
-            ivIcon.layoutParams.width = (24 * resources.displayMetrics.density).toInt()
-            ivIcon.layoutParams.height = (24 * resources.displayMetrics.density).toInt()
             ivIcon.setImageResource(iconForSlot(slot))
-            ivIcon.setColorFilter(brownTint)
-
             tvTitle.text = slot.title
-            tvSubtitle.visibility = View.VISIBLE
 
             rowView.setOnClickListener { openActionPickerFor(slot) }
 
-            rowViews[slot] = GestureRowHolder(rowView, tvSubtitle, btnGear)
+            rowViews[slot] = GestureRowHolder(rowView, tvTitle, tvSubtitle, ivIcon, btnGear)
             binding.containerGestureRows.addView(rowView)
         }
     }
@@ -267,23 +319,27 @@ class GesturesSettingsActivity : AppCompatActivity() {
         return when (slot) {
             GestureSlot.HOME_BUTTON -> R.drawable.ic_settings_home
             GestureSlot.LONG_PRESS_MENU -> R.drawable.ic_settings
-            GestureSlot.SWIPE_UP, GestureSlot.TWO_FINGER_SWIPE_UP -> R.drawable.ic_chevron_up
-            GestureSlot.SWIPE_DOWN, GestureSlot.TWO_FINGER_SWIPE_DOWN -> R.drawable.ic_chevron_down
-            GestureSlot.SWIPE_LEFT -> R.drawable.ic_arrow_back
-            GestureSlot.SWIPE_RIGHT -> R.drawable.ic_settings_gestures
-            GestureSlot.DOUBLE_TAP,
-            GestureSlot.DOUBLE_TAP_SWIPE_UP,
-            GestureSlot.DOUBLE_TAP_SWIPE_DOWN -> R.drawable.ic_settings_gestures
-            GestureSlot.PINCH_IN,
-            GestureSlot.PINCH_OUT,
-            GestureSlot.ROTATE_CW,
-            GestureSlot.ROTATE_CCW -> R.drawable.ic_settings_gestures
+            GestureSlot.SWIPE_UP -> R.drawable.ic_swipe_up
+            GestureSlot.SWIPE_DOWN -> R.drawable.ic_swipe_down
+            GestureSlot.SWIPE_LEFT -> R.drawable.ic_swipe_left
+            GestureSlot.SWIPE_RIGHT -> R.drawable.ic_swipe_right
+            GestureSlot.DOUBLE_TAP -> R.drawable.ic_double_tap
+            GestureSlot.DOUBLE_TAP_SWIPE_UP -> R.drawable.ic_double_tap_swipe
+            GestureSlot.DOUBLE_TAP_SWIPE_DOWN -> R.drawable.ic_double_tap_swipe_down
+            GestureSlot.PINCH_IN -> R.drawable.ic_pinch_in
+            GestureSlot.PINCH_OUT -> R.drawable.ic_pinch_out
+            GestureSlot.TWO_FINGER_SWIPE_UP -> R.drawable.ic_two_finger_swipe_up
+            GestureSlot.TWO_FINGER_SWIPE_DOWN -> R.drawable.ic_two_finger_swipe_down
+            GestureSlot.ROTATE_CW -> R.drawable.ic_two_finger_rotation_clockwise
+            GestureSlot.ROTATE_CCW -> R.drawable.ic_two_finger_rotation_counterclokwise
         }
     }
 
     private data class GestureRowHolder(
         val root: View,
+        val title: TextView,
         val summary: TextView,
+        val icon: ImageView,
         val gear: ImageButton
     )
 }
