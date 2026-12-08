@@ -303,9 +303,6 @@ class ChooseActionActivity : AppCompatActivity() {
                     } else {
                         val isExpanded = group.expanded || q.isNotEmpty()
                         list.add(PickerRow.ShortcutGroupRow(group.copy(expanded = isExpanded), group.children.size))
-                        if (isExpanded) {
-                            list.addAll(matchingChildren)
-                        }
                     }
                 }
                 list
@@ -441,7 +438,10 @@ class ChooseActionActivity : AppCompatActivity() {
 
     private inner class PickerAdapter(
         private val onClick: (PickerRow) -> Unit
-    ) : RecyclerView.Adapter<PickerAdapter.VH>() {
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+        private val TYPE_CARD = 0
+        private val TYPE_SHORTCUT_GROUP = 1
 
         private var items: List<PickerRow> = emptyList()
 
@@ -452,14 +452,111 @@ class ChooseActionActivity : AppCompatActivity() {
 
         override fun getItemCount(): Int = items.size
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_gesture_card, parent, false)
-            return VH(view)
+        override fun getItemViewType(position: Int): Int {
+            return if (items[position] is PickerRow.ShortcutGroupRow) TYPE_SHORTCUT_GROUP else TYPE_CARD
         }
 
-        override fun onBindViewHolder(holder: VH, position: Int) {
-            holder.bind(items[position])
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val inflater = LayoutInflater.from(parent.context)
+            return if (viewType == TYPE_SHORTCUT_GROUP) {
+                GroupVH(inflater.inflate(R.layout.item_shortcut_group_card, parent, false))
+            } else {
+                VH(inflater.inflate(R.layout.item_gesture_card, parent, false))
+            }
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val item = items[position]
+            if (holder is GroupVH && item is PickerRow.ShortcutGroupRow) {
+                holder.bind(item)
+            } else if (holder is VH) {
+                holder.bind(item)
+            }
+        }
+
+        inner class GroupVH(view: View) : RecyclerView.ViewHolder(view) {
+            private val layoutHeader: View = view.findViewById(R.id.layoutGroupHeader)
+            private val ivIcon: ImageView = view.findViewById(R.id.ivGroupIcon)
+            private val tvTitle: TextView = view.findViewById(R.id.tvGroupTitle)
+            private val tvCount: TextView = view.findViewById(R.id.tvGroupCount)
+            private val ivChevron: ImageView = view.findViewById(R.id.ivGroupChevron)
+            private val viewDivider: View = view.findViewById(R.id.viewGroupDivider)
+            private val containerChildren: android.widget.LinearLayout = view.findViewById(R.id.containerGroupChildren)
+
+            fun bind(row: PickerRow.ShortcutGroupRow) {
+                val ctx = itemView.context
+                val resolved = SettingsCardStyleHelper.resolve(ctx)
+                itemView.background = SettingsCardStyleHelper.createCardBackground(ctx, resolved)
+                ivIcon.setImageDrawable(row.group.icon)
+                tvTitle.text = row.group.title
+                tvTitle.setTextColor(resolved.textPrimary)
+                tvCount.text = row.childCount.toString()
+                tvCount.setTextColor(resolved.textPrimary)
+                ivChevron.setImageResource(
+                    if (row.group.expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
+                )
+                ivChevron.setColorFilter(resolved.textPrimary)
+                viewDivider.setBackgroundColor(resolved.cardStroke)
+
+                layoutHeader.setOnClickListener { onClick(row) }
+
+                containerChildren.removeAllViews()
+                if (row.group.expanded && row.group.children.isNotEmpty()) {
+                    viewDivider.visibility = View.VISIBLE
+                    containerChildren.visibility = View.VISIBLE
+                    val res = itemView.resources
+                    val indentPx = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._32sdp)
+                    val boxSize = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._28sdp)
+                    val iconSize = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._18sdp)
+                    val padV = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._6sdp)
+                    val textGap = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._11sdp)
+                    val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.poppins_medium)
+
+                    row.group.children.forEach { child ->
+                        val childRow = android.widget.LinearLayout(ctx).apply {
+                            orientation = android.widget.LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            setPadding(indentPx, padV, 0, padV)
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener { onClick(child) }
+                        }
+                        val iconBox = android.widget.FrameLayout(ctx).apply {
+                            setBackgroundResource(R.drawable.bg_gesture_icon_box)
+                            layoutParams = android.widget.LinearLayout.LayoutParams(boxSize, boxSize)
+                        }
+                        val ivChild = ImageView(ctx).apply {
+                            layoutParams = android.widget.FrameLayout.LayoutParams(iconSize, iconSize, android.view.Gravity.CENTER)
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                            val drawable = when (child) {
+                                is PickerRow.ActivityRow -> child.icon
+                                is PickerRow.ExternalShortcutConfigRow -> child.icon
+                                else -> null
+                            }
+                            setImageDrawable(drawable)
+                        }
+                        iconBox.addView(ivChild)
+                        val tvChild = TextView(ctx).apply {
+                            text = child.title
+                            typeface = poppinsMedium
+                            includeFontPadding = false
+                            setTextColor(resolved.textPrimary)
+                            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, res.getDimension(com.intuit.ssp.R.dimen._12ssp))
+                            layoutParams = android.widget.LinearLayout.LayoutParams(
+                                0,
+                                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                                1f
+                            ).apply { marginStart = textGap }
+                        }
+                        childRow.addView(iconBox)
+                        childRow.addView(tvChild)
+                        containerChildren.addView(childRow)
+                    }
+                } else {
+                    viewDivider.visibility = View.GONE
+                    containerChildren.visibility = View.GONE
+                }
+            }
         }
 
         inner class VH(view: View) : RecyclerView.ViewHolder(view) {

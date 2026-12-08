@@ -3,11 +3,10 @@ package com.example.launcherai.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.PopupMenu
+import android.widget.PopupWindow
 import android.widget.SeekBar
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityFeedPageSettingsBinding
 
 /**
@@ -23,18 +22,32 @@ import com.example.launcherai.databinding.ActivityFeedPageSettingsBinding
 class FeedPageSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityFeedPageSettingsBinding
-    private var isAdvancedExpanded = false
+    private var activePopup: PopupWindow? = null
 
     private val prefs by lazy {
         getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = resolved.isLight,
+            transparentBars = false,
+            hideNavigationBar = true
+        )
         binding = ActivityFeedPageSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        SystemBarHelper.applyEdgeToEdgeInsets(
+            insetsRootView = binding.root,
+            topInsetView = binding.headerContainer
+        )
+
         binding.btnBack.setOnClickListener { finish() }
+        applyTheme()
 
         // Show before first page
         val showBefore = prefs.getBoolean(KEY_FEED_SHOW_BEFORE_FIRST, true)
@@ -46,25 +59,29 @@ class FeedPageSettingsActivity : AppCompatActivity() {
             prefs.edit().putBoolean(KEY_FEED_SHOW_BEFORE_FIRST, isChecked).apply()
         }
 
-        // Colors -> SurfaceStyleActivity (LAUNCHER_AI)
+        // Colors -> DockColorActivity (FEED_PAGE)
         binding.rowFeedColors.setOnClickListener {
             startActivity(
-                SurfaceStyleActivity.createIntent(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI)
+                DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.FEED_PAGE)
             )
         }
 
         // Frequently used apps
         binding.switchFrequentApps.isChecked = prefs.getBoolean(KEY_FEED_FREQUENT_APPS, true)
         binding.rowFrequentApps.setOnClickListener { binding.switchFrequentApps.toggle() }
+        binding.btnFrequentAppsGear.setOnClickListener { showFrequentAppsGridDialog() }
         binding.switchFrequentApps.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_FEED_FREQUENT_APPS, isChecked).apply()
         }
 
         // Frequently used shortcuts
-        binding.switchFrequentShortcuts.isChecked = prefs.getBoolean(KEY_FEED_FREQUENT_SHORTCUTS, true)
+        val freqShortcuts = prefs.getBoolean(KEY_FEED_FREQUENT_SHORTCUTS, true)
+        binding.switchFrequentShortcuts.isChecked = freqShortcuts
+        binding.layoutSuggestedRows.alpha = if (freqShortcuts) 1.0f else 0.5f
         binding.rowFrequentShortcuts.setOnClickListener { binding.switchFrequentShortcuts.toggle() }
         binding.switchFrequentShortcuts.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(KEY_FEED_FREQUENT_SHORTCUTS, isChecked).apply()
+            binding.layoutSuggestedRows.alpha = if (isChecked) 1.0f else 0.5f
         }
 
         // Suggested shortcuts rows (1..4)
@@ -105,54 +122,28 @@ class FeedPageSettingsActivity : AppCompatActivity() {
         }
 
         // Additional feed
-        binding.btnAdditionalFeed.setOnClickListener { anchor ->
+        binding.tvAdditionalFeedValue.setOnClickListener { anchor ->
             val options = arrayOf("None", "Google")
-            val popup = PopupMenu(this, anchor)
-            options.forEachIndexed { idx, label -> popup.menu.add(0, idx, idx, label) }
-            popup.setOnMenuItemClickListener { item ->
-                val chosen = options[item.itemId]
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosen ->
                 prefs.edit().putString(KEY_FEED_ADDITIONAL_PROVIDER, chosen).apply()
                 binding.tvAdditionalFeedValue.text = chosen
-                true
             }
-            popup.show()
         }
 
         // Transition animation
         binding.rowTransitionAnimation.setOnClickListener {
-            val options = arrayOf("Page", "Overlay")
-            val cur = prefs.getString(KEY_FEED_TRANSITION, "Page") ?: "Page"
-            val curIdx = options.indexOf(cur).coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle("Transition animation")
-                .setSingleChoiceItems(options, curIdx) { dialog, which ->
-                    prefs.edit().putString(KEY_FEED_TRANSITION, options[which]).apply()
-                    binding.tvTransitionAnimationValue.text = options[which]
-                    dialog.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            showTransitionAnimationDialog()
         }
 
         // Theme
-        binding.btnFeedTheme.setOnClickListener { anchor ->
+        binding.tvFeedThemeValue.setOnClickListener { anchor ->
             val options = arrayOf("Follow Launcher mode", "Light", "Dark")
-            val popup = PopupMenu(this, anchor)
-            options.forEachIndexed { idx, label -> popup.menu.add(0, idx, idx, label) }
-            popup.setOnMenuItemClickListener { item ->
-                val chosen = options[item.itemId]
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosen ->
                 prefs.edit().putString(KEY_FEED_THEME, chosen).apply()
                 binding.tvFeedThemeValue.text = chosen
-                true
             }
-            popup.show()
-        }
-
-        // Advanced collapsible
-        binding.rowFeedAdvancedHeader.setOnClickListener {
-            isAdvancedExpanded = !isAdvancedExpanded
-            binding.layoutFeedAdvancedBody.visibility = if (isAdvancedExpanded) View.VISIBLE else View.GONE
-            binding.ivFeedAdvancedChevron.rotation = if (isAdvancedExpanded) 180f else 0f
         }
 
         binding.switchEdgeSwipe.isChecked = prefs.getBoolean(KEY_FEED_EDGE_SWIPE, true)
@@ -164,7 +155,93 @@ class FeedPageSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyTheme()
         refreshSummaries()
+    }
+
+    override fun onDestroy() {
+        activePopup?.dismiss()
+        activePopup = null
+        super.onDestroy()
+    }
+
+    private fun applyTheme() {
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
+
+        listOf(
+            binding.cardFeedIntro,
+            binding.rowShowBeforeFirstPage,
+            binding.rowFeedColors,
+            binding.rowFrequentApps,
+            binding.cardFrequentShortcuts,
+            binding.rowShowKeyboard,
+            binding.rowFeedSearchBar,
+            binding.rowAdditionalFeed,
+            binding.rowTransitionAnimation,
+            binding.rowFeedTheme,
+            binding.rowGoogleNowCompanion,
+            binding.rowEdgeSwipe
+        ).forEach { it.background = SettingsCardStyleHelper.createCardBackground(this, resolved) }
+
+        listOf(
+            binding.tvFeedIntroTitle,
+            binding.tvSectionSettings,
+            binding.tvShowBeforeTitle,
+            binding.tvFeedColorsTitle,
+            binding.tvSectionLayout,
+            binding.tvFrequentAppsTitle,
+            binding.tvFrequentShortcutsTitle,
+            binding.tvSuggestedRowsTitle,
+            binding.tvSuggestedRowsValue,
+            binding.tvShowKeyboardTitle,
+            binding.tvFeedSearchBarTitle,
+            binding.tvSectionAdditionalFeed,
+            binding.tvAdditionalFeedTitle,
+            binding.tvTransitionAnimationTitle,
+            binding.tvFeedThemeTitle,
+            binding.tvGoogleNowCompanionTitle,
+            binding.tvSectionAdvanced,
+            binding.tvEdgeSwipeTitle
+        ).forEach { it.setTextColor(resolved.textPrimary) }
+
+        listOf(
+            binding.tvFeedIntroDesc,
+            binding.tvShowBeforeDesc,
+            binding.tvFrequentAppsDesc,
+            binding.tvFrequentShortcutsDesc,
+            binding.tvShowKeyboardDesc,
+            binding.tvFeedSearchBarDesc,
+            binding.tvAdditionalFeedDesc,
+            binding.tvTransitionAnimationValue,
+            binding.tvGoogleNowCompanionStatus,
+            binding.tvEdgeSwipeDesc
+        ).forEach { it.setTextColor(resolved.textSecondary) }
+
+        listOf(
+            binding.ivFeedColorIcon,
+            binding.ivFeedColorChevron,
+            binding.btnFrequentAppsGear,
+            binding.btnRowsMinus,
+            binding.btnRowsPlus
+        ).forEach { it.setColorFilter(resolved.textPrimary) }
+
+        listOf(
+            binding.switchShowBeforeFirstPage,
+            binding.switchFrequentApps,
+            binding.switchFrequentShortcuts,
+            binding.switchShowKeyboard,
+            binding.switchEdgeSwipe
+        ).forEach { it.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent) }
+
+        binding.seekSuggestedRows.progressTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+        binding.tvAdditionalFeedValue.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        binding.tvAdditionalFeedValue.setTextColor(resolved.textPrimary)
+        binding.tvFeedThemeValue.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
+        binding.tvFeedThemeValue.setTextColor(resolved.textPrimary)
     }
 
     private fun updateSuggestedRows(rows: Int) {
@@ -174,21 +251,196 @@ class FeedPageSettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshSummaries() {
-        val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI)
-        binding.viewFeedColorsBadge.background = SurfacePreviewBadgeDrawable(
-            surfaceColor = style.surfaceColor,
-            textColor = style.effectiveTextColor(),
-            accentColor = style.effectiveAccentColor(),
-            showText = true
-        )
         binding.tvAdditionalFeedValue.text = prefs.getString(KEY_FEED_ADDITIONAL_PROVIDER, "Google") ?: "Google"
         binding.tvTransitionAnimationValue.text = prefs.getString(KEY_FEED_TRANSITION, "Page") ?: "Page"
         binding.tvFeedThemeValue.text = prefs.getString(KEY_FEED_THEME, "Follow Launcher mode") ?: "Follow Launcher mode"
     }
 
+    private fun showFrequentAppsGridDialog() {
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogFeedFrequentAppsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+
+        var rows = prefs.getInt(KEY_FEED_FREQUENT_APPS_ROWS, 1).coerceIn(1, 4)
+        var cols = prefs.getInt(KEY_FEED_FREQUENT_APPS_COLS, 4).coerceIn(1, 6)
+
+        fun renderGrid() {
+            dialogBinding.tvRowsCount.text = rows.toString()
+            dialogBinding.tvColsCount.text = cols.toString()
+            dialogBinding.btnRowsPlus.alpha = if (rows < 4) 1f else 0.4f
+            dialogBinding.btnRowsMinus.alpha = if (rows > 1) 1f else 0.4f
+            dialogBinding.btnColsPlus.alpha = if (cols < 6) 1f else 0.4f
+            dialogBinding.btnColsMinus.alpha = if (cols > 1) 1f else 0.4f
+
+            val container = dialogBinding.gridPreviewContainer
+            container.removeAllViews()
+
+            val cellSize = when {
+                cols >= 6 -> (30 * density).toInt()
+                cols == 5 -> (36 * density).toInt()
+                else -> (44 * density).toInt()
+            }
+            val gap = (10 * density).toInt()
+            val radius = 9 * density
+
+            for (r in 0 until rows) {
+                val rowLayout = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        if (r > 0) topMargin = gap
+                    }
+                }
+                for (c in 0 until cols) {
+                    val cell = android.view.View(this).apply {
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(android.graphics.Color.parseColor("#06B6D4"))
+                            cornerRadius = radius
+                        }
+                        layoutParams = android.widget.LinearLayout.LayoutParams(cellSize, cellSize).apply {
+                            if (c > 0) marginStart = gap
+                        }
+                    }
+                    rowLayout.addView(cell)
+                }
+                container.addView(rowLayout)
+            }
+        }
+
+        dialogBinding.btnRowsPlus.setOnClickListener {
+            if (rows < 4) {
+                rows++
+                renderGrid()
+            }
+        }
+        dialogBinding.btnRowsMinus.setOnClickListener {
+            if (rows > 1) {
+                rows--
+                renderGrid()
+            }
+        }
+        dialogBinding.btnColsPlus.setOnClickListener {
+            if (cols < 6) {
+                cols++
+                renderGrid()
+            }
+        }
+        dialogBinding.btnColsMinus.setOnClickListener {
+            if (cols > 1) {
+                cols--
+                renderGrid()
+            }
+        }
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnOk.setOnClickListener {
+            prefs.edit()
+                .putInt(KEY_FEED_FREQUENT_APPS_ROWS, rows)
+                .putInt(KEY_FEED_FREQUENT_APPS_COLS, cols)
+                .apply()
+            dialog.dismiss()
+        }
+
+        renderGrid()
+        dialog.show()
+    }
+
+    private fun showTransitionAnimationDialog() {
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogFeedTransitionAnimationBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+
+        var selected = prefs.getString(KEY_FEED_TRANSITION, "Page") ?: "Page"
+        val sizePx = (22 * density).toInt()
+        val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
+
+        fun makeRadioDrawable(checked: Boolean): android.graphics.drawable.Drawable {
+            val cyan = android.graphics.Color.parseColor("#06B6D4")
+            val gray = android.graphics.Color.parseColor("#AEAEAE")
+            val outer = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setSize(sizePx, sizePx)
+                setColor(android.graphics.Color.TRANSPARENT)
+                setStroke(strokePx, if (checked) cyan else gray)
+            }
+            if (!checked) return outer
+            val inset = (5 * density).toInt()
+            val inner = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(cyan)
+            }
+            return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner)).apply {
+                setLayerInset(1, inset, inset, inset, inset)
+            }
+        }
+
+        fun updateRadios() {
+            val isPage = selected == "Page"
+            dialogBinding.ivRadioPage.setImageDrawable(makeRadioDrawable(isPage))
+            dialogBinding.ivRadioOverlay.setImageDrawable(makeRadioDrawable(!isPage))
+        }
+
+        dialogBinding.rowOptionPage.setOnClickListener {
+            selected = "Page"
+            updateRadios()
+        }
+        dialogBinding.rowOptionOverlay.setOnClickListener {
+            selected = "Overlay"
+            updateRadios()
+        }
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnOk.setOnClickListener {
+            prefs.edit().putString(KEY_FEED_TRANSITION, selected).apply()
+            binding.tvTransitionAnimationValue.text = selected
+            dialog.dismiss()
+        }
+
+        updateRadios()
+        dialog.show()
+    }
+
     companion object {
         const val KEY_FEED_SHOW_BEFORE_FIRST = "key_feed_show_before_first_page"
         const val KEY_FEED_FREQUENT_APPS = "key_feed_frequent_apps"
+        const val KEY_FEED_FREQUENT_APPS_ROWS = "key_feed_frequent_apps_rows"
+        const val KEY_FEED_FREQUENT_APPS_COLS = "key_feed_frequent_apps_cols"
         const val KEY_FEED_FREQUENT_SHORTCUTS = "key_feed_frequent_shortcuts"
         const val KEY_FEED_SHORTCUT_ROWS = "key_feed_shortcut_rows"
         const val KEY_FEED_SHOW_KEYBOARD = "key_feed_show_keyboard"

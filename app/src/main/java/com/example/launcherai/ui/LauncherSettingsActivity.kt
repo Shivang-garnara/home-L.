@@ -129,57 +129,225 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
     private fun setupStyleTab() {
         binding.btnStylePalette.setOnClickListener { anchor ->
-            val popup = android.widget.PopupMenu(this, anchor)
-            val types = SurfaceStyleConfig.PaletteType.entries
-            types.forEachIndexed { idx, type ->
-                popup.menu.add(0, idx, idx, type.label)
-            }
-            popup.setOnMenuItemClickListener { item ->
-                val chosen = types[item.itemId]
-                SurfaceStyleConfig.setPaletteType(this, chosen)
-                if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) {
-                    NovaColorPickerBottomSheet.newInstance(
-                        title = "Custom palette",
-                        initialColor = SurfaceStyleConfig.getCustomSeedColor(this),
-                        defaultColor = SurfaceStyleConfig.getCustomSeedColor(this)
-                    ) { seedColor ->
-                        SurfaceStyleConfig.setCustomSeedColor(this, seedColor)
-                        applyLauncherSettingsStyle()
-                        refreshStyleTabUi()
-                    }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
-                } else {
-                    if (chosen == SurfaceStyleConfig.PaletteType.SYSTEM) {
-                        SurfaceStyleConfig.resetSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS)
-                        SurfaceStyleConfig.setNightMode(this, SurfaceStyleConfig.NightMode.DARK)
-                        LauncherThemeManager.applyThemeMode(SurfaceStyleConfig.NightMode.DARK.key)
-                    }
-                    applyLauncherSettingsStyle()
-                    refreshStyleTabUi()
+            val density = resources.displayMetrics.density
+            val pad = (16 * density).toInt()
+            val widthPx = (201 * density).toInt()
+            val iconSize = (24 * density).toInt()
+            val gap = (10 * density).toInt()
+            val strokePx = (1 * density).toInt().coerceAtLeast(1)
+
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(pad, pad, pad, pad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1B1E27"))
+                    cornerRadius = 12 * density
+                    setStroke(strokePx, Color.parseColor("#2B2D36"))
                 }
-                true
             }
-            popup.show()
+
+            val popupWindow = android.widget.PopupWindow(
+                root,
+                widthPx,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+            ).apply {
+                elevation = 12 * density
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                isOutsideTouchable = true
+            }
+
+            val types = SurfaceStyleConfig.PaletteType.entries
+            types.forEachIndexed { idx, chosen ->
+                if (idx > 0) {
+                    val divider = View(this).apply {
+                        setBackgroundColor(Color.parseColor("#353A48"))
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            (1.5f * density).toInt().coerceAtLeast(1)
+                        ).apply {
+                            topMargin = gap
+                            bottomMargin = gap
+                        }
+                    }
+                    root.addView(divider)
+                }
+
+                val row = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        (28 * density).toInt()
+                    )
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        popupWindow.dismiss()
+                        SurfaceStyleConfig.setPaletteType(this@LauncherSettingsActivity, chosen)
+                        if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) {
+                            NovaColorPickerBottomSheet.newInstance(
+                                title = "Custom palette",
+                                initialColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity),
+                                defaultColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity)
+                            ) { seedColor ->
+                                SurfaceStyleConfig.setCustomSeedColor(this@LauncherSettingsActivity, seedColor)
+                                applyLauncherSettingsStyle()
+                                refreshStyleTabUi()
+                            }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
+                        } else {
+                            if (chosen == SurfaceStyleConfig.PaletteType.SYSTEM) {
+                                SurfaceStyleConfig.resetSurfaceStyle(this@LauncherSettingsActivity, SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS)
+                                SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, SurfaceStyleConfig.NightMode.DARK)
+                                LauncherThemeManager.applyThemeMode(SurfaceStyleConfig.NightMode.DARK.key)
+                            }
+                            applyLauncherSettingsStyle()
+                            refreshStyleTabUi()
+                        }
+                    }
+                }
+
+                val tv = android.widget.TextView(this).apply {
+                    text = chosen.label
+                    textSize = 16f
+                    typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
+                    setTextColor(Color.WHITE)
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        marginEnd = (8 * density).toInt()
+                    }
+                }
+
+                val iv = android.widget.ImageView(this).apply {
+                    setImageResource(R.drawable.ic_ls_look_feel)
+                    setColorFilter(
+                        Color.parseColor(
+                            if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) "#E87D7F" else "#9499A8"
+                        )
+                    )
+                    layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize)
+                }
+
+                row.addView(tv)
+                row.addView(iv)
+                root.addView(row)
+            }
+
+            popupWindow.setOnDismissListener {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    binding.root.setRenderEffect(null)
+                }
+                binding.root.alpha = 1f
+            }
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                val blurPx = 4f * density
+                binding.root.setRenderEffect(
+                    android.graphics.RenderEffect.createBlurEffect(
+                        blurPx,
+                        blurPx,
+                        android.graphics.Shader.TileMode.CLAMP
+                    )
+                )
+            }
+            binding.root.alpha = 0.55f
+
+            popupWindow.showAsDropDown(anchor, anchor.width - widthPx, (6 * density).toInt())
         }
 
         binding.btnStyleMode.setOnClickListener { anchor ->
-            val popup = android.widget.PopupMenu(this, anchor)
-            val modes = SurfaceStyleConfig.NightMode.entries
-            modes.forEachIndexed { idx, mode ->
-                popup.menu.add(0, idx, idx, mode.label)
-            }
-            popup.setOnMenuItemClickListener { item ->
-                val chosen = modes[item.itemId]
-                SurfaceStyleConfig.setNightMode(this, chosen)
-                LauncherThemeManager.applyThemeMode(chosen.key)
-                if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
-                    showSchedulePickerDialog()
-                } else {
-                    applyLauncherSettingsStyle()
-                    refreshStyleTabUi()
+            val density = resources.displayMetrics.density
+            val pad = (16 * density).toInt()
+            val widthPx = (168 * density).toInt()
+            val gap = (10 * density).toInt()
+            val strokePx = (1 * density).toInt().coerceAtLeast(1)
+
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(pad, pad, pad, pad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1B1E27"))
+                    cornerRadius = 12 * density
+                    setStroke(strokePx, Color.parseColor("#2B2D36"))
                 }
-                true
             }
-            popup.show()
+
+            val popupWindow = android.widget.PopupWindow(
+                root,
+                widthPx,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+            ).apply {
+                elevation = 12 * density
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                isOutsideTouchable = true
+            }
+
+            val modes = SurfaceStyleConfig.NightMode.entries
+            modes.forEachIndexed { idx, chosen ->
+                if (idx > 0) {
+                    val divider = View(this).apply {
+                        setBackgroundColor(Color.parseColor("#353A48"))
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            (1.5f * density).toInt().coerceAtLeast(1)
+                        ).apply {
+                            topMargin = gap
+                            bottomMargin = gap
+                        }
+                    }
+                    root.addView(divider)
+                }
+
+                val tv = android.widget.TextView(this).apply {
+                    text = chosen.label
+                    textSize = 16f
+                    typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
+                    setTextColor(Color.WHITE)
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        (28 * density).toInt()
+                    )
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        popupWindow.dismiss()
+                        SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, chosen)
+                        LauncherThemeManager.applyThemeMode(chosen.key)
+                        if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
+                            showSchedulePickerDialog()
+                        } else {
+                            applyLauncherSettingsStyle()
+                            refreshStyleTabUi()
+                        }
+                    }
+                }
+                root.addView(tv)
+            }
+
+            popupWindow.setOnDismissListener {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    binding.root.setRenderEffect(null)
+                }
+                binding.root.alpha = 1f
+            }
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                val blurPx = 4f * density
+                binding.root.setRenderEffect(
+                    android.graphics.RenderEffect.createBlurEffect(
+                        blurPx,
+                        blurPx,
+                        android.graphics.Shader.TileMode.CLAMP
+                    )
+                )
+            }
+            binding.root.alpha = 0.55f
+
+            popupWindow.showAsDropDown(anchor, anchor.width - widthPx, (6 * density).toInt())
         }
 
         refreshStyleTabUi()
@@ -318,21 +486,30 @@ class LauncherSettingsActivity : AppCompatActivity() {
         val container = binding.containerSurfaceStyles
         container.removeAllViews()
         val density = resources.displayMetrics.density
-        val rowHeight = (56 * density).toInt()
-        val badgeSize = (40 * density).toInt()
+        val rowHeight = (52 * density).toInt()
+        val iconSize = (24 * density).toInt()
+        val chevronSize = (14 * density).toInt()
+        val gap = (14 * density).toInt()
+        val padH = (16 * density).toInt()
+        val iconGap = (12 * density).toInt()
+        val strokePx = (1 * density).toInt().coerceAtLeast(1)
 
         for (surfaceId in SurfaceStyleConfig.SurfaceId.entries) {
-            val style = SurfaceStyleConfig.loadSurfaceStyle(this, surfaceId)
             val row = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(padH, 0, padH, 0)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     rowHeight
-                )
-                val outValue = android.util.TypedValue()
-                theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
-                setBackgroundResource(outValue.resourceId)
+                ).apply {
+                    bottomMargin = gap
+                }
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1B1E27"))
+                    cornerRadius = 16 * density
+                    setStroke(strokePx, Color.parseColor("#2B2D36"))
+                }
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -340,11 +517,19 @@ class LauncherSettingsActivity : AppCompatActivity() {
                 }
             }
 
+            val ivIcon = android.widget.ImageView(this).apply {
+                setImageResource(R.drawable.ic_style_color)
+                setColorFilter(Color.WHITE)
+                layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                    marginEnd = iconGap
+                }
+            }
+
             val tvLabel = android.widget.TextView(this).apply {
                 text = surfaceId.title
                 textSize = 16f
                 typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
-                setTextColor(labelTextColor)
+                setTextColor(Color.WHITE)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     0,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -352,18 +537,15 @@ class LauncherSettingsActivity : AppCompatActivity() {
                 )
             }
 
-            val badge = View(this).apply {
-                layoutParams = android.widget.LinearLayout.LayoutParams(badgeSize, badgeSize)
-                background = SurfacePreviewBadgeDrawable(
-                    surfaceColor = style.surfaceColor,
-                    textColor = style.effectiveTextColor(),
-                    accentColor = style.effectiveAccentColor(),
-                    showText = surfaceId.showTextBadge
-                )
+            val ivChevron = android.widget.ImageView(this).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                setColorFilter(Color.WHITE)
+                layoutParams = android.widget.LinearLayout.LayoutParams(chevronSize, chevronSize)
             }
 
+            row.addView(ivIcon)
             row.addView(tvLabel)
-            row.addView(badge)
+            row.addView(ivChevron)
             container.addView(row)
         }
     }
@@ -501,19 +683,15 @@ class LauncherSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowSelectDefaultLauncher.setOnClickListener {
-            openDefaultLauncherPicker()
+            showSetDefaultLauncherDialog()
         }
 
         binding.rowLanguage.setOnClickListener {
-            try {
-                startActivity(Intent(Settings.ACTION_LOCALE_SETTINGS))
-            } catch (_: Exception) {
-                showUnavailableScreen(getString(R.string.ls_language), R.drawable.ic_ls_language)
-            }
+            startActivity(Intent(this, SelectLanguageActivity::class.java))
         }
 
         binding.rowRateUs.setOnClickListener {
-            showUnavailableScreen(getString(R.string.ls_rate_us), R.drawable.ic_ls_heart)
+            showRateUsDialog()
         }
 
         binding.rowUserReviews.setOnClickListener {
@@ -531,6 +709,175 @@ class LauncherSettingsActivity : AppCompatActivity() {
         binding.rowPrivacyPolicy.setOnClickListener {
             showUnavailableScreen(getString(R.string.ls_privacy_policy), R.drawable.ic_ls_privacy)
         }
+    }
+
+    private fun showRateUsDialog() {
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogRateUsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+
+        val stars = listOf(
+            dialogBinding.ivStar1,
+            dialogBinding.ivStar2,
+            dialogBinding.ivStar3,
+            dialogBinding.ivStar4,
+            dialogBinding.ivStar5
+        )
+        var rating = 2
+        fun updateStars() {
+            stars.forEachIndexed { index, iv ->
+                iv.setImageResource(
+                    if (index < rating) R.drawable.ic_star_selected else R.drawable.ic_star_unselected
+                )
+            }
+        }
+        stars.forEachIndexed { index, iv ->
+            iv.setOnClickListener {
+                rating = index + 1
+                updateStars()
+            }
+        }
+        updateStars()
+
+        dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnRateUsNow.setOnClickListener {
+            dialog.dismiss()
+            if (!isInternetAvailable()) {
+                showNoInternetDialog {
+                    if (isInternetAvailable()) {
+                        openPlayStoreRating()
+                    }
+                }
+                return@setOnClickListener
+            }
+            openPlayStoreRating()
+        }
+        dialog.show()
+    }
+
+    private fun openPlayStoreRating() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$packageName")))
+        } catch (_: Exception) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+                    )
+                )
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun isInternetAvailable(): Boolean {
+        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun showNoInternetDialog(onRetry: () -> Unit) {
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogNoInternetBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+        dialogBinding.btnTryAgain.setOnClickListener {
+            dialog.dismiss()
+            onRetry()
+        }
+        dialog.show()
+    }
+
+    private fun showSetDefaultLauncherDialog() {
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogLauncherSettingsDefaultBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+
+        val sizePx = (20 * density).toInt()
+        val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
+        fun makeRadio(checked: Boolean): android.graphics.drawable.Drawable {
+            val cyan = android.graphics.Color.parseColor("#06B6D4")
+            val gray = android.graphics.Color.parseColor("#6B7280")
+            val outer = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setSize(sizePx, sizePx)
+                setColor(android.graphics.Color.TRANSPARENT)
+                setStroke(strokePx, if (checked) cyan else gray)
+            }
+            if (!checked) return outer
+            val inset = (5 * density).toInt()
+            val inner = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(cyan)
+            }
+            return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner)).apply {
+                setLayerInset(1, inset, inset, inset, inset)
+            }
+        }
+
+        dialogBinding.ivRadioTop.setImageDrawable(makeRadio(false))
+        dialogBinding.ivRadioApp.setImageDrawable(makeRadio(true))
+        dialogBinding.ivRadioBottom.setImageDrawable(makeRadio(false))
+
+        dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnSetAsDefault.setOnClickListener {
+            dialog.dismiss()
+            openDefaultLauncherPicker()
+        }
+        dialog.show()
     }
 
     private fun openDefaultLauncherPicker() {

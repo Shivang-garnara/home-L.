@@ -3,36 +3,42 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/nova_light_surface"
-    android:fitsSystemWindows="true">
+    android:background="@color/setup_bg_dark"
+    android:orientation="vertical">
 
-    <!-- Top App Bar -->
+    <!-- Header -->
     <LinearLayout
+        android:id="@+id/headerContainer"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:orientation="horizontal"
+        android:layout_height="wrap_content"
+        android:background="@color/setup_bg_dark"
         android:gravity="center_vertical"
-        android:paddingHorizontal="8dp">
+        android:minHeight="@dimen/_44sdp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_13sdp"
+        android:paddingVertical="@dimen/_5sdp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="@dimen/_26sdp"
+            android:layout_height="@dimen/_26sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/nova_text_brown_primary"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back"
+            android:padding="@dimen/_3sdp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/white" />
 
         <TextView
+            android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_11sdp"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="Feed page"
-            android:textColor="@color/nova_text_brown_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/poppins_bold"
+            android:includeFontPadding="false"
+            android:text="Feed Page"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16ssp" />
     </LinearLayout>
 
     <ScrollView
@@ -40,314 +46,435 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/_13sdp"
+            android:paddingTop="@dimen/_10sdp"
+            android:paddingBottom="@dimen/_28sdp">
 
-            <!-- Intro -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="LauncherAI Feed"
-                android:textColor="@color/nova_text_brown_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
+            <!-- Intro Card -->
+            <LinearLayout
+                android:id="@+id/cardFeedIntro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="LauncherAI Feed is a customizable surface made up of your apps and shortcuts that aims to help you reach relevant content right when you need it."
-                android:textColor="@color/nova_text_brown_secondary"
-                android:textSize="13sp"
-                android:textStyle="italic" />
+                android:background="@drawable/bg_ls_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
-            <!-- Section: Settings -->
+                <TextView
+                    android:id="@+id/tvFeedIntroTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="LauncherAI Now"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
+
+                <TextView
+                    android:id="@+id/tvFeedIntroDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_3sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="Access relevant content faster with a personalized space for apps, shortcuts, and smart cards."
+                    android:textColor="@color/setup_text_secondary"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <!-- SECTION: Settings -->
             <TextView
+                android:id="@+id/tvSectionSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:includeFontPadding="false"
                 android:text="Settings"
-                android:textColor="@color/nova_accent_orange"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/white"
+                android:textSize="@dimen/_11ssp" />
 
             <!-- Show before first page -->
             <LinearLayout
                 android:id="@+id/rowShowBeforeFirstPage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
+                    android:paddingEnd="@dimen/_12sdp">
 
                     <TextView
+                        android:id="@+id/tvShowBeforeTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
                         android:text="Show before first page"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/tvShowBeforeDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Show Feed page as an additional home screen page before the first"
-                        android:textColor="@color/nova_text_brown_secondary"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Display LauncherAI as an additional page to the left of your main home screen."
+                        android:textColor="@color/setup_text_secondary"
+                        android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.SwitchCompat
+                <Switch
                     android:id="@+id/switchShowBeforeFirstPage"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:showText="false"
+                    android:switchMinWidth="@dimen/_36sdp"
+                    android:thumb="@drawable/bg_switch_thumb_cyan"
+                    android:thumbTextPadding="0dp"
+                    android:track="@drawable/bg_switch_track_cyan" />
             </LinearLayout>
 
-            <!-- Colors -->
+            <!-- Color -->
             <LinearLayout
                 android:id="@+id/rowFeedColors"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:orientation="horizontal"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:background="?attr/selectableItemBackground">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
+
+                <ImageView
+                    android:id="@+id/ivFeedColorIcon"
+                    android:layout_width="@dimen/_20sdp"
+                    android:layout_height="@dimen/_20sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_style_color"
+                    app:tint="@color/white" />
 
                 <TextView
+                    android:id="@+id/tvFeedColorsTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_10sdp"
                     android:layout_weight="1"
-                    android:text="Colors"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="Color"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
 
-                <View
-                    android:id="@+id/viewFeedColorsBadge"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp" />
+                <ImageView
+                    android:id="@+id/ivFeedColorChevron"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_arrow_right_white"
+                    app:tint="@color/white" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="#1A000000" />
-
-            <!-- Section: Layout -->
+            <!-- SECTION: Layout -->
             <TextView
+                android:id="@+id/tvSectionLayout"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:includeFontPadding="false"
                 android:text="Layout"
-                android:textColor="@color/nova_accent_orange"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/white"
+                android:textSize="@dimen/_11ssp" />
 
             <!-- Frequently used apps -->
             <LinearLayout
                 android:id="@+id/rowFrequentApps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:paddingVertical="10dp"
-                android:background="?attr/selectableItemBackground">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
+                    android:paddingEnd="@dimen/_8sdp">
 
                     <TextView
+                        android:id="@+id/tvFrequentAppsTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
                         android:text="Frequently used apps"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/tvFrequentAppsDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Keep commonly used apps in the top row for quick access"
-                        android:textColor="@color/nova_text_brown_secondary"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Show frequently used apps at the top for faster access."
+                        android:textColor="@color/setup_text_secondary"
+                        android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.SwitchCompat
+                <ImageButton
+                    android:id="@+id/btnFrequentAppsGear"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:layout_marginEnd="@dimen/_6sdp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@null"
+                    android:padding="@dimen/_2sdp"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/white" />
+
+                <Switch
                     android:id="@+id/switchFrequentApps"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- Frequently used shortcuts -->
-            <LinearLayout
-                android:id="@+id/rowFrequentShortcuts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="10dp"
-                android:background="?attr/selectableItemBackground">
-
-                <LinearLayout
-                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Frequently used shortcuts"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Keep commonly used shortcuts in the top row for quick access"
-                        android:textColor="@color/nova_text_brown_secondary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/switchFrequentShortcuts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:checked="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:showText="false"
+                    android:switchMinWidth="@dimen/_36sdp"
+                    android:thumb="@drawable/bg_switch_thumb_cyan"
+                    android:thumbTextPadding="0dp"
+                    android:track="@drawable/bg_switch_track_cyan" />
             </LinearLayout>
 
-            <!-- Suggested shortcuts rows -->
+            <!-- Frequently used shortcuts + Suggested shortcuts rows -->
             <LinearLayout
+                android:id="@+id/cardFrequentShortcuts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
                 android:orientation="vertical"
-                android:paddingVertical="10dp">
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
+                    android:id="@+id/rowFrequentShortcuts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Suggested shortcuts rows"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical"
+                        android:paddingEnd="@dimen/_12sdp">
 
-                    <TextView
-                        android:id="@+id/tvSuggestedRowsValue"
+                        <TextView
+                            android:id="@+id/tvFrequentShortcutsTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="Frequently used shortcuts"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <TextView
+                            android:id="@+id/tvFrequentShortcutsDesc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="Display frequently used shortcuts at the top for faster access."
+                            android:textColor="@color/setup_text_secondary"
+                            android:textSize="@dimen/_10ssp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switchFrequentShortcuts"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1 rows"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:checked="true"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:showText="false"
+                        android:switchMinWidth="@dimen/_36sdp"
+                        android:thumb="@drawable/bg_switch_thumb_cyan"
+                        android:thumbTextPadding="0dp"
+                        android:track="@drawable/bg_switch_track_cyan" />
                 </LinearLayout>
 
+                <!-- Suggested shortcuts rows -->
                 <LinearLayout
+                    android:id="@+id/layoutSuggestedRows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/btnRowsMinus"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:gravity="center"
-                        android:text="−"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/white"
-                        android:background="@drawable/bg_contrast_step_btn" />
-
-                    <SeekBar
-                        android:id="@+id/seekSuggestedRows"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginHorizontal="6dp"
-                        android:max="3"
-                        android:progress="0" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/btnRowsPlus"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:gravity="center"
-                        android:text="+"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/white"
-                        android:background="@drawable/bg_contrast_step_btn" />
+                        <TextView
+                            android:id="@+id/tvSuggestedRowsTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="Suggested shortcuts rows"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <TextView
+                            android:id="@+id/tvSuggestedRowsValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="3 rows"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_12ssp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnRowsMinus"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/decrease"
+                            android:padding="@dimen/_6sdp"
+                            android:src="@drawable/ic_minus"
+                            app:tint="@color/white" />
+
+                        <SeekBar
+                            android:id="@+id/seekSuggestedRows"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:max="3"
+                            android:progress="2"
+                            android:progressDrawable="@drawable/seekbar_track_cyan"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_thumb_cyan" />
+
+                        <ImageButton
+                            android:id="@+id/btnRowsPlus"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/increase"
+                            android:padding="@dimen/_6sdp"
+                            android:src="@drawable/ic_plus"
+                            app:tint="@color/white" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Show Keyboard -->
+            <!-- Show keyboard -->
             <LinearLayout
                 android:id="@+id/rowShowKeyboard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:paddingVertical="10dp"
-                android:background="?attr/selectableItemBackground">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
+                    android:paddingEnd="@dimen/_12sdp">
 
                     <TextView
+                        android:id="@+id/tvShowKeyboardTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Show Keyboard"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Show keyboard"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/tvShowKeyboardDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Immediately show the keyboard when Feed page is opened"
-                        android:textColor="@color/nova_text_brown_secondary"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Immediately show the keyboard when LauncherAI is opened"
+                        android:textColor="@color/setup_text_secondary"
+                        android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.SwitchCompat
+                <Switch
                     android:id="@+id/switchShowKeyboard"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:checked="false"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:showText="false"
+                    android:switchMinWidth="@dimen/_36sdp"
+                    android:thumb="@drawable/bg_switch_thumb_cyan"
+                    android:thumbTextPadding="0dp"
+                    android:track="@drawable/bg_switch_track_cyan" />
             </LinearLayout>
 
             <!-- Search bar -->
@@ -355,103 +482,106 @@
                 android:id="@+id/rowFeedSearchBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:orientation="vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground">
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <TextView
+                    android:id="@+id/tvFeedSearchBarTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
                     android:text="Search bar"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
 
                 <TextView
+                    android:id="@+id/tvFeedSearchBarDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Customize the appearance of the search bar in Feed page"
-                    android:textColor="@color/nova_text_brown_secondary"
-                    android:textSize="13sp" />
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="Adjust the search bar style to match your preference."
+                    android:textColor="@color/setup_text_secondary"
+                    android:textSize="@dimen/_10ssp" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="#1A000000" />
-
-            <!-- Section: Additional feed -->
+            <!-- SECTION: Additional feed -->
             <TextView
+                android:id="@+id/tvSectionAdditionalFeed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:includeFontPadding="false"
                 android:text="Additional feed"
-                android:textColor="@color/nova_accent_orange"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/white"
+                android:textSize="@dimen/_11ssp" />
 
-            <!-- Additional feed dropdown -->
+            <!-- Additional feed -->
             <LinearLayout
+                android:id="@+id/rowAdditionalFeed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/bg_ls_card"
                 android:gravity="center_vertical"
-                android:paddingVertical="10dp">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
+                    android:paddingEnd="@dimen/_10sdp">
 
                     <TextView
+                        android:id="@+id/tvAdditionalFeedTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
                         android:text="Additional feed"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/tvAdditionalFeedDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="After swiping to Feed page, swipe again to access an additional feed"
-                        android:textColor="@color/nova_text_brown_secondary"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Access another feed by swiping past LauncherAI."
+                        android:textColor="@color/setup_text_secondary"
+                        android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/btnAdditionalFeed"
+                <TextView
+                    android:id="@+id/tvAdditionalFeedValue"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="10dp"
-                    android:background="@drawable/bg_nova_style_pill"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_setup_search_dropdown"
                     android:clickable="true"
-                    android:focusable="true">
-
-                    <TextView
-                        android:id="@+id/tvAdditionalFeedValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Google"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:layout_marginEnd="4dp" />
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_arrow_drop_down"
-                        app:tint="@color/nova_text_brown_primary" />
-                </LinearLayout>
+                    android:drawablePadding="@dimen/_5sdp"
+                    android:focusable="true"
+                    android:fontFamily="@font/poppins_regular"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="@dimen/_10sdp"
+                    android:paddingVertical="@dimen/_6sdp"
+                    android:text="Google"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_11ssp"
+                    app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
             </LinearLayout>
 
             <!-- Transition animation -->
@@ -459,155 +589,179 @@
                 android:id="@+id/rowTransitionAnimation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:orientation="vertical"
-                android:paddingVertical="10dp"
-                android:background="?attr/selectableItemBackground">
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <TextView
+                    android:id="@+id/tvTransitionAnimationTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
                     android:text="Transition animation"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
 
                 <TextView
                     android:id="@+id/tvTransitionAnimationValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
                     android:text="Page"
-                    android:textColor="@color/nova_text_brown_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="italic" />
+                    android:textColor="@color/setup_text_secondary"
+                    android:textSize="@dimen/_10ssp" />
             </LinearLayout>
 
             <!-- Theme -->
             <LinearLayout
+                android:id="@+id/rowFeedTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
                 android:gravity="center_vertical"
-                android:paddingVertical="10dp">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <TextView
+                    android:id="@+id/tvFeedThemeTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
                     android:text="Theme"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
+
+                <TextView
+                    android:id="@+id/tvFeedThemeValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_setup_search_dropdown"
+                    android:clickable="true"
+                    android:drawablePadding="@dimen/_5sdp"
+                    android:focusable="true"
+                    android:fontFamily="@font/poppins_regular"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="@dimen/_10sdp"
+                    android:paddingVertical="@dimen/_6sdp"
+                    android:text="Follow Launcher mode"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_11ssp"
+                    app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
+            </LinearLayout>
+
+            <!-- Install google now companion -->
+            <LinearLayout
+                android:id="@+id/rowGoogleNowCompanion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_11sdp"
+                android:background="@drawable/bg_ls_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
+
+                <TextView
+                    android:id="@+id/tvGoogleNowCompanionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="Install google now companion"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_13ssp" />
+
+                <TextView
+                    android:id="@+id/tvGoogleNowCompanionStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:includeFontPadding="false"
+                    android:text="App not installed"
+                    android:textColor="@color/setup_text_secondary"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <!-- SECTION: Advanced -->
+            <TextView
+                android:id="@+id/tvSectionAdvanced"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:includeFontPadding="false"
+                android:text="Advanced"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_11ssp" />
+
+            <!-- Edge swipe -->
+            <LinearLayout
+                android:id="@+id/rowEdgeSwipe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/bg_ls_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_13sdp"
+                android:paddingVertical="@dimen/_12sdp">
 
                 <LinearLayout
-                    android:id="@+id/btnFeedTheme"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="10dp"
-                    android:background="@drawable/bg_nova_style_pill"
-                    android:clickable="true"
-                    android:focusable="true">
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="@dimen/_12sdp">
 
                     <TextView
-                        android:id="@+id/tvFeedThemeValue"
+                        android:id="@+id/tvEdgeSwipeTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Follow Launcher mode"
-                        android:textColor="@color/nova_text_brown_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:layout_marginEnd="4dp" />
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Edge swipe"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_arrow_drop_down"
-                        app:tint="@color/nova_text_brown_primary" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="#1A000000" />
-
-            <!-- Advanced collapsible -->
-            <LinearLayout
-                android:id="@+id/rowFeedAdvancedHeader"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="?attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Advanced"
-                    android:textColor="@color/nova_text_brown_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/ivFeedAdvancedChevron"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_arrow_drop_down"
-                    app:tint="@color/nova_text_brown_primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/layoutFeedAdvancedBody"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:id="@+id/rowEdgeSwipe"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingVertical="10dp"
-                    android:background="?attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginEnd="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Edge swipe"
-                            android:textColor="@color/nova_text_brown_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Swipe from the left edge of the first page to open Feed"
-                            android:textColor="@color/nova_text_brown_secondary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/switchEdgeSwipe"
+                    <TextView
+                        android:id="@+id/tvEdgeSwipeDesc"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="Access your feed by swiping in from the left edge of any home page."
+                        android:textColor="@color/setup_text_secondary"
+                        android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
-            </LinearLayout>
 
+                <Switch
+                    android:id="@+id/switchEdgeSwipe"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:showText="false"
+                    android:switchMinWidth="@dimen/_36sdp"
+                    android:thumb="@drawable/bg_switch_thumb_cyan"
+                    android:thumbTextPadding="0dp"
+                    android:track="@drawable/bg_switch_track_cyan" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

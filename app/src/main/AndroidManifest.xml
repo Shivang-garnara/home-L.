@@ -112,6 +112,11 @@
             android:exported="false"
             android:label="Feed page" />
 
+        <activity
+            android:name=".ui.SelectLanguageActivity"
+            android:exported="false"
+            android:label="Select Language" />
+
         <!-- Home Screen Settings Activity -->
         <activity
             android:name=".ui.HomeScreenSettingsActivity"

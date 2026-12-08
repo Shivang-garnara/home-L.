@@ -832,9 +832,11 @@
                 <!-- Palette Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_48sdp"
+                    android:layout_height="68dp"
+                    android:background="@drawable/bg_dark_card_12"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
 
                     <TextView
                         android:id="@+id/tvStylePaletteLabel"
@@ -872,17 +874,19 @@
                             android:layout_width="@dimen/_20sdp"
                             android:layout_height="@dimen/_20sdp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_palette_quadrant" />
+                            android:src="@drawable/ic_ls_look_feel" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <!-- Mode Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_48sdp"
-                    android:layout_marginTop="@dimen/_6sdp"
+                    android:layout_height="65dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_dark_card_12"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
 
                     <TextView
                         android:id="@+id/tvStyleModeLabel"
@@ -931,13 +935,15 @@
                     android:layout_height="@dimen/_1sdp"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
-                    android:background="@color/ls_card_stroke" />
+                    android:background="@color/ls_card_stroke"
+                    android:visibility="gone" />
 
                 <!-- Per-Surface Style Rows -->
                 <LinearLayout
                     android:id="@+id/containerSurfaceStyles"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical" />
 
             </LinearLayout>

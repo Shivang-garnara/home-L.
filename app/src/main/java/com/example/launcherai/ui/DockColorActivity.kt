@@ -45,7 +45,8 @@ class DockColorActivity : AppCompatActivity() {
         FOLDERS("folders"),
         FOLDER_ICON("folder_icon"),
         SEARCH_BAR("search_bar"),
-        POPUP_MENU("popup_menu");
+        POPUP_MENU("popup_menu"),
+        FEED_PAGE("feed_page");
 
         companion object {
             fun fromKey(key: String?): ColorTarget =
@@ -69,6 +70,7 @@ class DockColorActivity : AppCompatActivity() {
     private var drawerTransparencyPercent: Int = 0
     private var folderIconTransparencyPercent: Int = 20
     private var popupTransparencyPercent: Int = 0
+    private var feedTransparencyPercent: Int = 0
     private var folderIconSampleDrawables: List<Drawable> = emptyList()
     private var hasCustomDrawerAccent: Boolean = false
     private var adjustLowContrast: Boolean = true
@@ -184,6 +186,19 @@ class DockColorActivity : AppCompatActivity() {
                 binding.popupMenuPreviewBubble.visibility = View.VISIBLE
                 binding.tabAccent.visibility = View.GONE
             }
+            ColorTarget.FEED_PAGE -> {
+                val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI)
+                surfaceColor = style.surfaceColor
+                textColor = style.textColor
+                accentColor = style.accentColor
+                textMinContrast = style.textMinContrast.coerceIn(20, 99)
+                accentMinContrast = style.accentMinContrast.coerceIn(20, 99)
+                feedTransparencyPercent = prefs.getInt("key_feed_bg_transparency", 0).coerceIn(0, 100)
+                adjustLowContrast = prefs.getBoolean("key_feed_low_contrast_adjust", true)
+                binding.tvHeaderTitle.text = "(App) Now"
+                binding.cardDockPreviewContainer.visibility = View.GONE
+                binding.tabAccent.visibility = View.VISIBLE
+            }
         }
     }
 
@@ -221,6 +236,8 @@ class DockColorActivity : AppCompatActivity() {
                     getSharedPreferences(PopupMenuSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                         .edit().putInt(PopupMenuSettingsActivity.KEY_POPUP_COLOR, opaque).apply()
                 }
+                ColorTarget.FEED_PAGE ->
+                    SurfaceStyleConfig.saveSurfaceColor(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI, opaque)
             }
         } else if (activeTab == Tab.ACCENT) {
             accentColor = opaque
@@ -232,6 +249,8 @@ class DockColorActivity : AppCompatActivity() {
             } else if (target == ColorTarget.APP_DRAWER) {
                 hasCustomDrawerAccent = true
                 SurfaceStyleConfig.saveAccentColor(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER, opaque)
+            } else if (target == ColorTarget.FEED_PAGE) {
+                SurfaceStyleConfig.saveAccentColor(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI, opaque)
             }
         } else {
             textColor = opaque
@@ -254,6 +273,8 @@ class DockColorActivity : AppCompatActivity() {
                     getSharedPreferences(PopupMenuSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                         .edit().putInt(PopupMenuSettingsActivity.KEY_POPUP_TEXT_COLOR, opaque).apply()
                 }
+                ColorTarget.FEED_PAGE ->
+                    SurfaceStyleConfig.saveTextColor(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI, opaque)
             }
         }
         updatePreview()
@@ -550,6 +571,15 @@ class DockColorActivity : AppCompatActivity() {
                 getSharedPreferences(PopupMenuSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putInt("key_popup_text_min_contrast", delta).apply()
             }
+            ColorTarget.FEED_PAGE -> {
+                if (activeTab == Tab.ACCENT) {
+                    accentMinContrast = delta
+                    SurfaceStyleConfig.saveAccentMinContrast(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI, delta)
+                } else {
+                    textMinContrast = delta
+                    SurfaceStyleConfig.saveTextMinContrast(this, SurfaceStyleConfig.SurfaceId.LAUNCHER_AI, delta)
+                }
+            }
         }
         if (usesFullContrastPalette()) {
             refreshAccentPalettes()
@@ -570,6 +600,7 @@ class DockColorActivity : AppCompatActivity() {
             ColorTarget.FOLDER_ICON -> "key_folder_icon_low_contrast_adjust"
             ColorTarget.SEARCH_BAR -> "key_search_bar_low_contrast_adjust"
             ColorTarget.POPUP_MENU -> "key_popup_low_contrast_adjust"
+            ColorTarget.FEED_PAGE -> "key_feed_low_contrast_adjust"
         }
         prefs.edit().putBoolean(key, adjustLowContrast).apply()
     }
@@ -633,6 +664,13 @@ class DockColorActivity : AppCompatActivity() {
                     .putInt(PopupMenuSettingsActivity.KEY_POPUP_TRANSPARENCY, popupTransparencyPercent)
                     .apply()
             }
+            ColorTarget.FEED_PAGE -> {
+                feedTransparencyPercent = percent.coerceIn(0, 100)
+                getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt("key_feed_bg_transparency", feedTransparencyPercent)
+                    .apply()
+            }
             else -> {
                 dockBgConfig = dockBgConfig.copy(transparencyPercent = percent)
                 dockBgConfig.save(this)
@@ -664,10 +702,11 @@ class DockColorActivity : AppCompatActivity() {
             ColorTarget.APP_DRAWER -> drawerTransparencyPercent
             ColorTarget.FOLDER_ICON -> folderIconTransparencyPercent
             ColorTarget.POPUP_MENU -> popupTransparencyPercent
+            ColorTarget.FEED_PAGE -> feedTransparencyPercent
             else -> dockBgConfig.transparencyPercent
         }
         binding.layoutTransparencySection.visibility =
-            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER || target == ColorTarget.FOLDER_ICON || target == ColorTarget.POPUP_MENU)) {
+            if (isSurface && (target == ColorTarget.DOCK || target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER || target == ColorTarget.FOLDER_ICON || target == ColorTarget.POPUP_MENU || target == ColorTarget.FEED_PAGE)) {
                 View.VISIBLE
             } else {
                 View.GONE
@@ -675,7 +714,7 @@ class DockColorActivity : AppCompatActivity() {
         binding.sbTransparency.progress = currentTransparency
         binding.tvTransparencyValue.text = "${currentTransparency}%"
 
-        val activeMinContrast = if (tab == Tab.ACCENT && (target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER)) {
+        val activeMinContrast = if (tab == Tab.ACCENT && (target == ColorTarget.SEARCH_BAR || target == ColorTarget.APP_DRAWER || target == ColorTarget.FEED_PAGE)) {
             accentMinContrast
         } else {
             textMinContrast

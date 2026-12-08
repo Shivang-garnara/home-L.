@@ -39,9 +39,9 @@ class SetDefaultLauncherDialogFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val btnClose = view.findViewById<ImageView>(R.id.btnCloseDialog)
+        val btnClose = view.findViewById<ImageView>(R.id.btnClose)
         val btnSetAsDefault = view.findViewById<TextView>(R.id.btnSetAsDefault)
-        val itemSelected = view.findViewById<View>(R.id.itemLauncherSelected)
+        val itemSelected: View? = null
 
         btnClose?.setOnClickListener {
             dismiss()
