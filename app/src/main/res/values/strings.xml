@@ -458,6 +458,19 @@
 
     <!-- Look & feel Settings -->
     <string name="look_feel_title">Look &amp; feel</string>
+    <string name="popup_menu_title">Popup Menu</string>
+    <string name="popup_menu_color">Color</string>
+    <string name="popup_menu_disable_animations">Disable animations</string>
+    <string name="popup_menu_group_shortcuts">Visually group shortcuts</string>
+    <string name="popup_menu_corner_radius">Corner radius</string>
+    <string name="popup_menu_home">Home</string>
+    <string name="popup_menu_drawer">Deawer</string>
+    <string name="popup_menu_action_uninstall">Uninstall</string>
+    <string name="popup_menu_action_play_store">Play store</string>
+    <string name="popup_menu_action_close_app">Close app</string>
+    <string name="popup_menu_action_relaunch">Relaunch</string>
+    <string name="popup_menu_action_save_apk">Save APK</string>
+    <string name="popup_menu_action_hide">Hide</string>
     <string name="look_feel_icon_style_title">Icon style</string>
     <string name="look_feel_icon_style_desc">Theme and shape</string>
     <string name="look_feel_rotation_title">Allow Home screen rotation</string>

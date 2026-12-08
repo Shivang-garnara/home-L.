@@ -69,6 +69,10 @@
     <color name="setup_bg_dark">#0B0D12</color>
     <color name="setup_card_bg">#1B1E27</color>
     <color name="setup_card_stroke">#2B2D36</color>
+    <color name="popup_checkbox_checked_bg">#132E37</color>
+    <color name="popup_checkbox_checked_stroke">#06B6D4</color>
+    <color name="popup_checkbox_unchecked_border">#AEAEAE</color>
+    <color name="popup_placeholder_bg">#454F62</color>
     <color name="setup_dropdown_bg">#0B1E25</color>
     <color name="setup_text_secondary">#AEAEAE</color>
     <color name="switch_track_unchecked">#7C7C7C</color>
