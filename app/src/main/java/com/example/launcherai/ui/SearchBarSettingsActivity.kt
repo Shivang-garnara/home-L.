@@ -83,7 +83,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
 
         binding.tvBarTitle.text = when (mode) {
             SearchBarConfig.MODE_DRAWER -> "Drawer Search Bar"
-            SearchBarConfig.MODE_NOVA_NOW -> "Settings Search Bar"
+            SearchBarConfig.MODE_NOVA_NOW -> getString(R.string.search_nova_bar_screen_title)
             else -> "Desktop Search Bar"
         }
 
@@ -121,6 +121,9 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         listOf(
             binding.rowPlacement,
             binding.rowNovaNowEnable,
+            binding.rowNovaNowShadowEnable,
+            binding.rowNovaNowCornerRadius,
+            binding.rowNovaNowColor,
             binding.cardColorsAccordion,
             binding.cardTransparencyAndChecks,
             binding.rowCornerRadius,
@@ -131,6 +134,21 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         }
 
+        val trackEnable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+        val trackShadow = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+        binding.swNovaNowEnable.trackDrawable = trackEnable
+        binding.swNovaNowShadowEnable.trackDrawable = trackShadow
+
+        binding.tvNovaNowEnableLabel.setTextColor(resolved.textPrimary)
+        binding.tvNovaNowAppearanceTitle.setTextColor(resolved.textPrimary)
+        binding.tvNovaNowShadowEnableLabel.setTextColor(resolved.textPrimary)
+        binding.tvNovaNowCornerRadiusLabel.setTextColor(resolved.textPrimary)
+        binding.tvNovaNowCornerRadiusValue.setTextColor(resolved.textSecondary)
+        binding.btnNovaNowCornerRadiusMinus.setColorFilter(resolved.textSecondary)
+        binding.btnNovaNowCornerRadiusPlus.setColorFilter(resolved.textSecondary)
+        binding.tvNovaNowColorLabel.setTextColor(resolved.textPrimary)
+        binding.ivNovaNowColorChevron.setColorFilter(resolved.textSecondary)
+
         binding.btnPlacementDropdown.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
         binding.tvPlacementValue.setTextColor(resolved.textPrimary)
         binding.ivColorRowIcon.setColorFilter(resolved.textPrimary)
@@ -138,6 +156,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
 
         val accentTint = android.content.res.ColorStateList.valueOf(resolved.accent)
         binding.sbCornerRadius.progressTintList = accentTint
+        binding.sbNovaNowCornerRadius.progressTintList = accentTint
 
         listOf(
             binding.cbWireframe,
@@ -183,22 +202,63 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         if (mode == SearchBarConfig.MODE_NOVA_NOW) {
             binding.rowPlacement.visibility = View.GONE
             binding.rowNovaNowEnable.visibility = View.VISIBLE
-            binding.rowTransparency.visibility = View.GONE
-            binding.rowWireframeShadow.visibility = View.VISIBLE
-            binding.boxWireframe.visibility = View.INVISIBLE
+            binding.containerNovaNowAppearance.visibility = View.VISIBLE
+            binding.cardColorsAccordion.visibility = View.GONE
+            binding.cardTransparencyAndChecks.visibility = View.GONE
+            binding.rowCornerRadius.visibility = View.GONE
             binding.sectionLogo.visibility = View.GONE
             binding.sectionAdditionalActions.visibility = View.GONE
             binding.sectionSearchInterface.visibility = View.GONE
 
-            binding.sbCornerRadius.max = 100
             binding.swNovaNowEnable.isChecked = config.enabled
             binding.swNovaNowEnable.setOnCheckedChangeListener { _, isChecked ->
                 config = config.copy(enabled = isChecked)
                 saveConfig()
             }
+            binding.rowNovaNowEnable.setOnClickListener { binding.swNovaNowEnable.toggle() }
+
+            binding.swNovaNowShadowEnable.isChecked = config.hasShadow
+            binding.swNovaNowShadowEnable.setOnCheckedChangeListener { _, isChecked ->
+                config = config.copy(hasShadow = isChecked)
+                saveConfig()
+            }
+            binding.rowNovaNowShadowEnable.setOnClickListener { binding.swNovaNowShadowEnable.toggle() }
+
+            val rad = config.cornerRadius.coerceIn(0, 100)
+            binding.sbNovaNowCornerRadius.max = 100
+            binding.sbNovaNowCornerRadius.progress = rad
+            binding.tvNovaNowCornerRadiusValue.text = "${rad}%"
+            binding.sbNovaNowCornerRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    binding.tvNovaNowCornerRadiusValue.text = "${progress}%"
+                    if (fromUser) {
+                        config = config.copy(cornerRadius = progress)
+                        saveConfig()
+                    }
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+            binding.btnNovaNowCornerRadiusMinus.setOnClickListener {
+                val next = (config.cornerRadius - 5).coerceIn(0, 100)
+                binding.sbNovaNowCornerRadius.progress = next
+                config = config.copy(cornerRadius = next)
+                saveConfig()
+            }
+            binding.btnNovaNowCornerRadiusPlus.setOnClickListener {
+                val next = (config.cornerRadius + 5).coerceIn(0, 100)
+                binding.sbNovaNowCornerRadius.progress = next
+                config = config.copy(cornerRadius = next)
+                saveConfig()
+            }
+
+            binding.rowNovaNowColor.setOnClickListener {
+                startActivity(DockColorActivity.createSearchBarIntent(this, mode))
+            }
         } else {
             binding.rowPlacement.visibility = View.VISIBLE
             binding.rowNovaNowEnable.visibility = View.GONE
+            binding.containerNovaNowAppearance.visibility = View.GONE
             binding.sbCornerRadius.max = 28
             if (mode == SearchBarConfig.MODE_DRAWER) {
                 binding.rowDirectlyUseGoogleApp.visibility = View.GONE
@@ -933,6 +993,19 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         refreshPlacementLabel()
         refreshColorBadges()
         refreshLogoSelection()
+        if (mode == SearchBarConfig.MODE_NOVA_NOW) {
+            if (binding.swNovaNowEnable.isChecked != config.enabled) {
+                binding.swNovaNowEnable.isChecked = config.enabled
+            }
+            if (binding.swNovaNowShadowEnable.isChecked != config.hasShadow) {
+                binding.swNovaNowShadowEnable.isChecked = config.hasShadow
+            }
+            val rad = config.cornerRadius.coerceIn(0, 100)
+            if (binding.sbNovaNowCornerRadius.progress != rad) {
+                binding.sbNovaNowCornerRadius.progress = rad
+            }
+            binding.tvNovaNowCornerRadiusValue.text = "${rad}%"
+        }
         refreshLivePreview()
     }
 
@@ -978,14 +1051,20 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         binding.liveSearchBarPreview.background = SearchBarConfig.buildBarBackground(config, density)
         binding.liveSearchBarPreview.elevation = if (config.hasShadow) 6f * density else 0f
 
-        val logoRes = when (config.logoStyle) {
-            SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
-            SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
-            SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
-            else -> R.drawable.ic_bar_logo_nova_dots
+        val logoRes = if (mode == SearchBarConfig.MODE_NOVA_NOW) {
+            R.drawable.ic_search
+        } else {
+            when (config.logoStyle) {
+                SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
+                SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
+                SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
+                else -> R.drawable.ic_bar_logo_nova_dots
+            }
         }
         binding.ivPreviewLeftLogo.setImageResource(logoRes)
-        binding.ivPreviewLeftLogo.setColorFilter(config.effectiveAccentColor())
+        binding.ivPreviewLeftLogo.setColorFilter(
+            if (mode == SearchBarConfig.MODE_NOVA_NOW) config.effectiveTextColor() else config.effectiveAccentColor()
+        )
 
         binding.tvPreviewHint.text = if (mode == SearchBarConfig.MODE_NOVA_NOW) "Search apps" else ""
         binding.tvPreviewHint.setTextColor(config.effectiveTextColor())

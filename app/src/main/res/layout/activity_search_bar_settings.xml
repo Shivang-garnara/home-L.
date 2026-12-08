@@ -178,24 +178,214 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/tvNovaNowEnableLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Enable"
+                    android:text="@string/search_bar_enable"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <Switch
                     android:id="@+id/swNovaNowEnable"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:checked="true" />
+                    android:checked="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:showText="false"
+                    android:switchMinWidth="@dimen/_36sdp"
+                    android:thumb="@drawable/bg_switch_thumb_cyan"
+                    android:thumbTextPadding="0dp"
+                    android:track="@drawable/bg_switch_track_cyan" />
             </RelativeLayout>
+
+            <!-- Appearance Section (LauncherAI Search Bar only) -->
+            <LinearLayout
+                android:id="@+id/containerNovaNowAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvNovaNowAppearanceTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_8sdp"
+                    android:fontFamily="@font/poppins_semi_bold"
+                    android:includeFontPadding="false"
+                    android:text="@string/search_bar_appearance"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_12ssp" />
+
+                <!-- Appearance Enable (Shadow) Switch Card -->
+                <RelativeLayout
+                    android:id="@+id/rowNovaNowShadowEnable"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ls_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/tvNovaNowShadowEnableLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/search_bar_enable"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <Switch
+                        android:id="@+id/swNovaNowShadowEnable"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:checked="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:showText="false"
+                        android:switchMinWidth="@dimen/_36sdp"
+                        android:thumb="@drawable/bg_switch_thumb_cyan"
+                        android:thumbTextPadding="0dp"
+                        android:track="@drawable/bg_switch_track_cyan" />
+                </RelativeLayout>
+
+                <!-- Corner radius (%) Card -->
+                <LinearLayout
+                    android:id="@+id/rowNovaNowCornerRadius"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_11sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tvNovaNowCornerRadiusLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="@string/folder_settings_corner_radius"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <TextView
+                            android:id="@+id/tvNovaNowCornerRadiusValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:fontFamily="@font/poppins_medium"
+                            android:includeFontPadding="false"
+                            android:text="50%"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_11ssp" />
+                    </RelativeLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnNovaNowCornerRadiusMinus"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/decrease"
+                            android:padding="@dimen/_4sdp"
+                            android:src="@drawable/ic_setup_minus" />
+
+                        <SeekBar
+                            android:id="@+id/sbNovaNowCornerRadius"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_6sdp"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:progress="50"
+                            android:progressDrawable="@drawable/seekbar_track_cyan"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_thumb_cyan" />
+
+                        <ImageButton
+                            android:id="@+id/btnNovaNowCornerRadiusPlus"
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/increase"
+                            android:padding="@dimen/_4sdp"
+                            android:src="@drawable/ic_setup_plus" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Color Card -->
+                <LinearLayout
+                    android:id="@+id/rowNovaNowColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_11sdp"
+                    android:background="@drawable/bg_ls_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/_13sdp"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <ImageView
+                        android:id="@+id/ivNovaNowColorIcon"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_style_color" />
+
+                    <TextView
+                        android:id="@+id/tvNovaNowColorLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/poppins_medium"
+                        android:includeFontPadding="false"
+                        android:text="@string/hs_color"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <ImageView
+                        android:id="@+id/ivNovaNowColorChevron"
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_12sdp"
+                        android:contentDescription="@null"
+                        android:rotation="-90"
+                        android:src="@drawable/ic_setup_dropdown_chevron"
+                        app:tint="@color/white" />
+                </LinearLayout>
+            </LinearLayout>
 
             <!-- Color Card (Accordion) -->
             <LinearLayout

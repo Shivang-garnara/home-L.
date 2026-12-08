@@ -132,7 +132,7 @@ object AppManager {
             }
             "slide up" -> ActivityOptions.makeCustomAnimation(context, R.anim.slide_up_in, R.anim.slide_up_out).toBundle()
             "blink" -> ActivityOptions.makeCustomAnimation(context, R.anim.blink_enter, R.anim.blink_exit).toBundle()
-            "system default" -> {
+            "system", "system default", "adaptive icon", "circle", "reveal" -> {
                 if (sourceView != null && sourceView.width > 0 && sourceView.height > 0) {
                     ActivityOptions.makeClipRevealAnimation(sourceView, 0, 0, sourceView.width, sourceView.height).toBundle()
                 } else null

@@ -175,9 +175,15 @@
         <activity
             android:name=".ui.LookFeelSettingsActivity"
             android:exported="true"
-            android:label="Look &amp; feel"
+            android:label="@string/look_feel_title"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
+        <activity
+            android:name=".ui.IconStyleActivity"
+            android:exported="false"
+            android:label="@string/icon_style_title"
+            android:parentActivityName=".ui.LookFeelSettingsActivity"
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Dedicated Search Settings Activity -->
         <activity
