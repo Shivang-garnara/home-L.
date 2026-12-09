@@ -204,4 +204,50 @@ object SettingsCardStyleHelper {
             setStroke(res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp), pillStroke)
         }
     }
+
+    fun applyDialogTheme(root: android.view.View, context: Context) {
+        val resolved = resolve(context)
+        if (resolved.isDefaultDark && !resolved.hasCustomText && !resolved.hasCustomAccent) return
+        val res = context.resources
+        root.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = res.getDimension(com.intuit.sdp.R.dimen._16sdp)
+            setColor(resolved.cardFill)
+            setStroke(res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp), resolved.cardStroke)
+        }
+        applyDialogThemeRecursive(root, resolved, res.getDimension(com.intuit.ssp.R.dimen._11ssp))
+    }
+
+    private fun applyDialogThemeRecursive(
+        view: android.view.View,
+        resolved: ResolvedStyle,
+        subtitleThresholdPx: Float
+    ) {
+        when (view) {
+            is android.widget.CompoundButton -> {
+                view.setTextColor(resolved.textPrimary)
+                view.buttonTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+            }
+            is android.widget.SeekBar -> {
+                view.progressTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+                view.thumbTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+            }
+            is android.widget.Button -> {
+                view.setTextColor(resolved.textPrimary)
+            }
+            is android.widget.TextView -> {
+                val color = if (view.textSize <= subtitleThresholdPx) {
+                    resolved.textSecondary
+                } else {
+                    resolved.textPrimary
+                }
+                view.setTextColor(color)
+            }
+        }
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                applyDialogThemeRecursive(view.getChildAt(i), resolved, subtitleThresholdPx)
+            }
+        }
+    }
 }

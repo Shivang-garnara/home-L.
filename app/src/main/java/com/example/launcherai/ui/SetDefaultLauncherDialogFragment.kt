@@ -38,6 +38,7 @@ class SetDefaultLauncherDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        SettingsCardStyleHelper.applyDialogTheme(view, requireContext())
 
         val btnClose = view.findViewById<ImageView>(R.id.btnClose)
         val btnSetAsDefault = view.findViewById<TextView>(R.id.btnSetAsDefault)

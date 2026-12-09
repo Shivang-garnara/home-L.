@@ -60,6 +60,7 @@ class MoreShapesDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        SettingsCardStyleHelper.applyDialogTheme(view, requireContext())
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         val prefKey = arguments?.getString(ARG_PREF_KEY) ?: "key_icon_shape"

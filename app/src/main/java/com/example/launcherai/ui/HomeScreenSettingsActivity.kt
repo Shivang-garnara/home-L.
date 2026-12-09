@@ -171,7 +171,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
 
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)
-        binding.btnBack.setColorFilter(textPrimary)
+        binding.btnBack.setColorFilter(accent)
         (binding.headerContainer.getChildAt(1) as? TextView)?.setTextColor(textPrimary)
 
         listOf(
@@ -214,11 +214,12 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         listOf(
             binding.tvFontValue,
             binding.tvSearchBarPlacementSubtitle,
-            binding.tvWallpaperScrollingValue
+            binding.tvWallpaperScrollingValue,
+            binding.tvWidgetCornerRadiusValue
         ).forEach { tv ->
             androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tv, chevronTint)
         }
-        binding.ivSearchBarPlacementSettings.setColorFilter(textPrimary)
+        binding.ivSearchBarPlacementSettings.setColorFilter(accent)
 
         // Apply identical bg_ls_card styling to all setting cards in the ScrollView
         val scrollChild = (binding.root.getChildAt(2) as? android.widget.ScrollView)?.getChildAt(0) as? android.view.ViewGroup
@@ -262,7 +263,11 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
                     }
                 }
                 is ImageView -> {
-                    if (child.id == binding.ivDesktopGridPreview.id) {
+                    if (child.id == binding.ivDesktopGridPreview.id ||
+                        child.id == binding.ivSearchBarPlacementSettings.id ||
+                        child.id == binding.btnWidgetRadiusMinus.id ||
+                        child.id == binding.btnWidgetRadiusPlus.id
+                    ) {
                         child.setColorFilter(accent)
                     } else {
                         child.setColorFilter(textPrimary)
@@ -662,6 +667,14 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             binding.tvPreview4,
             binding.tvPreview5
         )
+        binding.ivPreview1.setImageResource(R.mipmap.ic_launcher)
+        binding.tvPreview1.text = getString(R.string.app_name)
+        binding.ivPreview2.setImageResource(R.drawable.ic_messages)
+        binding.tvPreview2.text = "Messages"
+        binding.ivPreview3.setImageResource(R.drawable.ic_safari)
+        binding.tvPreview3.text = "Safari"
+        binding.ivPreview4.setImageResource(R.drawable.ic_preview_music)
+        binding.tvPreview4.text = "Music"
 
         // Scale icons: base 48dp * (iconSizePercent / 100)
         val density = resources.displayMetrics.density

@@ -35,7 +35,6 @@ object LauncherSettingsThemeApplier {
         DockBackgroundSettingsActivity::class.java.name, // has its own fine-grained applier
         DockColorActivity::class.java.name, // has its own fine-grained applier
         SearchBarSettingsActivity::class.java.name, // has its own fine-grained applier
-        AppDrawerSettingsActivity::class.java.name, // has its own fine-grained applier
         FolderSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
@@ -61,7 +60,10 @@ object LauncherSettingsThemeApplier {
             style.hasCustomAccent ||
             paletteType != SurfaceStyleConfig.PaletteType.SYSTEM ||
             nightMode != SurfaceStyleConfig.NightMode.FOLLOW_SYSTEM
-        if (!shouldApply) return
+        if (!shouldApply) {
+            SystemBarHelper.applySystemBars(activity, isLightTheme = false, transparentBars = false)
+            return
+        }
 
         apply(activity, style)
     }
@@ -119,7 +121,7 @@ object LauncherSettingsThemeApplier {
             try { view.resources.getResourceEntryName(view.id) } catch (_: Exception) { "" }
         } else ""
         if (idName.contains("Swatch", ignoreCase = true) ||
-            idName.contains("Preview", ignoreCase = true) ||
+            (idName.contains("Preview", ignoreCase = true) && !idName.contains("GridPreview", ignoreCase = true)) ||
             idName.contains("ColorBox", ignoreCase = true) ||
             idName.contains("SearchBarPreview", ignoreCase = true)
         ) {
@@ -137,9 +139,14 @@ object LauncherSettingsThemeApplier {
             is CompoundButton -> {
                 view.setTextColor(textPrimary)
                 if (view is androidx.appcompat.widget.SwitchCompat) {
-                    view.thumbTintList = ColorStateList.valueOf(accent)
-                    view.trackTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 90))
-                } else if (view !is android.widget.CheckBox) {
+                    view.trackTintList = null
+                    view.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(view.context, accent)
+                } else if (view is android.widget.Switch) {
+                    view.trackTintList = null
+                    view.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(view.context, accent)
+                } else if (view is android.widget.CheckBox) {
+                    view.background = SettingsCardStyleHelper.createCheckboxDrawable(view.context, resolved)
+                } else {
                     view.buttonTintList = ColorStateList.valueOf(accent)
                 }
             }
@@ -151,7 +158,26 @@ object LauncherSettingsThemeApplier {
                 view.setTextColor(textPrimary)
                 view.setHintTextColor(textSecondary)
             }
+            is ImageView -> {
+                if (idName.contains("Back", ignoreCase = true) ||
+                    idName.contains("Minus", ignoreCase = true) ||
+                    idName.contains("Plus", ignoreCase = true) ||
+                    idName.contains("GridPreview", ignoreCase = true) ||
+                    idName.contains("Settings", ignoreCase = true) ||
+                    idName.isEmpty()
+                ) {
+                    view.imageTintList = ColorStateList.valueOf(accent)
+                    view.setColorFilter(accent)
+                }
+            }
             is TextView -> {
+                if (idName.endsWith("Value", ignoreCase = true) && view.background != null) {
+                    view.background = SettingsCardStyleHelper.createDropdownPillBackground(view.context, resolved)
+                    androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
+                        view,
+                        ColorStateList.valueOf(accent)
+                    )
+                }
                 val isSubtitle = idName.contains("Subtitle", ignoreCase = true) ||
                     idName.contains("Summary", ignoreCase = true) ||
                     idName.contains("Desc", ignoreCase = true) ||
