@@ -315,11 +315,11 @@ class LauncherSettingsActivity : AppCompatActivity() {
                     isFocusable = true
                     setOnClickListener {
                         popupWindow.dismiss()
-                        SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, chosen)
-                        LauncherThemeManager.applyThemeMode(chosen.key)
                         if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
                             showSchedulePickerDialog()
                         } else {
+                            SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, chosen)
+                            LauncherThemeManager.applyThemeMode(chosen.key)
                             applyLauncherSettingsStyle()
                             refreshStyleTabUi()
                         }
@@ -353,24 +353,93 @@ class LauncherSettingsActivity : AppCompatActivity() {
         refreshStyleTabUi()
     }
 
+    private fun formatTime12h(hour24: Int, minute: Int): String {
+        val amPm = if (hour24 < 12) "AM" else "PM"
+        val h12 = when {
+            hour24 == 0 -> 12
+            hour24 > 12 -> hour24 - 12
+            else -> hour24
+        }
+        return String.format("%d:%02d %s", h12, minute, amPm)
+    }
+
     private fun showSchedulePickerDialog() {
         val times = SurfaceStyleConfig.getScheduleTimes(this)
-        android.app.TimePickerDialog(this, { _, startH, startM ->
-            android.app.TimePickerDialog(this, { _, endH, endM ->
-                SurfaceStyleConfig.setScheduleTimes(this, startH, startM, endH, endM)
-                applyLauncherSettingsStyle()
-                refreshStyleTabUi()
-                Toast.makeText(
-                    this,
-                    String.format("Dark schedule: %02d:%02d - %02d:%02d", startH, startM, endH, endM),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }, times[2], times[3], true).apply {
-                setTitle("Light mode starts at")
-            }.show()
-        }, times[0], times[1], true).apply {
-            setTitle("Dark mode starts at")
-        }.show()
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogStyleScheduleBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+
+        fun setupTimePickers(
+            npHour: android.widget.NumberPicker,
+            npMin: android.widget.NumberPicker,
+            npAmPm: android.widget.NumberPicker,
+            initHour24: Int,
+            initMin: Int
+        ) {
+            npHour.minValue = 1
+            npHour.maxValue = 12
+            npHour.setFormatter { String.format("%02d", it) }
+            npHour.value = when {
+                initHour24 == 0 -> 12
+                initHour24 > 12 -> initHour24 - 12
+                else -> initHour24
+            }
+
+            npMin.minValue = 0
+            npMin.maxValue = 59
+            npMin.setFormatter { String.format("%02d", it) }
+            npMin.value = initMin
+
+            npAmPm.minValue = 0
+            npAmPm.maxValue = 1
+            npAmPm.displayedValues = arrayOf("AM", "PM")
+            npAmPm.value = if (initHour24 < 12) 0 else 1
+        }
+
+        fun to24Hour(npHour: android.widget.NumberPicker, npAmPm: android.widget.NumberPicker): Int {
+            val h12 = npHour.value
+            val isPm = npAmPm.value == 1
+            return when {
+                !isPm && h12 == 12 -> 0
+                isPm && h12 != 12 -> h12 + 12
+                else -> h12
+            }
+        }
+
+        // Sunrise = Light mode starts at (times[2], times[3]); Sunset = Dark mode starts at (times[0], times[1])
+        setupTimePickers(dialogBinding.npSunriseHour, dialogBinding.npSunriseMinute, dialogBinding.npSunriseAmPm, times[2], times[3])
+        setupTimePickers(dialogBinding.npSunsetHour, dialogBinding.npSunsetMinute, dialogBinding.npSunsetAmPm, times[0], times[1])
+
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnOk.setOnClickListener {
+            val endH = to24Hour(dialogBinding.npSunriseHour, dialogBinding.npSunriseAmPm)
+            val endM = dialogBinding.npSunriseMinute.value
+            val startH = to24Hour(dialogBinding.npSunsetHour, dialogBinding.npSunsetAmPm)
+            val startM = dialogBinding.npSunsetMinute.value
+            SurfaceStyleConfig.setScheduleTimes(this, startH, startM, endH, endM)
+            SurfaceStyleConfig.setNightMode(this, SurfaceStyleConfig.NightMode.SCHEDULE)
+            dialog.dismiss()
+            LauncherThemeManager.applyThemeMode(SurfaceStyleConfig.NightMode.SCHEDULE.key)
+            recreate()
+        }
+        dialog.show()
     }
 
     private fun applyLauncherSettingsStyle() {
@@ -463,7 +532,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
             binding.ivTabSettingsIcon.setColorFilter(inactiveColor)
             binding.tvTabSettingsLabel.setTextColor(inactiveColor)
             binding.tvTabSettingsLabel.typeface = medium
-            binding.containerSearchPill.visibility = View.GONE
+            binding.containerSearchPill.visibility = View.VISIBLE
         } else {
             binding.indicatorSettingsTab.visibility = View.VISIBLE
             binding.indicatorSettingsTab.setBackgroundColor(activeColor)
@@ -480,8 +549,44 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
     private fun refreshStyleTabUi() {
         val labelTextColor = SettingsCardStyleHelper.resolve(this).textPrimary
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val nightMode = SurfaceStyleConfig.getNightMode(this)
         binding.tvStylePaletteValue.text = SurfaceStyleConfig.getPaletteType(this).label
-        binding.tvStyleModeValue.text = SurfaceStyleConfig.getNightMode(this).label
+        binding.tvStyleModeValue.text = nightMode.label
+        binding.cardStylePalette.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        binding.cardStyleMode.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        binding.tvStylePaletteLabel.setTextColor(resolved.textPrimary)
+        binding.tvStylePaletteValue.setTextColor(resolved.textPrimary)
+        binding.tvStyleModeLabel.setTextColor(resolved.textPrimary)
+        binding.tvStyleModeValue.setTextColor(resolved.textPrimary)
+        binding.tvLocationEnhancementTitle.setTextColor(resolved.textPrimary)
+        binding.tvLocationEnhancementDesc.setTextColor(resolved.textSecondary)
+        binding.layoutModeAutoLocation.visibility =
+            if (nightMode == SurfaceStyleConfig.NightMode.AUTO) View.VISIBLE else View.GONE
+        binding.layoutModeSchedule.visibility =
+            if (nightMode == SurfaceStyleConfig.NightMode.SCHEDULE) View.VISIBLE else View.GONE
+        val scheduleTimes = SurfaceStyleConfig.getScheduleTimes(this)
+        binding.tvScheduleTitle.setTextColor(resolved.textPrimary)
+        binding.tvScheduleDay.setTextColor(resolved.textSecondary)
+        binding.tvScheduleNight.setTextColor(resolved.textSecondary)
+        binding.tvScheduleDay.text = "Day:  ${formatTime12h(scheduleTimes[2], scheduleTimes[3])}"
+        binding.tvScheduleNight.text = "Night:  ${formatTime12h(scheduleTimes[0], scheduleTimes[1])}"
+        binding.rowScheduleSummary.setOnClickListener { showSchedulePickerDialog() }
+
+        val prefs = getSharedPreferences("workspace_prefs", android.content.Context.MODE_PRIVATE)
+        binding.switchLocationEnhancement.setOnCheckedChangeListener(null)
+        binding.switchLocationEnhancement.isChecked = prefs.getBoolean("key_style_location_enhancement", false)
+        binding.switchLocationEnhancement.thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+        binding.switchLocationEnhancement.trackTintList = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.parseColor("#06B6D4"), Color.parseColor("#7C7C7C"))
+        )
+        binding.switchLocationEnhancement.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("key_style_location_enhancement", isChecked).apply()
+        }
+        binding.rowLocationEnhancement.setOnClickListener {
+            binding.switchLocationEnhancement.toggle()
+        }
 
         val container = binding.containerSurfaceStyles
         container.removeAllViews()
@@ -505,21 +610,39 @@ class LauncherSettingsActivity : AppCompatActivity() {
                 ).apply {
                     bottomMargin = gap
                 }
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.parseColor("#1B1E27"))
-                    cornerRadius = 16 * density
-                    setStroke(strokePx, Color.parseColor("#2B2D36"))
-                }
+                background = SettingsCardStyleHelper.createCardBackground(this@LauncherSettingsActivity, resolved)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    startActivity(SurfaceStyleActivity.createIntent(this@LauncherSettingsActivity, surfaceId))
+                    val intent = when (surfaceId) {
+                        SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.LAUNCHER_SETTINGS)
+                        SurfaceStyleConfig.SurfaceId.HOME_SCREEN ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.HOME_SCREEN)
+                        SurfaceStyleConfig.SurfaceId.APP_DRAWER ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.APP_DRAWER)
+                        SurfaceStyleConfig.SurfaceId.FOLDERS ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.FOLDERS)
+                        SurfaceStyleConfig.SurfaceId.POPUP_MENU ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.POPUP_MENU)
+                        SurfaceStyleConfig.SurfaceId.LAUNCHER_AI ->
+                            DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.FEED_PAGE)
+                        SurfaceStyleConfig.SurfaceId.DESKTOP_SEARCH_BAR ->
+                            DockColorActivity.createSearchBarIntent(this@LauncherSettingsActivity, SearchBarConfig.MODE_DESKTOP)
+                        SurfaceStyleConfig.SurfaceId.DRAWER_SEARCH_BAR ->
+                            DockColorActivity.createSearchBarIntent(this@LauncherSettingsActivity, SearchBarConfig.MODE_DRAWER)
+                        SurfaceStyleConfig.SurfaceId.SETTINGS_SEARCH_BAR ->
+                            DockColorActivity.createSearchBarIntent(this@LauncherSettingsActivity, SearchBarConfig.MODE_NOVA_NOW)
+                        else ->
+                            SurfaceStyleActivity.createIntent(this@LauncherSettingsActivity, surfaceId)
+                    }
+                    startActivity(intent)
                 }
             }
 
             val ivIcon = android.widget.ImageView(this).apply {
                 setImageResource(R.drawable.ic_style_color)
-                setColorFilter(Color.WHITE)
+                setColorFilter(resolved.textPrimary)
                 layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize).apply {
                     marginEnd = iconGap
                 }
@@ -529,7 +652,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
                 text = surfaceId.title
                 textSize = 16f
                 typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
-                setTextColor(Color.WHITE)
+                setTextColor(resolved.textPrimary)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     0,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -539,7 +662,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
             val ivChevron = android.widget.ImageView(this).apply {
                 setImageResource(R.drawable.ic_chevron_right)
-                setColorFilter(Color.WHITE)
+                setColorFilter(resolved.textPrimary)
                 layoutParams = android.widget.LinearLayout.LayoutParams(chevronSize, chevronSize)
             }
 
@@ -623,6 +746,14 @@ class LauncherSettingsActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = s?.toString()?.trim()?.lowercase() ?: ""
                 binding.btnClearSearch.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
+                for (i in 0 until binding.containerSurfaceStyles.childCount) {
+                    val child = binding.containerSurfaceStyles.getChildAt(i) as? android.view.ViewGroup ?: continue
+                    val tv = (0 until child.childCount).firstNotNullOfOrNull { idx ->
+                        child.getChildAt(idx) as? android.widget.TextView
+                    }
+                    val title = tv?.text?.toString()?.lowercase() ?: ""
+                    child.visibility = if (query.isEmpty() || title.contains(query)) View.VISIBLE else View.GONE
+                }
                 filterSettingsRows(query)
             }
             override fun afterTextChanged(s: Editable?) {}
