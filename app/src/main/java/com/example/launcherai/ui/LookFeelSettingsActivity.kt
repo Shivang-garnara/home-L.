@@ -123,7 +123,7 @@ class LookFeelSettingsActivity : AppCompatActivity() {
         val resolved = SettingsCardStyleHelper.resolve(this)
         binding.root.setBackgroundColor(resolved.surface)
         binding.headerContainer.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
 
         val cards = listOf(
@@ -172,7 +172,7 @@ class LookFeelSettingsActivity : AppCompatActivity() {
             binding.tvDarkIconsDesc
         ).forEach { it.setTextColor(resolved.textSecondary) }
 
-        binding.btnScreenRotationMenu.setColorFilter(resolved.textPrimary)
+        binding.btnScreenRotationMenu.setColorFilter(resolved.accent)
 
         // Switches
         listOf(

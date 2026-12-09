@@ -1392,7 +1392,8 @@
                     android:layout_centerVertical="true"
                     android:contentDescription="@null"
                     android:padding="@dimen/_3sdp"
-                    android:src="@drawable/ic_folder_icon_appearance" />
+                    android:background="@drawable/bg_ls_icon_box"
+                    android:src="@drawable/ic_apps_drawer" />
             </RelativeLayout>
 
             <!-- SECTION: Gestures & Behavior -->

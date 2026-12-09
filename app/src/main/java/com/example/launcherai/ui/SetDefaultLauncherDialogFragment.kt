@@ -38,10 +38,30 @@ class SetDefaultLauncherDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        SettingsCardStyleHelper.applyDialogTheme(view, requireContext())
+        val resolved = SettingsCardStyleHelper.resolve(requireContext())
+        (view as? com.google.android.material.card.MaterialCardView)?.apply {
+            setCardBackgroundColor(resolved.cardFill)
+            strokeColor = resolved.cardStroke
+        }
+        val inner = (view as? ViewGroup)?.getChildAt(0) ?: view
+        SettingsCardStyleHelper.applyDialogTheme(inner, requireContext())
+        val density = resources.displayMetrics.density
 
         val btnClose = view.findViewById<ImageView>(R.id.btnClose)
         val btnSetAsDefault = view.findViewById<TextView>(R.id.btnSetAsDefault)
+        btnClose?.setColorFilter(resolved.accent)
+        btnSetAsDefault?.apply {
+            backgroundTintList = null
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 12f * density
+                setColor(resolved.accent)
+            }
+            setTextColor(
+                if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                    Color.BLACK else Color.WHITE
+            )
+        }
         val itemSelected: View? = null
 
         btnClose?.setOnClickListener {

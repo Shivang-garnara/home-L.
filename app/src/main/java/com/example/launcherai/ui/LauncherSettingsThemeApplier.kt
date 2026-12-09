@@ -34,8 +34,7 @@ object LauncherSettingsThemeApplier {
         DockSettingsActivity::class.java.name, // has its own fine-grained applier
         DockBackgroundSettingsActivity::class.java.name, // has its own fine-grained applier
         DockColorActivity::class.java.name, // has its own fine-grained applier
-        SearchBarSettingsActivity::class.java.name, // has its own fine-grained applier
-        FolderSettingsActivity::class.java.name // has its own fine-grained applier
+        SearchBarSettingsActivity::class.java.name // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(
@@ -158,8 +157,20 @@ object LauncherSettingsThemeApplier {
                 view.setTextColor(textPrimary)
                 view.setHintTextColor(textSecondary)
             }
+            is FolderGridBlockPreviewView -> {
+                view.applyTheme(resolved)
+            }
             is ImageView -> {
-                if (idName.contains("Back", ignoreCase = true) ||
+                if (idName == "ivFolderIconThumb") {
+                    view.background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 8f * density
+                        setColor(resolved.surface)
+                        setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+                    }
+                    view.imageTintList = ColorStateList.valueOf(accent)
+                    view.setColorFilter(accent)
+                } else if (idName.contains("Back", ignoreCase = true) ||
                     idName.contains("Minus", ignoreCase = true) ||
                     idName.contains("Plus", ignoreCase = true) ||
                     idName.contains("GridPreview", ignoreCase = true) ||
@@ -192,6 +203,9 @@ object LauncherSettingsThemeApplier {
             }
             is ImageButton -> {
                 view.setColorFilter(textPrimary)
+            }
+            is FolderGridBlockPreviewView -> {
+                view.applyTheme(resolved)
             }
             is ImageView -> {
                 if (idName != "ivPaletteIcon" &&

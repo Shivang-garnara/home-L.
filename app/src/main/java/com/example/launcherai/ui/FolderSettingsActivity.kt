@@ -485,24 +485,122 @@ class FolderSettingsActivity : AppCompatActivity() {
         }
         binding.tvCornerRadiusValue.setOnClickListener {
             if (!binding.sbCornerRadius.isEnabled) return@setOnClickListener
+            val resolved = SettingsCardStyleHelper.resolve(this)
+            val density = resources.displayMetrics.density
+            val dialog = android.app.Dialog(this)
+            dialog.window?.requestFeature(android.view.Window.FEATURE_NO_TITLE)
+            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                val pad = (20 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = 16f * density
+                    setColor(resolved.cardFill)
+                    setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+                }
+            }
+
+            val tvTitle = TextView(this).apply {
+                text = getString(R.string.folder_corner_radius_dialog_title)
+                textSize = 18f
+                setTextColor(resolved.textPrimary)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            root.addView(tvTitle)
+
             val input = EditText(this).apply {
                 inputType = InputType.TYPE_CLASS_NUMBER
                 setText(windowCornerRadius.toString())
-                setPadding(48, 32, 48, 24)
+                setTextColor(resolved.textPrimary)
+                setHintTextColor(resolved.textSecondary)
+                backgroundTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (14 * density).toInt() }
             }
-            AlertDialog.Builder(this)
-                .setTitle(getString(R.string.folder_corner_radius_dialog_title))
-                .setView(input)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    val parsed = input.text.toString().toIntOrNull()?.coerceIn(0, 32) ?: return@setPositiveButton
-                    windowCornerRadius = parsed
-                    prefs.edit().putInt(KEY_FOLDER_WINDOW_CORNER_RADIUS, parsed).apply()
-                    binding.sbCornerRadius.progress = parsed
-                    binding.tvCornerRadiusValue.text = getString(R.string.folder_corner_radius_format, parsed)
-                    refreshOpenedFolderPreview()
+            root.addView(input)
+
+            val btnRow = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (18 * density).toInt() }
+            }
+
+            val btnCancel = TextView(this).apply {
+                text = getString(android.R.string.cancel)
+                gravity = android.view.Gravity.CENTER
+                textSize = 14f
+                setTextColor(resolved.textPrimary)
+                val hPad = (16 * density).toInt()
+                val vPad = (10 * density).toInt()
+                setPadding(hPad, vPad, hPad, vPad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = 12f * density
+                    setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 28 else 42))
+                    setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
                 }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (8 * density).toInt()
+                }
+                setOnClickListener { dialog.dismiss() }
+            }
+
+            val btnOk = TextView(this).apply {
+                text = getString(android.R.string.ok)
+                gravity = android.view.Gravity.CENTER
+                textSize = 14f
+                setTextColor(
+                    if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                        android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                )
+                val hPad = (16 * density).toInt()
+                val vPad = (10 * density).toInt()
+                setPadding(hPad, vPad, hPad, vPad)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = 12f * density
+                    setColor(resolved.accent)
+                }
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (8 * density).toInt()
+                }
+                setOnClickListener {
+                    val parsed = input.text.toString().toIntOrNull()?.coerceIn(0, 32)
+                    if (parsed != null) {
+                        windowCornerRadius = parsed
+                        prefs.edit().putInt(KEY_FOLDER_WINDOW_CORNER_RADIUS, parsed).apply()
+                        binding.sbCornerRadius.progress = parsed
+                        binding.tvCornerRadiusValue.text = getString(R.string.folder_corner_radius_format, parsed)
+                        refreshOpenedFolderPreview()
+                    }
+                    dialog.dismiss()
+                }
+            }
+
+            btnRow.addView(btnCancel)
+            btnRow.addView(btnOk)
+            root.addView(btnRow)
+
+            dialog.setContentView(root)
+            dialog.show()
+            dialog.window?.let { w ->
+                w.setLayout((resources.displayMetrics.widthPixels * 0.88).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                w.setDimAmount(0.6f)
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    try {
+                        w.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                        w.attributes = w.attributes.apply { blurBehindRadius = (35 * density).toInt() }
+                    } catch (_: Throwable) {}
+                }
+            }
         }
 
         // Show folder name switch
@@ -798,6 +896,8 @@ class FolderSettingsActivity : AppCompatActivity() {
                 binding.previewAppsGrid.columnCount = targetCols
                 updatePreviewGridSpecs(targetCols)
             }
+        } else {
+            updatePreviewGridSpecs(targetCols)
         }
 
         val isVerticalScroll = windowScrollDir == SCROLL_DIR_VERTICAL
@@ -875,6 +975,18 @@ class FolderSettingsActivity : AppCompatActivity() {
         val iconShape = prefs.getString("key_icon_shape", "Round") ?: "Round"
         val iconViews = arrayOf(binding.ivSampleApp1, binding.ivSampleApp2, binding.ivSampleApp3, binding.ivSampleApp4)
         val labelViews = arrayOf(binding.tvSampleApp1, binding.tvSampleApp2, binding.tvSampleApp3, binding.tvSampleApp4)
+        val previewDrawables = arrayOf(
+            androidx.core.content.ContextCompat.getDrawable(this, R.mipmap.ic_launcher),
+            androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_messages),
+            androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_safari),
+            androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_preview_music)
+        )
+        val previewLabels = arrayOf(
+            getString(R.string.app_name),
+            "Messages",
+            "Safari",
+            "Music"
+        )
 
         val tf = when (folderLabelFont) {
             "Medium" -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -889,12 +1001,13 @@ class FolderSettingsActivity : AppCompatActivity() {
                 width = iconPx
                 height = iconPx
             }
-            if (i < sampleDrawables.size) {
-                val masked = IconShapeMasker.createMaskedIcon(this, sampleDrawables[i], iconShape, effectiveIconPct, iconPx)
-                iv.setImageDrawable(masked ?: sampleDrawables[i])
+            previewDrawables[i]?.let { rawDrawable ->
+                val masked = IconShapeMasker.createMaskedIcon(this, rawDrawable, iconShape, effectiveIconPct, iconPx)
+                iv.setImageDrawable(masked ?: rawDrawable)
             }
 
             val tv = labelViews[i]
+            tv.text = previewLabels[i]
             tv.visibility = if (folderLabelVisible) View.VISIBLE else View.GONE
             tv.textSize = 10.5f * (folderLabelSizePercent / 100f)
             tv.typeface = tf
@@ -910,8 +1023,18 @@ class FolderSettingsActivity : AppCompatActivity() {
     }
 
     private fun updatePreviewGridSpecs(cols: Int) {
+        val previewItems = listOf(
+            R.mipmap.ic_launcher to getString(R.string.app_name),
+            R.drawable.ic_messages to "Messages",
+            R.drawable.ic_safari to "Safari",
+            R.drawable.ic_preview_music to "Music"
+        )
         for (i in 0 until binding.previewAppsGrid.childCount) {
             val child = binding.previewAppsGrid.getChildAt(i)
+            if (child is android.view.ViewGroup && i < previewItems.size) {
+                (child.getChildAt(0) as? android.widget.ImageView)?.setImageResource(previewItems[i].first)
+                (child.getChildAt(1) as? TextView)?.text = previewItems[i].second
+            }
             val glp = child.layoutParams as GridLayout.LayoutParams
             glp.rowSpec = GridLayout.spec(i / cols)
             glp.columnSpec = GridLayout.spec(i % cols, 1f)

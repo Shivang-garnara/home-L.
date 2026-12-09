@@ -9,16 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.launcherai.R
 import com.example.launcherai.databinding.ActivityFeedPageSettingsBinding
 
-/**
- * Nova Launcher-parity Feed page settings (Settings -> Feed page):
- * - Show before first page
- * - Colors (links to SurfaceStyleActivity for SurfaceId.LAUNCHER_AI)
- * - Layout: Frequently used apps, Frequently used shortcuts, Suggested shortcuts rows (1..4),
- *   Show Keyboard, Search bar (links to SearchBarSettingsActivity MODE_NOVA_NOW)
- * - Additional feed: None / Google, Transition animation (Page / Overlay),
- *   Theme (Follow Launcher mode / Light / Dark)
- * - Advanced: Edge swipe
- */
+
 class FeedPageSettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityFeedPageSettingsBinding
@@ -169,7 +160,7 @@ class FeedPageSettingsActivity : AppCompatActivity() {
         val resolved = SettingsCardStyleHelper.resolve(this)
         binding.root.setBackgroundColor(resolved.surface)
         binding.headerContainer.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
 
         listOf(
@@ -227,7 +218,7 @@ class FeedPageSettingsActivity : AppCompatActivity() {
             binding.btnFrequentAppsGear,
             binding.btnRowsMinus,
             binding.btnRowsPlus
-        ).forEach { it.setColorFilter(resolved.textPrimary) }
+        ).forEach { it.setColorFilter(resolved.accent) }
 
         listOf(
             binding.switchShowBeforeFirstPage,
@@ -259,9 +250,33 @@ class FeedPageSettingsActivity : AppCompatActivity() {
     private fun showFrequentAppsGridDialog() {
         val dialog = android.app.Dialog(this)
         val dialogBinding = com.example.launcherai.databinding.DialogFeedFrequentAppsBinding.inflate(layoutInflater)
+        SettingsCardStyleHelper.applyDialogTheme(dialogBinding.root, this)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+        listOf(
+            dialogBinding.btnRowsMinus,
+            dialogBinding.btnRowsPlus,
+            dialogBinding.btnColsMinus,
+            dialogBinding.btnColsPlus
+        ).forEach { it.setColorFilter(resolved.accent) }
+        dialogBinding.btnCancel.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 28 else 42))
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
+        }
+        dialogBinding.btnOk.backgroundTintList = null
+        dialogBinding.btnOk.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(resolved.accent)
+        }
+        dialogBinding.btnOk.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
         dialog.setContentView(dialogBinding.root)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        val density = resources.displayMetrics.density
         val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
@@ -315,7 +330,7 @@ class FeedPageSettingsActivity : AppCompatActivity() {
                 for (c in 0 until cols) {
                     val cell = android.view.View(this).apply {
                         background = android.graphics.drawable.GradientDrawable().apply {
-                            setColor(android.graphics.Color.parseColor("#06B6D4"))
+                            setColor(resolved.accent)
                             cornerRadius = radius
                         }
                         layoutParams = android.widget.LinearLayout.LayoutParams(cellSize, cellSize).apply {
@@ -368,8 +383,26 @@ class FeedPageSettingsActivity : AppCompatActivity() {
     private fun showTransitionAnimationDialog() {
         val dialog = android.app.Dialog(this)
         val dialogBinding = com.example.launcherai.databinding.DialogFeedTransitionAnimationBinding.inflate(layoutInflater)
-        dialog.setContentView(dialogBinding.root)
+        SettingsCardStyleHelper.applyDialogTheme(dialogBinding.root, this)
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
+        dialogBinding.btnCancel.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 28 else 42))
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
+        }
+        dialogBinding.btnOk.backgroundTintList = null
+        dialogBinding.btnOk.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(resolved.accent)
+        }
+        dialogBinding.btnOk.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
+        dialog.setContentView(dialogBinding.root)
         val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
@@ -392,8 +425,8 @@ class FeedPageSettingsActivity : AppCompatActivity() {
         val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
 
         fun makeRadioDrawable(checked: Boolean): android.graphics.drawable.Drawable {
-            val cyan = android.graphics.Color.parseColor("#06B6D4")
-            val gray = android.graphics.Color.parseColor("#AEAEAE")
+            val cyan = resolved.accent
+            val gray = resolved.textSecondary
             val outer = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setSize(sizePx, sizePx)

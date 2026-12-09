@@ -62,6 +62,13 @@ class FolderGridBlockPreviewView @JvmOverloads constructor(
         cols = newCols
     }
 
+    fun applyTheme(resolved: SettingsCardStyleHelper.ResolvedStyle) {
+        cardBgPaint.color = resolved.surface
+        cardStrokePaint.color = resolved.cardStroke
+        cellPaint.color = resolved.accent
+        invalidate()
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()

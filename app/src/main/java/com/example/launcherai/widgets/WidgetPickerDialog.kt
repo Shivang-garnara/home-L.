@@ -57,8 +57,16 @@ class WidgetPickerDialog(
     private val appGroups = mutableListOf<AppWidgetGroup>()
     private var activeToast: Toast? = null
 
+    enum class BuiltInAction {
+        SEARCH_BAR_WIDGET,
+        SHORTCUT_LAUNCHER_ACTION,
+        SHORTCUT_ACTIVITY,
+        SHORTCUT_APPS_OR_FOLDER
+    }
+
     var onStartWidgetDrag: ((widget: WidgetModel, previewBitmap: Bitmap, rawX: Float, rawY: Float) -> Unit)? = null
     var onShortcutSelected: ((android.content.pm.ResolveInfo) -> Unit)? = null
+    var onBuiltInItemSelected: ((BuiltInAction) -> Unit)? = null
     var onDragMoveListener: ((Float, Float) -> Unit)? = null
     var onDragEndListener: ((Float, Float) -> Unit)? = null
     var onDragCancelListener: (() -> Unit)? = null
@@ -96,6 +104,10 @@ class WidgetPickerDialog(
             val sheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             sheet?.animate()?.translationY(sheet.height.toFloat())?.alpha(0f)?.setDuration(180)?.start()
             window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                window?.attributes = window?.attributes?.apply { blurBehindRadius = 0 }
+            }
             window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         } catch (e: Exception) {
             e.printStackTrace()
@@ -111,13 +123,45 @@ class WidgetPickerDialog(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.dialog_widget_picker)
+        val resolved = com.example.launcherai.ui.SettingsCardStyleHelper.resolve(context)
+        val density = context.resources.displayMetrics.density
+        findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
+            sheet.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadii = floatArrayOf(20f * density, 20f * density, 20f * density, 20f * density, 0f, 0f, 0f, 0f)
+                setColor(resolved.surface)
+            }
+        }
+        window?.let { w ->
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                try {
+                    w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    w.attributes = w.attributes.apply { blurBehindRadius = (16 * density).toInt() }
+                } catch (_: Throwable) {}
+            }
+        }
 
-        // Nova parity: open directly at full expanded sheet height (WidgetsFullSheet)
-        behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-        behavior.skipCollapsed = true
+        behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED
+        behavior.skipCollapsed = false
+        behavior.peekHeight = (220 * density).toInt()
+        behavior.maxHeight = (context.resources.displayMetrics.heightPixels * 0.85).toInt()
+
+        findViewById<ImageView>(R.id.ivWidgetHeaderIcon)?.setColorFilter(resolved.accent)
+        findViewById<TextView>(R.id.tvWidgetHeaderTitle)?.setTextColor(resolved.textPrimary)
+        findViewById<View>(R.id.viewDragHandle)?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 2f * density
+            setColor(resolved.textSecondary)
+        }
+        findViewById<View>(R.id.layoutWidgetSearchBar)?.background =
+            com.example.launcherai.ui.SettingsCardStyleHelper.createCardBackground(context, resolved)
 
         val rv = findViewById<RecyclerView>(R.id.rvWidgetProviders)
         val etSearch = findViewById<EditText>(R.id.etWidgetSearch)
+        etSearch?.setTextColor(resolved.textPrimary)
+        etSearch?.setHintTextColor(resolved.textSecondary)
         val btnClearSearch = findViewById<ImageView>(R.id.btnClearWidgetSearch)
         val tvSearchEmpty = findViewById<TextView>(R.id.tvWidgetSearchEmpty)
         val layoutLoading = findViewById<View>(R.id.layoutWidgetLoading)
@@ -179,7 +223,8 @@ class WidgetPickerDialog(
 
             layoutLoading?.visibility = View.GONE
             appGroups.clear()
-            appGroups.addAll(loadedGroups)
+            val (_, otherGroups) = loadedGroups.partition { it.packageName == context.packageName }
+            appGroups.addAll(otherGroups)
 
             if (appGroups.isEmpty()) {
                 layoutNoWidgets?.visibility = View.VISIBLE
@@ -251,12 +296,22 @@ class WidgetPickerDialog(
         private val onWidgetSelected: (WidgetModel) -> Unit
     ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-        private val displayItems = mutableListOf<ListItem>()
+        private val displayItems = mutableListOf<Any>()
         private var currentQuery: String = ""
+        private var isBuiltInExpanded: Boolean = false
 
         fun submitGroups(groups: List<AppWidgetGroup>, query: String) {
             currentQuery = query
             displayItems.clear()
+
+            val appTitle = context.getString(R.string.app_name)
+            if (query.isEmpty() ||
+                appTitle.contains(query, ignoreCase = true) ||
+                "Search bar".contains(query, ignoreCase = true) ||
+                "Shortcut".contains(query, ignoreCase = true)
+            ) {
+                displayItems.add("LAUNCHER_BUILT_IN")
+            }
 
             for (group in groups) {
                 if (query.isEmpty()) {
@@ -289,9 +344,11 @@ class WidgetPickerDialog(
         }
 
         override fun getItemViewType(position: Int): Int {
-            return when (displayItems[position]) {
+            return when (val item = displayItems[position]) {
+                is String -> VIEW_TYPE_LAUNCHER_BUILT_IN
                 is ListItem.Header -> VIEW_TYPE_HEADER
                 is ListItem.TableRow -> VIEW_TYPE_TABLE_ROW
+                else -> VIEW_TYPE_HEADER
             }
         }
 
@@ -299,19 +356,258 @@ class WidgetPickerDialog(
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
-            return if (viewType == VIEW_TYPE_HEADER) {
-                val v = inflater.inflate(R.layout.item_widget_app_header, parent, false)
-                HeaderViewHolder(v)
-            } else {
-                val v = inflater.inflate(R.layout.item_widget_table_row, parent, false)
-                TableRowViewHolder(v)
+            return when (viewType) {
+                VIEW_TYPE_LAUNCHER_BUILT_IN -> LauncherBuiltInViewHolder(android.widget.LinearLayout(parent.context))
+                VIEW_TYPE_HEADER -> HeaderViewHolder(inflater.inflate(R.layout.item_widget_app_header, parent, false))
+                else -> TableRowViewHolder(inflater.inflate(R.layout.item_widget_table_row, parent, false))
             }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val item = displayItems[position]) {
+                is String -> (holder as LauncherBuiltInViewHolder).bind()
                 is ListItem.Header -> (holder as HeaderViewHolder).bind(item.group)
                 is ListItem.TableRow -> (holder as TableRowViewHolder).bind(item.row)
+            }
+        }
+
+        inner class LauncherBuiltInViewHolder(private val card: android.widget.LinearLayout) : RecyclerView.ViewHolder(card) {
+            fun bind() {
+                val ctx = card.context
+                val d = ctx.resources.displayMetrics.density
+                val resolved = com.example.launcherai.ui.SettingsCardStyleHelper.resolve(ctx)
+                card.removeAllViews()
+                card.orientation = android.widget.LinearLayout.VERTICAL
+                card.layoutParams = RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = (16 * d).toInt()
+                    marginEnd = (16 * d).toInt()
+                    bottomMargin = (10 * d).toInt()
+                }
+                val hPad = (16 * d).toInt()
+                val vPad = (14 * d).toInt()
+                card.setPadding(hPad, vPad, hPad, vPad)
+                card.background = com.example.launcherai.ui.SettingsCardStyleHelper.createCardBackground(ctx, resolved)
+
+                // Header row
+                val headerRow = android.widget.LinearLayout(ctx).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                }
+                val ivApp = ImageView(ctx).apply {
+                    setImageResource(R.mipmap.ic_launcher)
+                    val s = (42 * d).toInt()
+                    layoutParams = android.widget.LinearLayout.LayoutParams(s, s)
+                    clipToOutline = true
+                    outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(v: View, o: android.graphics.Outline) {
+                            o.setRoundRect(0, 0, v.width, v.height, 6f * d)
+                        }
+                    }
+                }
+                val titleCol = android.widget.LinearLayout(ctx).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = (12 * d).toInt()
+                        marginEnd = (12 * d).toInt()
+                    }
+                }
+                titleCol.addView(TextView(ctx).apply {
+                    text = ctx.getString(R.string.app_name)
+                    textSize = 16f
+                    setTextColor(resolved.textPrimary)
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                })
+                titleCol.addView(TextView(ctx).apply {
+                    text = "1 widget, 3 shortcuts"
+                    textSize = 12f
+                    setTextColor(resolved.textSecondary)
+                })
+                val ivChevron = ImageView(ctx).apply {
+                    setImageResource(R.drawable.ic_chevron_down)
+                    setColorFilter(resolved.accent)
+                    rotation = if (isBuiltInExpanded) 180f else 0f
+                    val s = (20 * d).toInt()
+                    layoutParams = android.widget.LinearLayout.LayoutParams(s, s)
+                }
+                headerRow.addView(ivApp)
+                headerRow.addView(titleCol)
+                headerRow.addView(ivChevron)
+                headerRow.setOnClickListener {
+                    isBuiltInExpanded = !isBuiltInExpanded
+                    notifyItemChanged(adapterPosition)
+                }
+                card.addView(headerRow)
+
+                if (isBuiltInExpanded) {
+                    val divider = View(ctx).apply {
+                        setBackgroundColor(resolved.cardStroke)
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            (1 * d).toInt().coerceAtLeast(1)
+                        ).apply {
+                            topMargin = (14 * d).toInt()
+                            bottomMargin = (14 * d).toInt()
+                        }
+                    }
+                    card.addView(divider)
+
+                    // Search bar 4 x 1 widget preview
+                    val widgetContainer = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.VERTICAL
+                        gravity = android.view.Gravity.CENTER_HORIZONTAL
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                        setOnClickListener {
+                            dismiss()
+                            onBuiltInItemSelected?.invoke(BuiltInAction.SEARCH_BAR_WIDGET)
+                        }
+                        setOnLongClickListener {
+                            val ownProvider = android.appwidget.AppWidgetManager.getInstance(ctx)
+                                .installedProviders
+                                .firstOrNull { it.provider.packageName == ctx.packageName }
+                            if (ownProvider != null && onStartWidgetDrag != null) {
+                                val model = WidgetModel(
+                                    providerInfo = ownProvider,
+                                    label = "Search bar",
+                                    appName = ctx.getString(R.string.app_name),
+                                    spanX = 4,
+                                    spanY = 1,
+                                    minWidthDp = 240,
+                                    minHeightDp = 44,
+                                    previewDrawable = null,
+                                    isConfigurable = ownProvider.configure != null,
+                                    description = null,
+                                    packageName = ctx.packageName
+                                )
+                                val previewBitmap = DragView.createBitmapFromView(this)
+                                startInteractiveWidgetDrag(model, previewBitmap, 0f, 0f)
+                            } else {
+                                dismiss()
+                                onBuiltInItemSelected?.invoke(BuiltInAction.SEARCH_BAR_WIDGET)
+                            }
+                            true
+                        }
+                    }
+                    val pill = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        val pH = (14 * d).toInt()
+                        setPadding(pH, 0, pH, 0)
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                            cornerRadius = 500f * d
+                            setColor(Color.WHITE)
+                        }
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            (44 * d).toInt()
+                        )
+                    }
+                    pill.addView(ImageView(ctx).apply {
+                        setImageResource(R.drawable.ic_bar_logo_google_g)
+                        val s = (22 * d).toInt()
+                        layoutParams = android.widget.LinearLayout.LayoutParams(s, s)
+                    })
+                    pill.addView(View(ctx).apply {
+                        layoutParams = android.widget.LinearLayout.LayoutParams(0, 1, 1f)
+                    })
+                    pill.addView(ImageView(ctx).apply {
+                        setImageResource(R.drawable.ic_bar_voice_search)
+                        val s = (22 * d).toInt()
+                        layoutParams = android.widget.LinearLayout.LayoutParams(s, s)
+                    })
+                    widgetContainer.addView(pill)
+                    widgetContainer.addView(TextView(ctx).apply {
+                        text = "Search bar"
+                        textSize = 15f
+                        setTextColor(resolved.textPrimary)
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        gravity = android.view.Gravity.CENTER
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (8 * d).toInt() }
+                    })
+                    widgetContainer.addView(TextView(ctx).apply {
+                        text = "4 x 1"
+                        textSize = 12f
+                        setTextColor(resolved.textSecondary)
+                        gravity = android.view.Gravity.CENTER
+                    })
+                    card.addView(widgetContainer)
+
+                    // 3 Shortcuts row
+                    val shortcutsRow = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (16 * d).toInt() }
+                    }
+                    val shortcuts = listOf(
+                        Triple(ctx.getString(R.string.app_name), R.drawable.ic_apps_drawer, BuiltInAction.SHORTCUT_LAUNCHER_ACTION),
+                        Triple("Activity", R.drawable.ic_settings, BuiltInAction.SHORTCUT_ACTIVITY),
+                        Triple("Apps or fol..", R.drawable.ic_settings_folders, BuiltInAction.SHORTCUT_APPS_OR_FOLDER)
+                    )
+                    shortcuts.forEach { (label, iconRes, action) ->
+                        val col = android.widget.LinearLayout(ctx).apply {
+                            orientation = android.widget.LinearLayout.VERTICAL
+                            gravity = android.view.Gravity.CENTER_HORIZONTAL
+                            layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                            setOnClickListener {
+                                dismiss()
+                                onBuiltInItemSelected?.invoke(action)
+                            }
+                        }
+                        val boxSize = (48 * d).toInt()
+                        val box = android.widget.FrameLayout(ctx).apply {
+                            layoutParams = android.widget.LinearLayout.LayoutParams(boxSize, boxSize)
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                                cornerRadius = 12f * d
+                                setColor(resolved.surface)
+                                setStroke((1 * d).toInt().coerceAtLeast(1), resolved.cardStroke)
+                            }
+                        }
+                        val iconSize = (24 * d).toInt()
+                        box.addView(ImageView(ctx).apply {
+                            setImageResource(iconRes)
+                            setColorFilter(resolved.textPrimary)
+                            layoutParams = android.widget.FrameLayout.LayoutParams(iconSize, iconSize, android.view.Gravity.CENTER)
+                        })
+                        col.addView(box)
+                        col.addView(TextView(ctx).apply {
+                            text = label
+                            textSize = 11f
+                            setTextColor(resolved.textPrimary)
+                            typeface = android.graphics.Typeface.DEFAULT_BOLD
+                            maxLines = 1
+                            gravity = android.view.Gravity.CENTER
+                            layoutParams = android.widget.LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT
+                            ).apply { topMargin = (6 * d).toInt() }
+                        })
+                        col.addView(TextView(ctx).apply {
+                            text = "Shortcut"
+                            textSize = 11f
+                            setTextColor(resolved.accent)
+                            gravity = android.view.Gravity.CENTER
+                        })
+                        shortcutsRow.addView(col)
+                    }
+                    card.addView(shortcutsRow)
+                }
             }
         }
 
@@ -322,6 +618,17 @@ class WidgetPickerDialog(
             private val ivChevron: ImageView = view.findViewById(R.id.ivAppGroupChevron)
 
             fun bind(group: AppWidgetGroup) {
+                val resolved = com.example.launcherai.ui.SettingsCardStyleHelper.resolve(itemView.context)
+                val d = itemView.resources.displayMetrics.density
+                itemView.background = com.example.launcherai.ui.SettingsCardStyleHelper.createCardBackground(itemView.context, resolved)
+                (itemView.layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
+                    marginStart = (16 * d).toInt()
+                    marginEnd = (16 * d).toInt()
+                    bottomMargin = (10 * d).toInt()
+                }
+                tvTitle.setTextColor(resolved.textPrimary)
+                tvCount.setTextColor(resolved.textSecondary)
+                ivChevron.setColorFilter(resolved.accent)
                 tvTitle.text = group.appName
                 tvCount.text = "${group.widgets.size} ${if (group.widgets.size == 1) "widget" else "widgets"}"
 
@@ -463,5 +770,6 @@ class WidgetPickerDialog(
     companion object {
         private const val VIEW_TYPE_HEADER = 0
         private const val VIEW_TYPE_TABLE_ROW = 1
+        private const val VIEW_TYPE_LAUNCHER_BUILT_IN = 2
     }
 }

@@ -62,13 +62,23 @@ class SelectLanguageActivity : AppCompatActivity() {
         binding = ActivitySelectLanguageBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val bgDark = Color.parseColor("#0B0D12")
-        window.statusBarColor = bgDark
-        window.navigationBarColor = bgDark
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        binding.root.setBackgroundColor(resolved.surface)
+        SystemBarHelper.applySystemBars(this, isLightTheme = resolved.isLight, transparentBars = false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = resolved.surface
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = resolved.surface
+        binding.btnBack.imageTintList = null
+        binding.btnBack.setColorFilter(resolved.accent)
+        binding.btnDone.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(resolved.accent)
         }
+        binding.btnDone.setColorFilter(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                Color.BLACK else Color.WHITE
+        )
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -90,12 +100,12 @@ class SelectLanguageActivity : AppCompatActivity() {
         binding.rvLanguages.adapter = adapter
     }
 
-    private fun makeRadioDrawable(checked: Boolean): Drawable {
+    private fun makeRadioDrawable(checked: Boolean, resolved: SettingsCardStyleHelper.ResolvedStyle): Drawable {
         val density = resources.displayMetrics.density
         val sizePx = (22 * density).toInt()
         val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
-        val cyan = Color.parseColor("#06B6D4")
-        val gray = Color.parseColor("#AEAEAE")
+        val cyan = resolved.accent
+        val gray = resolved.textSecondary
         val outer = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setSize(sizePx, sizePx)
@@ -130,7 +140,9 @@ class SelectLanguageActivity : AppCompatActivity() {
             val isSelected = item.tag == selectedTag
             val b = holder.itemBinding
 
+            val resolved = SettingsCardStyleHelper.resolve(this@SelectLanguageActivity)
             b.tvLanguageName.text = item.name
+            b.tvLanguageName.setTextColor(resolved.textPrimary)
             b.ivFlag.setImageResource(item.flagRes)
             b.ivFlag.clipToOutline = true
             b.ivFlag.outlineProvider = object : android.view.ViewOutlineProvider() {
@@ -139,12 +151,17 @@ class SelectLanguageActivity : AppCompatActivity() {
                 }
             }
 
+            val selectedFill = androidx.core.graphics.ColorUtils.blendARGB(
+                resolved.cardFill,
+                resolved.accent,
+                if (resolved.isLight) 0.14f else 0.18f
+            )
             b.cardLanguage.setCardBackgroundColor(
-                Color.parseColor(if (isSelected) "#0B1E25" else "#1B1E27")
+                if (isSelected) selectedFill else resolved.cardFill
             )
             b.cardLanguage.strokeColor =
-                Color.parseColor(if (isSelected) "#06B6D4" else "#2B2D36")
-            b.ivRadio.setImageDrawable(makeRadioDrawable(isSelected))
+                if (isSelected) resolved.accent else resolved.cardStroke
+            b.ivRadio.setImageDrawable(makeRadioDrawable(isSelected, resolved))
 
             b.cardLanguage.setOnClickListener {
                 if (selectedTag != item.tag) {

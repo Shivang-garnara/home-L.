@@ -36,7 +36,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/poppins_bold"
             android:includeFontPadding="false"
-            android:text="Gestures &amp; Inputs"
+            android:text="@string/gestures_amp_inputs"
             android:textColor="@color/white"
             android:textSize="@dimen/_16ssp" />
     </LinearLayout>
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Home actions"
+                android:text="@string/home_actions"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -110,7 +110,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Home button"
+                        android:text="@string/home_button"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -121,7 +121,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="App drawer"
+                        android:text="@string/app_drawer"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -165,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Only on main home page"
+                        android:text="@string/only_on_main_home_page"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -176,7 +176,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Use the first tap to go home and the second tap to execute the action."
+                        android:text="@string/use_the_first_tap_to_go_home_and_the_second_tap_to_execute_the_action"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -269,7 +269,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Home actions"
+                android:text="@string/home_actions"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -302,7 +302,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Input options"
+                android:text="@string/input_options"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -349,7 +349,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Screen lock method"
+                        android:text="@string/screen_lock_method"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -360,7 +360,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Accessibility"
+                        android:text="@string/accessibility"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -393,7 +393,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Always show Long-press menu option"
+                        android:text="@string/always_show_long_press_menu_option"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -404,7 +404,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Expose long-press menu input even on devices without hardware menu key"
+                        android:text="@string/expose_long_press_menu_input_even_on_devices_without_hardware_menu_key"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>

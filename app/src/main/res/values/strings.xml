@@ -551,4 +551,16 @@
     <string name="icon_style_corner_mode_crop">Crop</string>
     <string name="icon_style_corner_mode_rounded">Rounded</string>
     <string name="icon_style_corner_mode_cut">Cut</string>
+    <string name="input_options">Input options</string>
+    <string name="home_actions">Home actions</string>
+    <string name="gestures_amp_inputs"><![CDATA[Gestures & Inputs]]></string>
+    <string name="home_button">Home button</string>
+    <string name="app_drawer">App drawer</string>
+    <string name="only_on_main_home_page">Only on main home page</string>
+    <string name="use_the_first_tap_to_go_home_and_the_second_tap_to_execute_the_action">Use the first tap to go home and the second tap to execute the action.</string>
+    <string name="screen_lock_method">Screen lock method</string>
+    <string name="accessibility">Accessibility</string>
+    <string name="always_show_long_press_menu_option">Always show Long-press menu option</string>
+    <string name="expose_long_press_menu_input_even_on_devices_without_hardware_menu_key">Expose long-press menu input even on devices without hardware menu key</string>
+    <string name="feedback_email" translatable="false">support@launcherai.app</string>
 </resources>

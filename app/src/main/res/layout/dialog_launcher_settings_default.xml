@@ -94,10 +94,12 @@
             android:orientation="horizontal"
             android:paddingHorizontal="12dp">
 
-            <View
+            <ImageView
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:background="@drawable/bg_cyan_square" />
+                android:contentDescription="@null"
+                android:padding="@dimen/_4sdp"
+                android:src="@drawable/ic_lf_app_now" />
 
             <TextView
                 android:layout_width="0dp"

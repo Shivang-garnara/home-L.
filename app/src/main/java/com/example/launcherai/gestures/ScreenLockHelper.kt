@@ -200,7 +200,7 @@ object ScreenLockHelper {
                     if (isSelected) com.example.launcherai.R.drawable.ic_radio_selected_cyan
                     else com.example.launcherai.R.drawable.ic_radio_unselected
                 )
-                if (isSelected) setColorFilter(resolved.accent)
+                if (isSelected) setColorFilter(resolved.accent) else setColorFilter(resolved.textSecondary)
             }
             val tvDesc = android.widget.TextView(context).apply {
                 text = desc

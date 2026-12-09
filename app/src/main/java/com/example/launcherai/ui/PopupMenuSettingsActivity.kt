@@ -111,7 +111,7 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
         val resolved = SettingsCardStyleHelper.resolve(this)
         binding.root.setBackgroundColor(resolved.surface)
         binding.headerContainer.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
 
         listOf(
@@ -152,7 +152,7 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
             binding.ivActionRelaunch,
             binding.ivActionSaveApk,
             binding.ivActionHide
-        ).forEach { it.setColorFilter(resolved.textPrimary) }
+        ).forEach { it.setColorFilter(resolved.accent) }
 
         listOf(
             binding.swPopupDisableAnimations,

@@ -826,7 +826,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowUserReviews.setOnClickListener {
-            showUnavailableScreen(getString(R.string.ls_user_reviews), R.drawable.ic_ls_reviews)
+            sendRatingFeedbackEmail()
         }
 
         binding.rowShareLauncher.setOnClickListener {
@@ -838,15 +838,54 @@ class LauncherSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowPrivacyPolicy.setOnClickListener {
-            showUnavailableScreen(getString(R.string.ls_privacy_policy), R.drawable.ic_ls_privacy)
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_POLICY)))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
     private fun showRateUsDialog() {
         val dialog = android.app.Dialog(this)
         val dialogBinding = com.example.launcherai.databinding.DialogRateUsBinding.inflate(layoutInflater)
-        dialog.setContentView(dialogBinding.root)
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
+        (dialogBinding.root as? com.google.android.material.card.MaterialCardView)?.apply {
+            setCardBackgroundColor(resolved.cardFill)
+            strokeColor = resolved.cardStroke
+        }
+        val inner = (dialogBinding.root as? android.view.ViewGroup)?.getChildAt(0) as? android.view.ViewGroup
+        if (inner != null) {
+            SettingsCardStyleHelper.applyDialogTheme(inner, this)
+            inner.background = null
+            val contentCol = (0 until inner.childCount)
+                .map { inner.getChildAt(it) }
+                .firstOrNull { it is android.widget.LinearLayout } as? android.widget.LinearLayout
+            if (contentCol != null) {
+                (contentCol.getChildAt(0) as? android.widget.ImageView)?.setColorFilter(resolved.accent)
+                (contentCol.getChildAt(1) as? android.widget.TextView)?.apply {
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+                    setTextColor(
+                        if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                            android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                    )
+                }
+            }
+        }
+        dialogBinding.btnClose.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(resolved.surface)
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+        }
+        dialogBinding.btnClose.imageTintList = null
+        dialogBinding.btnClose.setColorFilter(resolved.accent)
+        dialogBinding.btnRateUsNow.backgroundTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+        dialogBinding.btnRateUsNow.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
+        dialog.setContentView(dialogBinding.root)
         val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
@@ -901,6 +940,41 @@ class LauncherSettingsActivity : AppCompatActivity() {
             openPlayStoreRating()
         }
         dialog.show()
+    }
+
+    private fun sendRatingFeedbackEmail() {
+        val applicationName = getString(R.string.app_name)
+        val feedbackEmail = getString(R.string.feedback_email)
+        val feedbackEmailSubject = "Feedback for $applicationName"
+        val feedbackEmailBody = "App: $applicationName\nDevice: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\nOS: ${android.os.Build.VERSION.RELEASE}\nFeedback:\n\n"
+
+        val feedbackMailtoUriString = "mailto:$feedbackEmail" +
+                "?subject=" + android.net.Uri.encode(feedbackEmailSubject) +
+                "&body=" + android.net.Uri.encode(feedbackEmailBody)
+
+        val feedbackEmailIntent = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse(feedbackMailtoUriString)).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(feedbackEmail))
+            putExtra(Intent.EXTRA_SUBJECT, feedbackEmailSubject)
+            putExtra(Intent.EXTRA_TEXT, feedbackEmailBody)
+        }
+
+        try {
+            startActivity(feedbackEmailIntent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            val fallbackEmailIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "message/rfc822"
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(feedbackEmail))
+                putExtra(Intent.EXTRA_SUBJECT, feedbackEmailSubject)
+                putExtra(Intent.EXTRA_TEXT, feedbackEmailBody)
+            }
+            try {
+                startActivity(Intent.createChooser(fallbackEmailIntent, "Send Email"))
+            } catch (fallbackEmailException: Exception) {
+                fallbackEmailException.printStackTrace()
+            }
+        } catch (exception: Exception) {
+            exception.printStackTrace()
+        }
     }
 
     private fun openPlayStoreRating() {
@@ -958,8 +1032,68 @@ class LauncherSettingsActivity : AppCompatActivity() {
     private fun showSetDefaultLauncherDialog() {
         val dialog = android.app.Dialog(this)
         val dialogBinding = com.example.launcherai.databinding.DialogLauncherSettingsDefaultBinding.inflate(layoutInflater)
-        dialog.setContentView(dialogBinding.root)
+        val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
+        (dialogBinding.root as? com.google.android.material.card.MaterialCardView)?.apply {
+            setCardBackgroundColor(resolved.cardFill)
+            strokeColor = resolved.cardStroke
+        }
+        val inner = (dialogBinding.root as? android.view.ViewGroup)?.getChildAt(0) as? android.view.ViewGroup
+        if (inner != null) {
+            SettingsCardStyleHelper.applyDialogTheme(inner, this)
+            inner.background = null
+            for (i in 0 until inner.childCount) {
+                val child = inner.getChildAt(i)
+                if (child is android.widget.LinearLayout && child.background != null) {
+                    child.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = 12f * density
+                        setColor(resolved.surface)
+                        setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+                    }
+                    val isActiveRow = child.getChildAt(1) is android.widget.TextView
+                    val iconSquare = child.getChildAt(0)
+                    if (isActiveRow && iconSquare is android.widget.ImageView) {
+                        iconSquare.background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                            cornerRadius = 8f * density
+                            setColor(resolved.cardFill)
+                            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+                        }
+                        iconSquare.imageTintList = null
+                        iconSquare.setColorFilter(resolved.accent)
+                    } else if (iconSquare != null && iconSquare !is android.widget.ImageView) {
+                        iconSquare.background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                            cornerRadius = 8f * density
+                            setColor(if (isActiveRow) resolved.accent else resolved.cardStroke)
+                        }
+                    }
+                    val barsContainer = child.getChildAt(1) as? android.widget.LinearLayout
+                    if (barsContainer != null) {
+                        for (j in 0 until barsContainer.childCount) {
+                            barsContainer.getChildAt(j)?.background = android.graphics.drawable.GradientDrawable().apply {
+                                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                                cornerRadius = 5f * density
+                                setColor(resolved.cardStroke)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        dialogBinding.btnClose.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(resolved.surface)
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+        }
+        dialogBinding.btnClose.setColorFilter(resolved.accent)
+        dialogBinding.btnSetAsDefault.backgroundTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+        dialogBinding.btnSetAsDefault.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
+        dialog.setContentView(dialogBinding.root)
         val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
@@ -980,8 +1114,8 @@ class LauncherSettingsActivity : AppCompatActivity() {
         val sizePx = (20 * density).toInt()
         val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
         fun makeRadio(checked: Boolean): android.graphics.drawable.Drawable {
-            val cyan = android.graphics.Color.parseColor("#06B6D4")
-            val gray = android.graphics.Color.parseColor("#6B7280")
+            val cyan = resolved.accent
+            val gray = resolved.textSecondary
             val outer = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setSize(sizePx, sizePx)
@@ -1044,5 +1178,6 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
     companion object {
         private const val REQUEST_CODE_SET_DEFAULT = 1001
+        const val PRIVACY_POLICY = "https://sites.google.com/qtonz.com/lumanexprivacypolicy/home"
     }
 }

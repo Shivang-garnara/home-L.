@@ -848,6 +848,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, com.example.launcherai.ui.FeedPageSettingsActivity::class.java))
         }
 
+        findViewById<View>(R.id.btnFeedSettingsGear)?.setOnClickListener {
+            startActivity(Intent(this, com.example.launcherai.ui.FeedPageSettingsActivity::class.java))
+        }
+
         findViewById<View>(R.id.cardFeedGoogle)?.setOnClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_WEB_SEARCH))
@@ -926,21 +930,26 @@ class MainActivity : AppCompatActivity() {
         val themeChoice = prefs.getString(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_THEME, "Follow Launcher mode")
         val surfaceColor = when (themeChoice) {
             "Light" -> Color.parseColor("#FAF6F2")
-            "Dark" -> Color.parseColor("#1D1A22")
-            else -> baseStyle.surfaceColor
+            "Dark" -> Color.parseColor("#0B0D12")
+            else -> Color.parseColor("#0B0D12")
         }
         val textColor = when (themeChoice) {
             "Light" -> Color.parseColor("#231F20")
             "Dark" -> Color.WHITE
-            else -> baseStyle.effectiveTextColor()
+            else -> Color.WHITE
         }
-        val accentColor = baseStyle.effectiveAccentColor()
-        val cardColor = ColorUtils.blendARGB(surfaceColor, textColor, 0.10f)
+        val cardColor = when (themeChoice) {
+            "Light" -> Color.parseColor("#E5E7EB")
+            "Dark" -> Color.parseColor("#1B1E27")
+            else -> Color.parseColor("#1B1E27")
+        }
+        val accentColor = if (themeChoice == "Light") baseStyle.effectiveAccentColor() else Color.WHITE
 
         feedOverlay.setBackgroundColor(surfaceColor)
-        findViewById<TextView>(R.id.tvFeedFrequentAppsHeader)?.setTextColor(accentColor)
-        findViewById<TextView>(R.id.tvFeedShortcutsHeader)?.setTextColor(accentColor)
-        findViewById<TextView>(R.id.btnOpenFeedSettings)?.setTextColor(accentColor)
+        findViewById<ImageView>(R.id.btnFeedSettingsGear)?.setColorFilter(textColor)
+        findViewById<TextView>(R.id.tvFeedFrequentAppsHeader)?.setTextColor(textColor)
+        findViewById<TextView>(R.id.tvFeedShortcutsHeader)?.setTextColor(textColor)
+        findViewById<TextView>(R.id.btnOpenFeedSettings)?.setTextColor(Color.parseColor("#8A8F9E"))
 
         // Feed search bar
         val barFeedSearch = findViewById<View>(R.id.barFeedSearch)
@@ -2009,6 +2018,27 @@ class MainActivity : AppCompatActivity() {
             WidgetPickerDialog(this, null, isTapSelectMode = false) { providerInfo, spanX, spanY ->
                 requestAddWidget(providerInfo, spanX, spanY)
             }
+        dialog.onBuiltInItemSelected = { action ->
+            when (action) {
+                WidgetPickerDialog.BuiltInAction.SEARCH_BAR_WIDGET -> {
+                    val ownProvider = android.appwidget.AppWidgetManager.getInstance(this)
+                        .installedProviders
+                        .firstOrNull { it.provider.packageName == packageName }
+                    if (ownProvider != null) {
+                        requestAddWidget(ownProvider, 4, 1)
+                    } else {
+                        startActivity(Intent(this, com.example.launcherai.ui.SearchBarSettingsActivity::class.java).apply {
+                            putExtra(com.example.launcherai.ui.SearchBarSettingsActivity.EXTRA_MODE, com.example.launcherai.ui.SearchBarConfig.MODE_DESKTOP)
+                        })
+                    }
+                }
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION,
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY,
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_APPS_OR_FOLDER -> {
+                    startActivity(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
+                }
+            }
+        }
         dialog.onShortcutSelected = { resolveInfo ->
             val ai = resolveInfo.activityInfo
             if (ai != null) {
@@ -2095,12 +2125,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        val dialog = com.example.launcherai.ui.HomeScreenOptionsDialog(this) {
-            showWidgetPicker()
-        }
-        dialog.setOnDismissListener { if (activeTestDialog == dialog) activeTestDialog = null }
-        activeTestDialog = dialog
-        dialog.show()
+        showWidgetPicker()
     }
 
     private fun showPageOverview() {

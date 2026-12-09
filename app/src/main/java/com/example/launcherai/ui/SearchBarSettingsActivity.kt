@@ -115,7 +115,7 @@ class SearchBarSettingsActivity : AppCompatActivity() {
     private fun applySearchBarSettingsStyle(resolved: SettingsCardStyleHelper.ResolvedStyle) {
         binding.root.setBackgroundColor(resolved.surface)
         binding.layoutHeader.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvBarTitle.setTextColor(resolved.textPrimary)
 
         listOf(
@@ -132,6 +132,33 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             binding.rowDirectlyUseGoogleApp
         ).forEach { card ->
             card.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+            fun applyTextColors(v: android.view.View) {
+                when (v) {
+                    is android.widget.TextView -> {
+                        v.setTextColor(resolved.textPrimary)
+                        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
+                            v,
+                            android.content.res.ColorStateList.valueOf(resolved.accent)
+                        )
+                    }
+                    is android.widget.SeekBar -> {
+                        val accentList = android.content.res.ColorStateList.valueOf(resolved.accent)
+                        v.progressTintList = accentList
+                        v.thumbTintList = accentList
+                    }
+                    is android.widget.ImageView -> {
+                        if (card != binding.cardLogoSelector) {
+                            v.setColorFilter(resolved.accent)
+                        } else if (v == binding.btnLogo0 || v == binding.btnLogo2) {
+                            v.setColorFilter(resolved.textPrimary)
+                        }
+                    }
+                }
+                if (v is android.view.ViewGroup) {
+                    for (i in 0 until v.childCount) applyTextColors(v.getChildAt(i))
+                }
+            }
+            applyTextColors(card)
         }
 
         val trackEnable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
@@ -144,15 +171,15 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         binding.tvNovaNowShadowEnableLabel.setTextColor(resolved.textPrimary)
         binding.tvNovaNowCornerRadiusLabel.setTextColor(resolved.textPrimary)
         binding.tvNovaNowCornerRadiusValue.setTextColor(resolved.textSecondary)
-        binding.btnNovaNowCornerRadiusMinus.setColorFilter(resolved.textSecondary)
-        binding.btnNovaNowCornerRadiusPlus.setColorFilter(resolved.textSecondary)
+        binding.btnNovaNowCornerRadiusMinus.setColorFilter(resolved.accent)
+        binding.btnNovaNowCornerRadiusPlus.setColorFilter(resolved.accent)
         binding.tvNovaNowColorLabel.setTextColor(resolved.textPrimary)
-        binding.ivNovaNowColorChevron.setColorFilter(resolved.textSecondary)
+        binding.ivNovaNowColorChevron.setColorFilter(resolved.accent)
 
         binding.btnPlacementDropdown.background = SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
         binding.tvPlacementValue.setTextColor(resolved.textPrimary)
-        binding.ivColorRowIcon.setColorFilter(resolved.textPrimary)
-        binding.ivColorsChevron.setColorFilter(resolved.textPrimary)
+        binding.ivColorRowIcon.setColorFilter(resolved.accent)
+        binding.ivColorsChevron.setColorFilter(resolved.accent)
 
         val accentTint = android.content.res.ColorStateList.valueOf(resolved.accent)
         binding.sbCornerRadius.progressTintList = accentTint
@@ -1152,9 +1179,14 @@ class SearchBarSettingsActivity : AppCompatActivity() {
             holder.itemView.background = SettingsCardStyleHelper.createCardBackground(this@SearchBarSettingsActivity, resolved)
             holder.tvTitle.setTextColor(resolved.textPrimary)
             holder.tvSubtitle.setTextColor(resolved.textSecondary)
-            holder.btnGear.setColorFilter(resolved.textPrimary)
-            holder.ivHandle.setColorFilter(resolved.textPrimary)
+            holder.btnGear.setColorFilter(resolved.accent)
+            holder.ivHandle.setColorFilter(resolved.accent)
             holder.cbEnabled.background = SettingsCardStyleHelper.createCheckboxDrawable(this@SearchBarSettingsActivity, resolved)
+            if (key == SearchBarConfig.ACTION_APP_DRAWER || key == SearchBarConfig.ACTION_DATE) {
+                holder.ivIcon.setColorFilter(resolved.textPrimary)
+            } else {
+                holder.ivIcon.clearColorFilter()
+            }
 
             holder.tvTitle.text = title
             if (subtitle != null) {

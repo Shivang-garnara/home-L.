@@ -103,7 +103,7 @@ class GesturesSettingsActivity : AppCompatActivity() {
         val resolved = SettingsCardStyleHelper.resolve(this)
         binding.root.setBackgroundColor(resolved.surface)
         binding.headerContainer.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvHeaderTitle.setTextColor(resolved.textPrimary)
 
         listOf(
@@ -137,17 +137,17 @@ class GesturesSettingsActivity : AppCompatActivity() {
 
         binding.swHomeOnlyDefault.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
         binding.swForceShowLongMenu.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
-        binding.btnHomeButtonGear.setColorFilter(resolved.textPrimary)
-        binding.btnLongMenuGear.setColorFilter(resolved.textPrimary)
-        binding.ivHomeButtonIcon.setColorFilter(resolved.textPrimary)
-        binding.ivScreenLockIcon.setColorFilter(resolved.textPrimary)
+        binding.btnHomeButtonGear.setColorFilter(resolved.accent)
+        binding.btnLongMenuGear.setColorFilter(resolved.accent)
+        binding.ivHomeButtonIcon.setColorFilter(resolved.accent)
+        binding.ivScreenLockIcon.setColorFilter(resolved.accent)
 
         rowViews.values.forEach { holder ->
             holder.root.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
             holder.title.setTextColor(resolved.textPrimary)
             holder.summary.setTextColor(resolved.textSecondary)
-            holder.icon.setColorFilter(resolved.textPrimary)
-            holder.gear.setColorFilter(resolved.textPrimary)
+            holder.icon.setColorFilter(resolved.accent)
+            holder.gear.setColorFilter(resolved.accent)
         }
     }
 
@@ -295,24 +295,110 @@ class GesturesSettingsActivity : AppCompatActivity() {
     }
 
     private fun showExpandNotificationsOptionsDialog() {
-        val labels = arrayOf(
-            "Haptic feedback",
-            "Legacy fling mode (wait for swipe release)"
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val density = resources.displayMetrics.density
+        val dialog = android.app.Dialog(this)
+        dialog.window?.requestFeature(android.view.Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (20 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 16f * density
+                setColor(resolved.cardFill)
+                setStroke((1f * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+            }
+        }
+
+        val tvTitle = TextView(this).apply {
+            text = "Expand notifications"
+            textSize = 18f
+            setTextColor(resolved.textPrimary)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+        root.addView(tvTitle)
+
+        val items = listOf(
+            "Haptic feedback" to GesturePreferences.isSwipeDownHaptic(prefs),
+            "Legacy fling mode (wait for swipe release)" to GesturePreferences.isSwipeDownLegacy(prefs)
         )
-        val checked = booleanArrayOf(
-            GesturePreferences.isSwipeDownHaptic(prefs),
-            GesturePreferences.isSwipeDownLegacy(prefs)
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Expand notifications")
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
-                when (which) {
-                    0 -> GesturePreferences.setSwipeDownHaptic(prefs, isChecked)
-                    1 -> GesturePreferences.setSwipeDownLegacy(prefs, isChecked)
+        items.forEachIndexed { index, (label, initialChecked) ->
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                val vPad = (10 * density).toInt()
+                setPadding(0, vPad, 0, vPad)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { if (index == 0) topMargin = (10 * density).toInt() }
+            }
+            val cb = android.widget.CheckBox(this).apply {
+                buttonDrawable = null
+                background = SettingsCardStyleHelper.createCheckboxDrawable(this@GesturesSettingsActivity, resolved)
+                isChecked = initialChecked
+                val size = (22 * density).toInt()
+                layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = (12 * density).toInt()
+                }
+                setOnCheckedChangeListener { _, isChecked ->
+                    if (index == 0) GesturePreferences.setSwipeDownHaptic(prefs, isChecked)
+                    else GesturePreferences.setSwipeDownLegacy(prefs, isChecked)
                 }
             }
-            .setPositiveButton("Done", null)
-            .show()
+            val tv = TextView(this).apply {
+                text = label
+                textSize = 14f
+                setTextColor(resolved.textPrimary)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+                )
+            }
+            row.setOnClickListener { cb.isChecked = !cb.isChecked }
+            row.addView(cb)
+            row.addView(tv)
+            root.addView(row)
+        }
+
+        val btnDone = TextView(this).apply {
+            text = getString(android.R.string.ok)
+            gravity = android.view.Gravity.CENTER
+            textSize = 14f
+            setTextColor(
+                if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
+                    android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            )
+            val vPad = (10 * density).toInt()
+            setPadding(0, vPad, 0, vPad)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 12f * density
+                setColor(resolved.accent)
+            }
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (14 * density).toInt() }
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(btnDone)
+
+        dialog.setContentView(root)
+        dialog.show()
+        dialog.window?.let { w ->
+            w.setLayout((resources.displayMetrics.widthPixels * 0.88).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setDimAmount(0.6f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                try {
+                    w.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    w.attributes = w.attributes.apply { blurBehindRadius = (35 * density).toInt() }
+                } catch (_: Throwable) {}
+            }
+        }
     }
 
     private fun iconForSlot(slot: GestureSlot): Int {

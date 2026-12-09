@@ -131,7 +131,7 @@ class ChooseActionActivity : AppCompatActivity() {
 
         binding.root.setBackgroundColor(resolved.surface)
         binding.headerContainer.setBackgroundColor(resolved.surface)
-        binding.btnBack.setColorFilter(resolved.textPrimary)
+        binding.btnBack.setColorFilter(resolved.accent)
         binding.tvPickerTitle.setTextColor(resolved.textPrimary)
         binding.cardTabBar.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         binding.dividerTab1.setBackgroundColor(resolved.cardStroke)
@@ -495,7 +495,7 @@ class ChooseActionActivity : AppCompatActivity() {
                 ivChevron.setImageResource(
                     if (row.group.expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
                 )
-                ivChevron.setColorFilter(resolved.textPrimary)
+                ivChevron.setColorFilter(resolved.accent)
                 viewDivider.setBackgroundColor(resolved.cardStroke)
 
                 layoutHeader.setOnClickListener { onClick(row) }
@@ -579,7 +579,19 @@ class ChooseActionActivity : AppCompatActivity() {
 
                 val isNova = row is PickerRow.NovaRow
                 if (isNova) {
-                    flIconBox.setBackgroundResource(R.drawable.bg_gesture_icon_box)
+                    flIconBox.background = if (resolved.isDefaultDark) {
+                        androidx.core.content.ContextCompat.getDrawable(itemView.context, R.drawable.bg_gesture_icon_box)
+                    } else {
+                        android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                            cornerRadius = itemView.resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+                            setColor(resolved.surface)
+                            setStroke(
+                                itemView.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
+                                resolved.cardStroke
+                            )
+                        }
+                    }
                     val iconSize = itemView.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._20sdp)
                     ivIcon.layoutParams.width = iconSize
                     ivIcon.layoutParams.height = iconSize
@@ -593,7 +605,7 @@ class ChooseActionActivity : AppCompatActivity() {
                 when (row) {
                     is PickerRow.NovaRow -> {
                         ivIcon.setImageResource(row.iconRes)
-                        ivIcon.setColorFilter(resolved.textPrimary)
+                        ivIcon.setColorFilter(resolved.accent)
                     }
                     is PickerRow.AppRow -> {
                         ivIcon.setImageDrawable(row.appInfo.icon)
