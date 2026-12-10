@@ -14,7 +14,8 @@ data class AppInfo(
     val folderChildren: List<AppInfo> = emptyList(),
     val keepAppsInMainDrawer: Boolean = false,
     val smartCategoryId: String? = null,
-    val autoAddNewApps: Boolean = false
+    val autoAddNewApps: Boolean = false,
+    val intentUri: String? = null
 ) {
     companion object {
         const val CATEGORY_ALL = "All"

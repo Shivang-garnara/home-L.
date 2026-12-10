@@ -65,6 +65,7 @@ class WidgetPickerDialog(
     }
 
     var onStartWidgetDrag: ((widget: WidgetModel, previewBitmap: Bitmap, rawX: Float, rawY: Float) -> Unit)? = null
+    var onStartShortcutDrag: ((widget: WidgetModel, previewBitmap: Bitmap, builtInAction: BuiltInAction?, resolveInfo: android.content.pm.ResolveInfo?, rawX: Float, rawY: Float) -> Unit)? = null
     var onShortcutSelected: ((android.content.pm.ResolveInfo) -> Unit)? = null
     var onBuiltInItemSelected: ((BuiltInAction) -> Unit)? = null
     var onDragMoveListener: ((Float, Float) -> Unit)? = null
@@ -113,6 +114,30 @@ class WidgetPickerDialog(
             e.printStackTrace()
         }
         onStartWidgetDrag?.invoke(widget, previewBitmap, rawX, rawY)
+    }
+
+    fun startInteractiveShortcutDrag(
+        widget: WidgetModel,
+        previewBitmap: Bitmap,
+        builtInAction: BuiltInAction?,
+        resolveInfo: android.content.pm.ResolveInfo?,
+        rawX: Float,
+        rawY: Float
+    ) {
+        isDraggingWidget = true
+        try {
+            val sheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.animate()?.translationY(sheet.height.toFloat())?.alpha(0f)?.setDuration(180)?.start()
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                window?.attributes = window?.attributes?.apply { blurBehindRadius = 0 }
+            }
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        onStartShortcutDrag?.invoke(widget, previewBitmap, builtInAction, resolveInfo, rawX, rawY)
     }
 
     sealed class ListItem {
@@ -560,15 +585,8 @@ class WidgetPickerDialog(
                         Triple("Apps or fol..", R.drawable.ic_settings_folders, BuiltInAction.SHORTCUT_APPS_OR_FOLDER)
                     )
                     shortcuts.forEach { (label, iconRes, action) ->
-                        val col = android.widget.LinearLayout(ctx).apply {
-                            orientation = android.widget.LinearLayout.VERTICAL
-                            gravity = android.view.Gravity.CENTER_HORIZONTAL
-                            layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                            setOnClickListener {
-                                dismiss()
-                                onBuiltInItemSelected?.invoke(action)
-                            }
-                        }
+                        var downRawX = 0f
+                        var downRawY = 0f
                         val boxSize = (48 * d).toInt()
                         val box = android.widget.FrameLayout(ctx).apply {
                             layoutParams = android.widget.LinearLayout.LayoutParams(boxSize, boxSize)
@@ -577,6 +595,40 @@ class WidgetPickerDialog(
                                 cornerRadius = 12f * d
                                 setColor(resolved.surface)
                                 setStroke((1 * d).toInt().coerceAtLeast(1), resolved.cardStroke)
+                            }
+                        }
+                        val col = android.widget.LinearLayout(ctx).apply {
+                            orientation = android.widget.LinearLayout.VERTICAL
+                            gravity = android.view.Gravity.CENTER_HORIZONTAL
+                            layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                            setOnTouchListener { _, event ->
+                                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                                    downRawX = event.rawX
+                                    downRawY = event.rawY
+                                }
+                                false
+                            }
+                            setOnClickListener {
+                                dismiss()
+                                onBuiltInItemSelected?.invoke(action)
+                            }
+                            setOnLongClickListener {
+                                val model = WidgetModel(
+                                    providerInfo = AppWidgetProviderInfo(),
+                                    label = label,
+                                    appName = ctx.getString(R.string.app_name),
+                                    packageName = ctx.packageName,
+                                    spanX = 1,
+                                    spanY = 1,
+                                    minWidthDp = 48,
+                                    minHeightDp = 48,
+                                    previewDrawable = null,
+                                    description = "Shortcut",
+                                    isConfigurable = true
+                                )
+                                val previewBitmap = DragView.createBitmapFromView(box)
+                                startInteractiveShortcutDrag(model, previewBitmap, action, null, downRawX, downRawY)
+                                true
                             }
                         }
                         val iconSize = (24 * d).toInt()
@@ -726,8 +778,14 @@ class WidgetPickerDialog(
                         onShortcutSelected?.invoke(widget.shortcutResolveInfo)
                     }
                     container.setOnLongClickListener {
-                        dismiss()
-                        onShortcutSelected?.invoke(widget.shortcutResolveInfo)
+                        activeToast?.cancel()
+                        if (onStartShortcutDrag != null) {
+                            val previewBitmap = DragView.createBitmapFromView(container)
+                            startInteractiveShortcutDrag(widget, previewBitmap, null, widget.shortcutResolveInfo, downRawX, downRawY)
+                        } else {
+                            dismiss()
+                            onShortcutSelected?.invoke(widget.shortcutResolveInfo)
+                        }
                         true
                     }
                     return

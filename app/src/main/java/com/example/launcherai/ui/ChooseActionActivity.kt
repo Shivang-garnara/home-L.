@@ -81,14 +81,15 @@ class ChooseActionActivity : AppCompatActivity() {
             this,
             isLightTheme = resolved.isLight,
             transparentBars = false,
-            hideNavigationBar = true
+            hideNavigationBar = false
         )
         binding = ActivityChooseActionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
-            topInsetView = binding.headerContainer
+            topInsetView = binding.headerContainer,
+            bottomInsetView = binding.rvActionItems
         )
 
         isFolderMode = intent.getBooleanExtra(EXTRA_FOLDER_MODE, false)
@@ -111,10 +112,15 @@ class ChooseActionActivity : AppCompatActivity() {
         binding.tabApps.setOnClickListener { selectTab(TAB_APPS) }
         binding.tabShortcuts.setOnClickListener { selectTab(TAB_SHORTCUTS) }
 
+        binding.btnClearFilter.setOnClickListener {
+            binding.etFilterActions.setText("")
+        }
+
         binding.etFilterActions.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 query = s?.toString().orEmpty().trim()
+                binding.btnClearFilter.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
                 renderActiveTab()
             }
             override fun afterTextChanged(s: Editable?) {}
@@ -505,11 +511,12 @@ class ChooseActionActivity : AppCompatActivity() {
                     viewDivider.visibility = View.VISIBLE
                     containerChildren.visibility = View.VISIBLE
                     val res = itemView.resources
-                    val indentPx = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._32sdp)
-                    val boxSize = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._28sdp)
-                    val iconSize = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._18sdp)
-                    val padV = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._6sdp)
-                    val textGap = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._11sdp)
+                    val d = res.displayMetrics.density
+                    val indentPx = (32 * d).toInt()
+                    val boxSize = (28 * d).toInt()
+                    val iconSize = (18 * d).toInt()
+                    val padV = (6 * d).toInt()
+                    val textGap = (11 * d).toInt()
                     val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.poppins_medium)
 
                     row.group.children.forEach { child ->
@@ -541,7 +548,7 @@ class ChooseActionActivity : AppCompatActivity() {
                             typeface = poppinsMedium
                             includeFontPadding = false
                             setTextColor(resolved.textPrimary)
-                            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, res.getDimension(com.intuit.ssp.R.dimen._12ssp))
+                            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
                             layoutParams = android.widget.LinearLayout.LayoutParams(
                                 0,
                                 android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -578,26 +585,24 @@ class ChooseActionActivity : AppCompatActivity() {
                 ivIcon.clearColorFilter()
 
                 val isNova = row is PickerRow.NovaRow
+                val density = itemView.resources.displayMetrics.density
                 if (isNova) {
                     flIconBox.background = if (resolved.isDefaultDark) {
                         androidx.core.content.ContextCompat.getDrawable(itemView.context, R.drawable.bg_gesture_icon_box)
                     } else {
                         android.graphics.drawable.GradientDrawable().apply {
                             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                            cornerRadius = itemView.resources.getDimension(com.intuit.sdp.R.dimen._10sdp)
+                            cornerRadius = 10f * density
                             setColor(resolved.surface)
-                            setStroke(
-                                itemView.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
-                                resolved.cardStroke
-                            )
+                            setStroke((1 * density).toInt().coerceAtLeast(1), resolved.cardStroke)
                         }
                     }
-                    val iconSize = itemView.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._20sdp)
+                    val iconSize = (20 * density).toInt()
                     ivIcon.layoutParams.width = iconSize
                     ivIcon.layoutParams.height = iconSize
                 } else {
                     flIconBox.background = null
-                    val iconSize = itemView.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._30sdp)
+                    val iconSize = (30 * density).toInt()
                     ivIcon.layoutParams.width = iconSize
                     ivIcon.layoutParams.height = iconSize
                 }

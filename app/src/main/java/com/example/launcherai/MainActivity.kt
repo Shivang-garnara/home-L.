@@ -245,6 +245,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val chooseActionShortcutLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val rawAction = result.data?.getStringExtra(ChooseActionActivity.EXTRA_SELECTED_ACTION)
+                if (!rawAction.isNullOrBlank()) {
+                    val action = NamedAction.deserialize(rawAction)
+                    addShortcutFromNamedAction(action)
+                }
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -344,23 +355,90 @@ class MainActivity : AppCompatActivity() {
         } else {
             data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
         } ?: return
-        val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: "Shortcut"
-        val curScreenId = workspace.getCurrentPageScreenId()
-        val activeCell = workspace.getActiveCellLayout()
-        val spot = activeCell?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+
+        val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)
+            ?: shortcutIntent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)
+            ?: "Shortcut"
+
+        val screenId = if (pendingWidgetScreenId >= 0) pendingWidgetScreenId else workspace.getCurrentPageScreenId()
+        val cellLayout = workspace.getActiveCellLayout()
+        val spot = if (targetWidgetAddCellX >= 0 && targetWidgetAddCellY >= 0 && cellLayout?.isCellEmpty(targetWidgetAddCellX, targetWidgetAddCellY, 1, 1) == true) {
+            intArrayOf(targetWidgetAddCellX, targetWidgetAddCellY)
+        } else {
+            cellLayout?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+        }
+        targetWidgetAddCellX = -1
+        targetWidgetAddCellY = -1
+        pendingWidgetScreenId = -1
+
+        val pkg = shortcutIntent.component?.packageName ?: packageName
+        val cls = shortcutIntent.component?.className ?: ""
+        val intentUri = shortcutIntent.toUri(Intent.URI_INTENT_SCHEME)
+
         val item = WorkspaceItemEntity(
-            itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
-            packageName = shortcutIntent.component?.packageName ?: packageName,
-            className = shortcutIntent.component?.className ?: "",
+            itemType = WorkspaceItemEntity.ITEM_TYPE_SHORTCUT,
+            packageName = pkg,
+            className = cls,
             title = name,
-            screenId = curScreenId,
+            screenId = screenId,
             cellX = spot[0],
             cellY = spot[1],
             spanX = 1,
-            spanY = 1
+            spanY = 1,
+            intentUri = intentUri
         )
         viewModel.addWorkspaceItem(item)
         Toast.makeText(this, "Added $name", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun addShortcutFromNamedAction(action: NamedAction) {
+        if (action.isNone) return
+        val screenId = if (pendingWidgetScreenId >= 0) pendingWidgetScreenId else workspace.getCurrentPageScreenId()
+        val cellLayout = workspace.getActiveCellLayout()
+        val spot = if (targetWidgetAddCellX >= 0 && targetWidgetAddCellY >= 0 && cellLayout?.isCellEmpty(targetWidgetAddCellX, targetWidgetAddCellY, 1, 1) == true) {
+            intArrayOf(targetWidgetAddCellX, targetWidgetAddCellY)
+        } else {
+            cellLayout?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+        }
+        targetWidgetAddCellX = -1
+        targetWidgetAddCellY = -1
+        pendingWidgetScreenId = -1
+
+        val intentUri = when (action.kind) {
+            NamedAction.Kind.INTENT_URI -> action.intentUri
+            NamedAction.Kind.NOVA_ACTION -> {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    putExtra(com.example.launcherai.ui.LauncherActionShortcutActivity.EXTRA_NOVA_ACTION, action.novaAction.name)
+                }
+                intent.toUri(Intent.URI_INTENT_SCHEME)
+            }
+            NamedAction.Kind.APP -> {
+                val intent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    if (!action.packageName.isNullOrBlank() && !action.className.isNullOrBlank()) {
+                        setClassName(action.packageName, action.className)
+                    }
+                }
+                intent.toUri(Intent.URI_INTENT_SCHEME)
+            }
+            NamedAction.Kind.NONE -> null
+        }
+
+        val title = action.displaySummary()
+        val item = WorkspaceItemEntity(
+            itemType = WorkspaceItemEntity.ITEM_TYPE_SHORTCUT,
+            packageName = action.packageName ?: packageName,
+            className = action.className ?: "",
+            title = title,
+            screenId = screenId,
+            cellX = spot[0],
+            cellY = spot[1],
+            spanX = 1,
+            spanY = 1,
+            intentUri = intentUri
+        )
+        viewModel.addWorkspaceItem(item)
+        Toast.makeText(this, "Added $title", Toast.LENGTH_SHORT).show()
     }
 
     private fun handleHomeButtonPressed() {
@@ -1325,6 +1403,38 @@ class MainActivity : AppCompatActivity() {
                 targetWidgetAddCellY = cellY
                 requestAddWidget(providerInfo, spanX, spanY, targetScreenId = screenId)
             }
+        dragController.onPendingShortcutDropped = { pending, screenId, cellX, cellY ->
+            targetWidgetAddCellX = cellX
+            targetWidgetAddCellY = cellY
+            pendingWidgetScreenId = screenId
+
+            if (pending.builtInAction != null) {
+                when (pending.builtInAction) {
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION -> {
+                        val intent = Intent(this, com.example.launcherai.ui.LauncherActionShortcutActivity::class.java)
+                        shortcutCreateLauncher.launch(intent)
+                    }
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY -> {
+                        val intent = Intent(this, com.example.launcherai.ui.ActivitiesShortcutActivity::class.java)
+                        shortcutCreateLauncher.launch(intent)
+                    }
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_APPS_OR_FOLDER -> {
+                        chooseActionShortcutLauncher.launch(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
+                    }
+                    else -> {}
+                }
+            } else if (pending.resolveInfo?.activityInfo != null) {
+                val ai = pending.resolveInfo.activityInfo
+                val intent = Intent(Intent.ACTION_CREATE_SHORTCUT).apply {
+                    setClassName(ai.packageName, ai.name)
+                }
+                try {
+                    shortcutCreateLauncher.launch(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Cannot create shortcut", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         dragController.onDragEnded = { droppedItem, hitTarget ->
             workspace.clearAllDropTargets()
             if (hitTarget == null && droppedItem?.entity?.itemType == WorkspaceItemEntity.ITEM_TYPE_WIDGET) {
@@ -2032,10 +2142,16 @@ class MainActivity : AppCompatActivity() {
                         })
                     }
                 }
-                WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION,
-                WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY,
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION -> {
+                    val intent = Intent(this, com.example.launcherai.ui.LauncherActionShortcutActivity::class.java)
+                    shortcutCreateLauncher.launch(intent)
+                }
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY -> {
+                    val intent = Intent(this, com.example.launcherai.ui.ActivitiesShortcutActivity::class.java)
+                    shortcutCreateLauncher.launch(intent)
+                }
                 WidgetPickerDialog.BuiltInAction.SHORTCUT_APPS_OR_FOLDER -> {
-                    startActivity(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
+                    chooseActionShortcutLauncher.launch(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
                 }
             }
         }
@@ -2061,6 +2177,18 @@ class MainActivity : AppCompatActivity() {
                 spanY = widget.spanY,
                 label = widget.label,
                 previewBitmap = bitmap,
+                touchX = rawX - loc[0],
+                touchY = rawY - loc[1]
+            )
+        }
+        dialog.onStartShortcutDrag = { widget, bitmap, action, resolveInfo, rawX, rawY ->
+            val loc = IntArray(2)
+            dragLayer.getLocationOnScreen(loc)
+            dragController.startPendingShortcutDrag(
+                label = widget.label,
+                previewBitmap = bitmap,
+                builtInAction = action,
+                resolveInfo = resolveInfo,
                 touchX = rawX - loc[0],
                 touchY = rawY - loc[1]
             )

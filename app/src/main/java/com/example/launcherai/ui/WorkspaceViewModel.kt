@@ -587,7 +587,7 @@ class WorkspaceViewModel(
     ): List<WorkspaceItemDisplay> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
         dockItems.mapNotNull { item ->
-            if (item.itemType == WorkspaceItemEntity.ITEM_TYPE_APP) {
+            if (item.itemType == WorkspaceItemEntity.ITEM_TYPE_APP || item.itemType == WorkspaceItemEntity.ITEM_TYPE_SHORTCUT) {
                 val resolvedApp = resolveSingleAppItem(pm, item) ?: return@mapNotNull null
                 WorkspaceItemDisplay.App(resolvedApp)
             } else if (item.itemType == WorkspaceItemEntity.ITEM_TYPE_FOLDER) {
@@ -619,7 +619,7 @@ class WorkspaceViewModel(
 
         val displayItems = desktopItems.mapNotNull { desktopItem ->
             when (desktopItem.itemType) {
-                WorkspaceItemEntity.ITEM_TYPE_APP -> {
+                WorkspaceItemEntity.ITEM_TYPE_APP, WorkspaceItemEntity.ITEM_TYPE_SHORTCUT -> {
                     val resolvedApp = resolveSingleAppItem(pm, desktopItem) ?: return@mapNotNull null
                     WorkspaceItemDisplay.App(resolvedApp)
                 }
@@ -676,20 +676,21 @@ class WorkspaceViewModel(
                 activityName = cls,
                 icon = icon,
                 isSystem = (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0,
-                category = com.example.launcherai.util.AppManager.resolveCategory(appInfo, pkg, cls, label)
+                category = com.example.launcherai.util.AppManager.resolveCategory(appInfo, pkg, cls, label),
+                intentUri = item.intentUri
             )
             WorkspaceResolvedItem(item, app)
         } catch (e: PackageManager.NameNotFoundException) {
-            if (item.title != null) {
-                val fallbackApp = AppInfo(
-                    label = item.title,
-                    packageName = pkg,
-                    activityName = cls,
-                    icon = pm.defaultActivityIcon,
-                    isSystem = false
-                )
-                WorkspaceResolvedItem(item, fallbackApp)
-            } else null
+            val title = item.title ?: "Shortcut"
+            val fallbackApp = AppInfo(
+                label = title,
+                packageName = pkg,
+                activityName = cls,
+                icon = pm.defaultActivityIcon,
+                isSystem = false,
+                intentUri = item.intentUri
+            )
+            WorkspaceResolvedItem(item, fallbackApp)
         }
     }
 
