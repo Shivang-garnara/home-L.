@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup"
+    android:orientation="vertical"
+    android:padding="@dimen/_16sdp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/drawer_tab_bar_placement"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_15ssp" />
+
+    <!-- Tab type Card -->
+    <RelativeLayout
+        android:id="@+id/rowTabType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_14sdp"
+        android:background="@drawable/bg_ls_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingStart="@dimen/_13sdp"
+        android:paddingTop="@dimen/_11sdp"
+        android:paddingEnd="@dimen/_13sdp"
+        android:paddingBottom="@dimen/_11sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/_12sdp"
+            android:layout_toStartOf="@id/tvTabTypeValue"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/drawer_tab_type"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
+
+        <TextView
+            android:id="@+id/tvTabTypeValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/bg_setup_search_dropdown"
+            android:drawablePadding="@dimen/_5sdp"
+            android:fontFamily="@font/poppins_regular"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="@dimen/_10sdp"
+            android:paddingTop="@dimen/_6sdp"
+            android:paddingEnd="@dimen/_10sdp"
+            android:paddingBottom="@dimen/_6sdp"
+            android:text="@string/drawer_tab_type_classic"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_11ssp"
+            app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
+    </RelativeLayout>
+
+    <!-- Isolate tabs Card -->
+    <RelativeLayout
+        android:id="@+id/rowIsolateTabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:background="@drawable/bg_ls_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingStart="@dimen/_13sdp"
+        android:paddingTop="@dimen/_11sdp"
+        android:paddingEnd="@dimen/_13sdp"
+        android:paddingBottom="@dimen/_11sdp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/_12sdp"
+            android:layout_toStartOf="@id/cbIsolateTabs"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_medium"
+                android:includeFontPadding="false"
+                android:text="@string/drawer_isolate_tabs"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_13ssp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_3sdp"
+                android:fontFamily="@font/poppins_medium"
+                android:includeFontPadding="false"
+                android:lineSpacingExtra="@dimen/_2sdp"
+                android:text="@string/drawer_isolate_tabs_desc"
+                android:textColor="@color/setup_text_secondary"
+                android:textSize="@dimen/_10ssp" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbIsolateTabs"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/btn_checkbox_cyan"
+            android:button="@null"
+            android:checked="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+    </RelativeLayout>
+
+    <!-- Menu action icons Section -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_14sdp"
+        android:fontFamily="@font/poppins_medium"
+        android:includeFontPadding="false"
+        android:text="@string/drawer_menu_action_icons"
+        android:textColor="#06B6D4"
+        android:textSize="@dimen/_11ssp" />
+
+    <!-- Search -->
+    <RelativeLayout
+        android:id="@+id/rowTabActionSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingTop="@dimen/_6sdp"
+        android:paddingBottom="@dimen/_6sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/drawer_action_search"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
+
+        <CheckBox
+            android:id="@+id/cbTabActionSearch"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/btn_checkbox_cyan"
+            android:button="@null"
+            android:checked="true"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+    </RelativeLayout>
+
+    <!-- Play store -->
+    <RelativeLayout
+        android:id="@+id/rowTabActionPlayStore"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingTop="@dimen/_6sdp"
+        android:paddingBottom="@dimen/_6sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/drawer_action_play_store"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
+
+        <CheckBox
+            android:id="@+id/cbTabActionPlayStore"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/btn_checkbox_cyan"
+            android:button="@null"
+            android:checked="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+    </RelativeLayout>
+
+    <!-- Menu -->
+    <RelativeLayout
+        android:id="@+id/rowTabActionMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingTop="@dimen/_6sdp"
+        android:paddingBottom="@dimen/_6sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
+            android:text="@string/drawer_action_menu"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
+
+        <CheckBox
+            android:id="@+id/cbTabActionMenu"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/btn_checkbox_cyan"
+            android:button="@null"
+            android:checked="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+    </RelativeLayout>
+
+</LinearLayout>

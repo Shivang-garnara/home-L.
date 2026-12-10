@@ -831,10 +831,13 @@
 
                 <!-- Palette Row -->
                 <LinearLayout
+                    android:id="@+id/cardStylePalette"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_48sdp"
+                    android:layout_height="68dp"
+                    android:background="@drawable/bg_dark_card_12"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
 
                     <TextView
                         android:id="@+id/tvStylePaletteLabel"
@@ -871,56 +874,181 @@
                         <ImageView
                             android:layout_width="@dimen/_20sdp"
                             android:layout_height="@dimen/_20sdp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_palette_quadrant" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Mode Row -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_48sdp"
-                    android:layout_marginTop="@dimen/_6sdp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvStyleModeLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/poppins_medium"
-                        android:text="Mode"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_13ssp" />
-
-                    <LinearLayout
-                        android:id="@+id/btnStyleMode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/_34sdp"
-                        android:background="@drawable/bg_setup_search_dropdown"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="@dimen/_12sdp"
-                        android:paddingEnd="@dimen/_10sdp">
-
-                        <TextView
-                            android:id="@+id/tvStyleModeValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
                             android:layout_marginEnd="@dimen/_6sdp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:text="Follow system"
-                            android:textColor="@color/white"
-                            android:textSize="@dimen/_12ssp" />
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ls_look_feel" />
 
                         <ImageView
                             android:layout_width="@dimen/_10sdp"
                             android:layout_height="@dimen/_10sdp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_setup_dropdown_chevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mode Card -->
+                <LinearLayout
+                    android:id="@+id/cardStyleMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_dark_card_12"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="37dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvStyleModeLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_medium"
+                            android:text="Mode"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_13ssp" />
+
+                        <LinearLayout
+                            android:id="@+id/btnStyleMode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/_34sdp"
+                            android:background="@drawable/bg_setup_search_dropdown"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="@dimen/_12sdp"
+                            android:paddingEnd="@dimen/_10sdp">
+
+                            <TextView
+                                android:id="@+id/tvStyleModeValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_6sdp"
+                                android:fontFamily="@font/poppins_regular"
+                                android:text="Follow system"
+                                android:textColor="@color/white"
+                                android:textSize="@dimen/_12ssp" />
+
+                            <ImageView
+                                android:layout_width="@dimen/_10sdp"
+                                android:layout_height="@dimen/_10sdp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_setup_dropdown_chevron"
+                                app:tint="@color/white" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutModeAutoLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="14dp"
+                            android:background="#2B2D36" />
+
+                        <LinearLayout
+                            android:id="@+id/rowLocationEnhancement"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvLocationEnhancementTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/poppins_medium"
+                                    android:text="Location enhancement"
+                                    android:textColor="@color/white"
+                                    android:textSize="16sp" />
+
+                                <TextView
+                                    android:id="@+id/tvLocationEnhancementDesc"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/poppins_medium"
+                                    android:text="Get precise sunrise and sunset times based on your location."
+                                    android:textColor="#AEAEAE"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/switchLocationEnhancement"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutModeSchedule"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="14dp"
+                            android:background="#2B2D36" />
+
+                        <LinearLayout
+                            android:id="@+id/rowScheduleSummary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvScheduleTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/poppins_medium"
+                                android:text="Schedule"
+                                android:textColor="@color/white"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/tvScheduleDay"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/poppins_medium"
+                                android:text="Day:  6:00 AM"
+                                android:textColor="#AEAEAE"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvScheduleNight"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/poppins_medium"
+                                android:text="Night:  10:00 PM"
+                                android:textColor="#AEAEAE"
+                                android:textSize="12sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -931,13 +1059,15 @@
                     android:layout_height="@dimen/_1sdp"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
-                    android:background="@color/ls_card_stroke" />
+                    android:background="@color/ls_card_stroke"
+                    android:visibility="gone" />
 
                 <!-- Per-Surface Style Rows -->
                 <LinearLayout
                     android:id="@+id/containerSurfaceStyles"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical" />
 
             </LinearLayout>

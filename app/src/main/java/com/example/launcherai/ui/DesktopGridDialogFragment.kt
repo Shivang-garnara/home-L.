@@ -239,7 +239,7 @@ class DesktopGridDialogFragment : DialogFragment() {
         btnColsPlus.setColorFilter(stepperTint)
         btnColsMinus.setColorFilter(stepperTint)
 
-        btnSubgridInfo.setColorFilter(resolved.textPrimary)
+        btnSubgridInfo.setColorFilter(resolved.accent)
         cbSubgrid.background = SettingsCardStyleHelper.createCheckboxDrawable(requireContext(), resolved)
 
         val btnRadius = 12f * density

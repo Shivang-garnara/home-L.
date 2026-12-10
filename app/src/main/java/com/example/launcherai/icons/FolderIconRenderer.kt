@@ -98,17 +98,27 @@ object FolderIconRenderer {
         val canvas = Canvas(bitmap)
         val density = context.resources.displayMetrics.density
 
-        // Resolve active shape
-        val effectiveShape = if (shape.equals(SHAPE_SYSTEM, ignoreCase = true)) {
-            val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-            prefs.getString("key_icon_shape", SHAPE_ROUND) ?: SHAPE_ROUND
+        // Resolve active shape (Adaptive uses the rounded square shape shown in gridBackgroundShapes)
+        val effectiveShape = if (shape.equals(SHAPE_SYSTEM, ignoreCase = true) ||
+            shape.equals("Adaptive", ignoreCase = true)
+        ) {
+            SHAPE_ROUNDED_SQUARE
         } else {
             shape
         }
 
-        val shapePath: Path? = if (effectiveShape.equals(SHAPE_PLATFORM, ignoreCase = true) ||
-            effectiveShape.equals("None", ignoreCase = true)
-        ) {
+        val isPlatform = effectiveShape.equals(SHAPE_PLATFORM, ignoreCase = true)
+        val platformPath: Path? = if (isPlatform) {
+            Path().apply {
+                moveTo(size * 0.22f, size * 0.62f)
+                lineTo(size * 0.78f, size * 0.62f)
+                lineTo(size * 0.92f, size * 0.94f)
+                lineTo(size * 0.08f, size * 0.94f)
+                close()
+            }
+        } else null
+
+        val shapePath: Path? = if (isPlatform || effectiveShape.equals("None", ignoreCase = true)) {
             null
         } else {
             IconShapeMasker.createShapePath(effectiveShape, size.toFloat())
@@ -124,14 +134,8 @@ object FolderIconRenderer {
             }
             if (shapePath != null) {
                 canvas.drawPath(shapePath, fillPaint)
-            } else if (effectiveShape.equals(SHAPE_PLATFORM, ignoreCase = true)) {
-                val platRect = android.graphics.RectF(
-                    size * 0.08f,
-                    size * 0.64f,
-                    size * 0.92f,
-                    size * 0.94f
-                )
-                canvas.drawOval(platRect, fillPaint)
+            } else if (platformPath != null) {
+                canvas.drawPath(platformPath, fillPaint)
             } else {
                 canvas.drawRect(0f, 0f, size.toFloat(), size.toFloat(), fillPaint)
             }
@@ -158,7 +162,8 @@ object FolderIconRenderer {
         canvas.restoreToCount(saveCount)
 
         // Pass 4: Draw Outline Stroke (if enabled)
-        if (outline && shapePath != null) {
+        val outlinePath = shapePath ?: platformPath
+        if (outline && outlinePath != null) {
             val isDark = ColorUtils.calculateLuminance(bgColor) < 0.5
             val strokeColor = if (isDark) 0x33FFFFFF else 0x33000000
             val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -166,7 +171,7 @@ object FolderIconRenderer {
                 style = Paint.Style.STROKE
                 strokeWidth = (1.5f * density).coerceAtLeast(1f)
             }
-            canvas.drawPath(shapePath, strokePaint)
+            canvas.drawPath(outlinePath, strokePaint)
         }
 
         return BitmapDrawable(context.resources, bitmap)
@@ -179,15 +184,16 @@ object FolderIconRenderer {
         val count = min(4, children.size)
         if (count == 0) return
 
-        val iconScale = 0.40f
-        val itemSize = (size * iconScale).toInt()
-        val padding = ((size - 2 * itemSize) / 3f)
+        val inset = size * 0.14f
+        val avail = size - inset * 2f
+        val gap = size * 0.06f
+        val itemSize = ((avail - gap) / 2f).toInt().coerceAtLeast(1)
 
         for (i in 0 until count) {
             val col = i % 2
             val row = i / 2
-            val left = (padding + col * (itemSize + padding)).toInt()
-            val top = (padding + row * (itemSize + padding)).toInt()
+            val left = (inset + col * (itemSize + gap)).toInt()
+            val top = (inset + row * (itemSize + gap)).toInt()
             val drawable = children[i]
             drawable.bounds = Rect(left, top, left + itemSize, top + itemSize)
             drawable.draw(canvas)
@@ -201,15 +207,16 @@ object FolderIconRenderer {
         val count = min(9, children.size)
         if (count == 0) return
 
-        val iconScale = 0.25f
-        val itemSize = (size * iconScale).toInt()
-        val padding = ((size - 3 * itemSize) / 4f)
+        val inset = size * 0.14f
+        val avail = size - inset * 2f
+        val gap = size * 0.04f
+        val itemSize = ((avail - gap * 2f) / 3f).toInt().coerceAtLeast(1)
 
         for (i in 0 until count) {
             val col = i % 3
             val row = i / 3
-            val left = (padding + col * (itemSize + padding)).toInt()
-            val top = (padding + row * (itemSize + padding)).toInt()
+            val left = (inset + col * (itemSize + gap)).toInt()
+            val top = (inset + row * (itemSize + gap)).toInt()
             val drawable = children[i]
             drawable.bounds = Rect(left, top, left + itemSize, top + itemSize)
             drawable.draw(canvas)

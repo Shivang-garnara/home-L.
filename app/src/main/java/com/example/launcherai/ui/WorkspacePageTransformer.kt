@@ -15,6 +15,7 @@ class WorkspacePageTransformer(
 ) : ViewPager2.PageTransformer {
 
     enum class Effect(val displayName: String) {
+        NONE("None"),
         SIMPLE("Simple"),
         CUBE("Cube"),
         CARD_STACK("Card stack"),
@@ -46,7 +47,7 @@ class WorkspacePageTransformer(
         }
 
         when (effect) {
-            Effect.SIMPLE -> {
+            Effect.NONE, Effect.SIMPLE -> {
                 resetTransforms(view)
             }
 

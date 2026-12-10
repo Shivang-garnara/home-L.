@@ -1,65 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardDrawerGroup"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="12dp"
+    android:layout_marginBottom="@dimen/_11sdp"
+    android:background="@drawable/bg_ls_card"
     android:clickable="true"
     android:focusable="true"
-    android:background="?attr/selectableItemBackground">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/_13sdp"
+    android:paddingTop="@dimen/_12sdp"
+    android:paddingEnd="@dimen/_10sdp"
+    android:paddingBottom="@dimen/_12sdp">
 
     <ImageView
         android:id="@+id/ivGroupFolderIcon"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:contentDescription="Folder preview"
+        android:layout_width="@dimen/_38sdp"
+        android:layout_height="@dimen/_38sdp"
+        android:contentDescription="@null"
         android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_12sdp"
+        android:layout_marginEnd="@dimen/_8sdp"
         android:layout_weight="1"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="8dp"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/tvGroupTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/nova_text_brown_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:ellipsize="end"
+            android:fontFamily="@font/poppins_medium"
+            android:includeFontPadding="false"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp" />
 
         <TextView
             android:id="@+id/tvGroupSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/nova_text_brown_secondary"
-            android:textSize="13sp"
+            android:layout_marginTop="@dimen/_3sdp"
+            android:ellipsize="end"
+            android:fontFamily="@font/poppins_regular"
+            android:includeFontPadding="false"
             android:maxLines="2"
-            android:ellipsize="end" />
-
+            android:textColor="#AEAEAE"
+            android:textSize="@dimen/_10ssp" />
     </LinearLayout>
 
-    <TextView
+    <ImageView
         android:id="@+id/btnGroupMenu"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:gravity="center"
-        android:text="⋮"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/nova_text_brown_secondary"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Folder options" />
+        android:contentDescription="@string/drawer_action_menu"
+        android:padding="@dimen/_4sdp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_more_vert_white"
+        app:tint="@color/white" />
 
 </LinearLayout>

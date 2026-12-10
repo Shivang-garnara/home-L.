@@ -142,26 +142,21 @@ object SettingsCardStyleHelper {
     }
 
     fun createCheckboxDrawable(context: Context, resolved: ResolvedStyle): Drawable? {
-        val defaultCyan = ContextCompat.getColor(context, R.color.accent_cyan)
-        if (!resolved.isLight && resolved.accent == defaultCyan) {
-            return ContextCompat.getDrawable(context, R.drawable.btn_checkbox_cyan)?.mutate()
-        }
         val res = context.resources
         val cornerRadius = res.getDimension(com.intuit.sdp.R.dimen._4sdp)
         val strokeWidth = res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp)
-        val checkedFill = if (resolved.isLight) {
-            ColorUtils.setAlphaComponent(resolved.accent, 28)
-        } else {
-            ContextCompat.getColor(context, R.color.setup_dropdown_bg)
-        }
+        val accent = resolved.accent
+
+        // Checked state: Dark translucent fill of selected accent + stroke of selected accent + checkmark of selected accent
+        val checkedFill = ColorUtils.setAlphaComponent(accent, 35)
         val checkedBox = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             this.cornerRadius = cornerRadius
             setColor(checkedFill)
-            setStroke(strokeWidth, resolved.accent)
+            setStroke(strokeWidth, accent)
         }
         val checkIcon = ContextCompat.getDrawable(context, R.drawable.ic_setup_check_cyan)?.mutate()?.also {
-            DrawableCompat.setTint(it, resolved.accent)
+            DrawableCompat.setTint(it, accent)
         }
         val checkedLayer = if (checkIcon != null) {
             LayerDrawable(arrayOf(checkedBox, checkIcon)).apply {
@@ -170,6 +165,8 @@ object SettingsCardStyleHelper {
         } else {
             checkedBox
         }
+
+        // Unchecked state: Transparent background + stroke of unchecked gray
         val uncheckedStroke = if (resolved.isLight) {
             ColorUtils.setAlphaComponent(resolved.textPrimary, 95)
         } else {
@@ -181,6 +178,7 @@ object SettingsCardStyleHelper {
             setColor(Color.TRANSPARENT)
             setStroke(strokeWidth, uncheckedStroke)
         }
+
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_checked), checkedLayer)
             addState(intArrayOf(), uncheckedBox)
@@ -204,6 +202,52 @@ object SettingsCardStyleHelper {
             cornerRadius = res.getDimension(com.intuit.sdp.R.dimen._7sdp)
             setColor(pillFill)
             setStroke(res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp), pillStroke)
+        }
+    }
+
+    fun applyDialogTheme(root: android.view.View, context: Context) {
+        val resolved = resolve(context)
+        if (resolved.isDefaultDark && !resolved.hasCustomText && !resolved.hasCustomAccent) return
+        val res = context.resources
+        root.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = res.getDimension(com.intuit.sdp.R.dimen._16sdp)
+            setColor(resolved.cardFill)
+            setStroke(res.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp), resolved.cardStroke)
+        }
+        applyDialogThemeRecursive(root, resolved, res.getDimension(com.intuit.ssp.R.dimen._11ssp))
+    }
+
+    private fun applyDialogThemeRecursive(
+        view: android.view.View,
+        resolved: ResolvedStyle,
+        subtitleThresholdPx: Float
+    ) {
+        when (view) {
+            is android.widget.CompoundButton -> {
+                view.setTextColor(resolved.textPrimary)
+                view.buttonTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+            }
+            is android.widget.SeekBar -> {
+                view.progressTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+                view.thumbTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
+            }
+            is android.widget.Button -> {
+                view.setTextColor(resolved.textPrimary)
+            }
+            is android.widget.TextView -> {
+                val color = if (view.textSize <= subtitleThresholdPx) {
+                    resolved.textSecondary
+                } else {
+                    resolved.textPrimary
+                }
+                view.setTextColor(color)
+            }
+        }
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                applyDialogThemeRecursive(view.getChildAt(i), resolved, subtitleThresholdPx)
+            }
         }
     }
 }

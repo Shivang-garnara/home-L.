@@ -1,206 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_dialog_default_launcher"
-    android:orientation="vertical"
-    android:padding="20dp">
+    app:cardBackgroundColor="#1B1E27"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#2B2D36"
+    app:strokeWidth="1dp">
 
-    <!-- Header layout with Title and Close button -->
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <TextView
-            android:id="@+id/tvDialogTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter_semibold"
-            android:gravity="center"
-            android:layout_centerHorizontal="true"
-            android:text="@string/set_as_default_launcher_title"
-            android:textColor="@color/white"
-            android:layout_marginHorizontal="@dimen/_35sdp"
-            android:textSize="@dimen/_15ssp" />
-
-        <ImageView
-            android:id="@+id/btnCloseDialog"
-            android:layout_width="@dimen/_25sdp"
-            android:layout_height="@dimen/_25sdp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:clickable="true"
-            android:contentDescription="@null"
-            android:focusable="true"
-            android:src="@drawable/ic_close"
-            app:tint="@color/white" />
-    </RelativeLayout>
-
-    <!-- Options Container -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <!-- Item 1: Placeholder Other App -->
-        <RelativeLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/_12sdp"
-            android:background="@drawable/bg_default_launcher_item_normal"
-            android:padding="@dimen/_10sdp">
-
-            <View
-                android:id="@+id/iconPlaceholder1"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:background="@drawable/bg_placeholder_rounded" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="14dp"
-                android:layout_toEndOf="@id/iconPlaceholder1"
-                android:orientation="vertical">
-
-                <View
-                    android:layout_width="100dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/bg_placeholder_line" />
-
-                <View
-                    android:layout_width="140dp"
-                    android:layout_height="10dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_placeholder_line_subtle" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_radio_unselected" />
-        </RelativeLayout>
-
-        <!-- Item 2: LauncherAI App (Selected) -->
-        <RelativeLayout
-            android:id="@+id/itemLauncherSelected"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_default_launcher_item_selected"
-            android:clickable="true"
-            android:focusable="true"
-            android:padding="@dimen/_12sdp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAppIcon"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                app:cardBackgroundColor="#06B6D4"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    android:src="@mipmap/ic_launcher" />
-            </com.google.android.material.card.MaterialCardView>
+            android:layout_height="wrap_content">
 
             <TextView
-                android:id="@+id/tvAppName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="14dp"
-                android:layout_toStartOf="@+id/ivRadioSelected"
-                android:layout_toEndOf="@id/cardAppIcon"
-                android:fontFamily="@font/inter_semibold"
-                android:includeFontPadding="false"
-                android:text="@string/app_name"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_14ssp" />
+                android:layout_gravity="center"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/poppins_medium"
+                android:gravity="center"
+                android:text="Set as Default Launcher?"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-            <ImageView
-                android:id="@+id/ivRadioSelected"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_radio_selected_cyan" />
-        </RelativeLayout>
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_circle_outline_28"
+                android:contentDescription="Close"
+                android:padding="7dp"
+                android:src="@drawable/ic_close_x"
+                app:tint="#AEAEAE" />
+        </FrameLayout>
 
-        <!-- Item 3: Placeholder Other App -->
-        <RelativeLayout
+        <!-- Placeholder Row 1 -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:background="@drawable/bg_default_launcher_item_normal"
-            android:padding="12dp">
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_dark_card_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
 
             <View
-                android:id="@+id/iconPlaceholder3"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:background="@drawable/bg_placeholder_rounded" />
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+
+                android:background="@drawable/bg_skeleton_square" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="14dp"
-                android:layout_toEndOf="@id/iconPlaceholder3"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <View
-                    android:layout_width="100dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/bg_placeholder_line" />
+                    android:layout_width="96dp"
+                    android:layout_height="10dp"
+                    android:background="@drawable/bg_skeleton_bar" />
 
                 <View
                     android:layout_width="140dp"
-                    android:layout_height="10dp"
+                    android:layout_height="8dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_placeholder_line_subtle" />
+                    android:background="@drawable/bg_skeleton_bar" />
             </LinearLayout>
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_radio_unselected" />
-        </RelativeLayout>
+                android:id="@+id/ivRadioTop"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <!-- Active App Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_dark_card_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_lf_app_now"
+                android:padding="@dimen/_2sdp"
+                android:background="@drawable/bg_app"/>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/poppins_medium"
+                android:text="@string/app_name"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <ImageView
+                android:id="@+id/ivRadioApp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <!-- Placeholder Row 3 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_dark_card_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <View
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_skeleton_square" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="96dp"
+                    android:layout_height="10dp"
+                    android:background="@drawable/bg_skeleton_bar" />
+
+                <View
+                    android:layout_width="140dp"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_skeleton_bar" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivRadioBottom"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSetAsDefault"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/poppins_medium"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Set As Default"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            app:backgroundTint="#06B6D4"
+            app:cornerRadius="12dp" />
     </LinearLayout>
-
-    <!-- Set As Default Action Button -->
-    <TextView
-        android:id="@+id/btnSetAsDefault"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_45sdp"
-        android:background="@drawable/bg_btn"
-        android:clickable="true"
-        android:focusable="true"
-        android:fontFamily="@font/inter_semibold"
-        android:gravity="center"
-        android:text="@string/set_as_default"
-        android:textColor="@color/white"
-        android:textSize="@dimen/_14ssp" />
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

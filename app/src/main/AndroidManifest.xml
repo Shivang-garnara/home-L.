@@ -112,6 +112,11 @@
             android:exported="false"
             android:label="Feed page" />
 
+        <activity
+            android:name=".ui.SelectLanguageActivity"
+            android:exported="false"
+            android:label="Select Language" />
+
         <!-- Home Screen Settings Activity -->
         <activity
             android:name=".ui.HomeScreenSettingsActivity"
@@ -124,7 +129,7 @@
             android:name=".ui.AppDrawerSettingsActivity"
             android:exported="true"
             android:label="App drawer"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Drawer Groups (App Drawer Folders) Activity -->
         <activity
@@ -159,9 +164,9 @@
         <activity
             android:name=".ui.FolderSettingsActivity"
             android:exported="true"
-            android:label="Folders"
+            android:label="My Folders"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Folder Icon Appearance Sub-Screen -->
         <activity
@@ -169,23 +174,35 @@
             android:exported="false"
             android:label="Folder icon appearance"
             android:parentActivityName=".ui.FolderSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Look & Feel Settings Activity -->
         <activity
             android:name=".ui.LookFeelSettingsActivity"
             android:exported="true"
-            android:label="Look &amp; feel"
+            android:label="@string/look_feel_title"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
+        <activity
+            android:name=".ui.IconStyleActivity"
+            android:exported="false"
+            android:label="@string/icon_style_title"
+            android:parentActivityName=".ui.LookFeelSettingsActivity"
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Dedicated Search Settings Activity -->
         <activity
             android:name=".ui.SearchSettingsActivity"
             android:exported="true"
-            android:label="Search"
+            android:label="@string/search_settings_title"
             android:parentActivityName=".ui.LauncherSettingsActivity"
-            android:theme="@style/Theme.NovaLight" />
+            android:theme="@style/Theme.NovaDark" />
+        <activity
+            android:name=".ui.SearchMoreProvidersActivity"
+            android:exported="false"
+            android:label="@string/search_more_providers_screen_title"
+            android:parentActivityName=".ui.SearchSettingsActivity"
+            android:theme="@style/Theme.NovaDark" />
 
         <!-- Dedicated Desktop / Drawer / Nova Now Search Bar Customization Activity -->
         <activity

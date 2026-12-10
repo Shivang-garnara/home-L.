@@ -99,17 +99,48 @@ object AppManager {
 
     fun launchApp(context: Context, app: AppInfo, sourceView: View? = null) {
         try {
-            val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            } ?: Intent().apply {
-                setClassName(app.packageName, app.activityName)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            val optsBundle = buildLaunchOptions(context, sourceView)
-            if (optsBundle != null) {
-                context.startActivity(intent, optsBundle)
+            val intent = if (!app.intentUri.isNullOrBlank()) {
+                try {
+                    Intent.parseUri(app.intentUri, Intent.URI_INTENT_SCHEME).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                } catch (_: Exception) {
+                    try {
+                        Intent.parseUri(app.intentUri, 0).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            } else null
+
+            val finalIntent = intent ?: if (app.packageName.isNotBlank()) {
+                val launchIntent = context.packageManager.getLaunchIntentForPackage(app.packageName)?.apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (launchIntent != null && app.activityName.isNotBlank()) {
+                    launchIntent.setClassName(app.packageName, app.activityName)
+                }
+                launchIntent ?: Intent().apply {
+                    if (app.packageName.isNotBlank() && app.activityName.isNotBlank()) {
+                        setClassName(app.packageName, app.activityName)
+                    } else if (app.packageName.isNotBlank()) {
+                        setPackage(app.packageName)
+                    }
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            } else null
+
+            if (finalIntent != null) {
+                val optsBundle = buildLaunchOptions(context, sourceView)
+                if (optsBundle != null) {
+                    context.startActivity(finalIntent, optsBundle)
+                } else {
+                    context.startActivity(finalIntent)
+                }
             } else {
-                context.startActivity(intent)
+                Toast.makeText(context, "Cannot launch ${app.label}", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
             Toast.makeText(context, "Cannot launch ${app.label}: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -132,7 +163,7 @@ object AppManager {
             }
             "slide up" -> ActivityOptions.makeCustomAnimation(context, R.anim.slide_up_in, R.anim.slide_up_out).toBundle()
             "blink" -> ActivityOptions.makeCustomAnimation(context, R.anim.blink_enter, R.anim.blink_exit).toBundle()
-            "system default" -> {
+            "system", "system default", "adaptive icon", "circle", "reveal" -> {
                 if (sourceView != null && sourceView.width > 0 && sourceView.height > 0) {
                     ActivityOptions.makeClipRevealAnimation(sourceView, 0, 0, sourceView.width, sourceView.height).toBundle()
                 } else null

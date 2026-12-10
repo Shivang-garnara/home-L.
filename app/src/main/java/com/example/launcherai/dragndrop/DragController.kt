@@ -41,10 +41,21 @@ class DragController(
         val previewBitmap: android.graphics.Bitmap
     )
 
+    data class PendingShortcutDrag(
+        val label: String,
+        val previewBitmap: android.graphics.Bitmap,
+        val resolveInfo: android.content.pm.ResolveInfo? = null,
+        val builtInAction: com.example.launcherai.widgets.WidgetPickerDialog.BuiltInAction? = null
+    )
+
     var pendingWidget: PendingWidgetDrag? = null
         private set
 
+    var pendingShortcut: PendingShortcutDrag? = null
+        private set
+
     var onPendingWidgetDropped: ((providerInfo: android.appwidget.AppWidgetProviderInfo, screenId: Int, cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit)? = null
+    var onPendingShortcutDropped: ((pending: PendingShortcutDrag, screenId: Int, cellX: Int, cellY: Int) -> Unit)? = null
     var onDragEnded: ((item: WorkspaceResolvedItem?, hitTarget: DropTargetType?) -> Unit)? = null
 
     var onItemRemovedListener: ((WorkspaceResolvedItem) -> Unit)? = null
@@ -190,6 +201,36 @@ class DragController(
         if (isDragging) return
         isDragging = true
         pendingWidget = PendingWidgetDrag(providerInfo, spanX, spanY, label, previewBitmap)
+        draggedItem = null
+        sourceView = null
+
+        val regX = previewBitmap.width / 2
+        val regY = previewBitmap.height / 2
+        dragRegistrationX = regX
+        dragRegistrationY = regY
+
+        val dv = DragView(context, previewBitmap, regX, regY)
+        dragView = dv
+
+        val lp = FrameLayout.LayoutParams(previewBitmap.width, previewBitmap.height)
+        dragLayer?.addView(dv, lp)
+        dv.move(touchX, touchY)
+
+        dropTargetBar?.visibility = View.GONE
+    }
+
+    fun startPendingShortcutDrag(
+        label: String,
+        previewBitmap: android.graphics.Bitmap,
+        builtInAction: com.example.launcherai.widgets.WidgetPickerDialog.BuiltInAction? = null,
+        resolveInfo: android.content.pm.ResolveInfo? = null,
+        touchX: Float,
+        touchY: Float
+    ) {
+        if (isDragging) return
+        isDragging = true
+        pendingShortcut = PendingShortcutDrag(label, previewBitmap, resolveInfo, builtInAction)
+        pendingWidget = null
         draggedItem = null
         sourceView = null
 
@@ -374,7 +415,9 @@ class DragController(
                     val targetEntity = targetChildView?.tag as? WorkspaceItemEntity
 
                     if (targetEntity != null && targetEntity.id != item.entity.id) {
-                        if (targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP && item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP) {
+                        val isAppOrShortcut = item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP || item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_SHORTCUT
+                        val targetIsAppOrShortcut = targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP || targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_SHORTCUT
+                        if (targetIsAppOrShortcut && isAppOrShortcut) {
                             val inferredTitle = inferFolderTitle(targetEntity, item)
                             viewModel?.createFolder(
                                 existingItem = targetEntity,
@@ -448,6 +491,32 @@ class DragController(
                     Toast.makeText(context, "No space on page for ${pending.label}", Toast.LENGTH_SHORT).show()
                 }
             }
+        } else if (pendingShortcut != null && ws != null) {
+            val pending = pendingShortcut!!
+            val curScreenId = ws.getCurrentPageScreenId()
+            val cellLayout = ws.getActiveCellLayout()
+            if (cellLayout != null) {
+                val loc = IntArray(2)
+                cellLayout.getLocationOnScreen(loc)
+                val localX = touchX - loc[0]
+                val localY = touchY - loc[1]
+
+                val targetCell = estimateDropCell(localX, localY, 1, 1, cellLayout)
+                val targetCellX = targetCell[0]
+                val targetCellY = targetCell[1]
+
+                val finalCell = if (cellLayout.isCellEmpty(targetCellX, targetCellY, 1, 1)) {
+                    intArrayOf(targetCellX, targetCellY)
+                } else {
+                    cellLayout.findVacantCell(1, 1)
+                }
+
+                if (finalCell != null) {
+                    onPendingShortcutDropped?.invoke(pending, curScreenId, finalCell[0], finalCell[1])
+                } else {
+                    Toast.makeText(context, "No space on page for ${pending.label}", Toast.LENGTH_SHORT).show()
+                }
+            }
         } else if (item != null && ws != null) {
             val curScreenId = ws.getCurrentPageScreenId()
             val cellLayout = ws.getActiveCellLayout()
@@ -471,11 +540,13 @@ class DragController(
                 val targetChildView = cellLayout.getChildAtCell(targetCellX, targetCellY)
                 val targetEntity = targetChildView?.tag as? WorkspaceItemEntity
 
-                if (!isSelfOrigin && targetEntity != null && targetEntity.id != item.entity.id &&
-                    item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP) {
-                    // Dropped onto another workspace item (Apps only)
-                    if (targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP) {
-                        // Create a new folder containing both apps (inferring category title when both match)
+                val isAppOrShortcut = item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP || item.entity.itemType == WorkspaceItemEntity.ITEM_TYPE_SHORTCUT
+                val targetIsAppOrShortcut = targetEntity != null && (targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_APP || targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_SHORTCUT)
+
+                if (!isSelfOrigin && targetEntity != null && targetEntity.id != item.entity.id && isAppOrShortcut) {
+                    // Dropped onto another workspace item (Apps/Shortcuts)
+                    if (targetIsAppOrShortcut) {
+                        // Create a new folder containing both items
                         val inferredTitle = inferFolderTitle(targetEntity, item)
                         viewModel?.createFolder(
                             existingItem = targetEntity,
@@ -607,6 +678,7 @@ class DragController(
         sourceView = null
         draggedItem = null
         pendingWidget = null
+        pendingShortcut = null
         dragRegistrationX = 0
         dragRegistrationY = 0
 

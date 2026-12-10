@@ -25,6 +25,7 @@ class PageIndicatorView @JvmOverloads constructor(
 
     enum class Style {
         DOTS,
+        SCALE_DOTS,
         LINE,
         NONE;
 
@@ -105,7 +106,7 @@ class PageIndicatorView @JvmOverloads constructor(
         }
 
         val desiredWidth = when (currentStyle) {
-            Style.DOTS -> ((pageCount - 1) * dotSpacing + activeDotRadius * 4).toInt() + paddingLeft + paddingRight
+            Style.DOTS, Style.SCALE_DOTS -> ((pageCount - 1) * dotSpacing + activeDotRadius * 4).toInt() + paddingLeft + paddingRight
             Style.LINE -> (lineTrackWidth + dpToPx(16f)).toInt() + paddingLeft + paddingRight
             Style.NONE -> 0
         }
@@ -122,13 +123,14 @@ class PageIndicatorView @JvmOverloads constructor(
         if (currentStyle == Style.NONE || pageCount <= 1) return
 
         when (currentStyle) {
-            Style.DOTS -> drawDots(canvas)
+            Style.DOTS -> drawDots(canvas, scaleActive = false)
+            Style.SCALE_DOTS -> drawDots(canvas, scaleActive = true)
             Style.LINE -> drawLine(canvas)
             Style.NONE -> { /* no-op */ }
         }
     }
 
-    private fun drawDots(canvas: Canvas) {
+    private fun drawDots(canvas: Canvas, scaleActive: Boolean) {
         val totalWidth = (pageCount - 1) * dotSpacing
         val startX = (width - totalWidth) / 2f
         val centerY = height / 2f
@@ -141,7 +143,8 @@ class PageIndicatorView @JvmOverloads constructor(
 
         // Draw sliding active indicator dot
         val activeCx = startX + (activePosition + positionOffset) * dotSpacing
-        canvas.drawCircle(activeCx, centerY, activeDotRadius, activePaint)
+        val activeR = if (scaleActive) activeDotRadius else dotRadius
+        canvas.drawCircle(activeCx, centerY, activeR, activePaint)
     }
 
     private fun drawLine(canvas: Canvas) {

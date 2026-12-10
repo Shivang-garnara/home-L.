@@ -1,12 +1,17 @@
 package com.example.launcherai.ui
 
 import android.content.Context
+import android.content.DialogInterface
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -33,12 +38,29 @@ class MoreShapesDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        val width = (resources.displayMetrics.widthPixels * 0.92).toInt()
-        dialog?.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val width = (resources.displayMetrics.widthPixels * 0.88).toInt()
+        dialog?.window?.apply {
+            setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            activity?.window?.decorView?.setRenderEffect(
+                RenderEffect.createBlurEffect(12f, 12f, Shader.TileMode.CLAMP)
+            )
+        }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            activity?.window?.decorView?.setRenderEffect(null)
+        }
+        super.onDismiss(dialog)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        SettingsCardStyleHelper.applyDialogTheme(view, requireContext())
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         val prefKey = arguments?.getString(ARG_PREF_KEY) ?: "key_icon_shape"
@@ -46,10 +68,10 @@ class MoreShapesDialogFragment : DialogFragment() {
         val prefs = requireContext().getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val currentShape = prefs.getString(prefKey, defaultShape) ?: defaultShape
 
-        val activeColor = ContextCompat.getColor(requireContext(), R.color.nova_accent_orange)
-        val inactiveColor = Color.parseColor("#555555")
+        val activeColor = ContextCompat.getColor(requireContext(), R.color.accent_cyan)
+        val inactiveColor = ContextCompat.getColor(requireContext(), R.color.setup_text_secondary)
         val activeTextColor = activeColor
-        val inactiveTextColor = Color.parseColor("#231A24")
+        val inactiveTextColor = ContextCompat.getColor(requireContext(), R.color.white)
         val density = resources.displayMetrics.density
         val iconSizePx = (44 * density).toInt()
 

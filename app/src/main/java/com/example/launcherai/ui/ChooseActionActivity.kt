@@ -74,15 +74,22 @@ class ChooseActionActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaLight)
+        setTheme(R.style.Theme_NovaDark)
         super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = true, transparentBars = false, hideNavigationBar = true)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        SystemBarHelper.applySystemBars(
+            this,
+            isLightTheme = resolved.isLight,
+            transparentBars = false,
+            hideNavigationBar = false
+        )
         binding = ActivityChooseActionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
-            topInsetView = binding.headerContainer
+            topInsetView = binding.headerContainer,
+            bottomInsetView = binding.rvActionItems
         )
 
         isFolderMode = intent.getBooleanExtra(EXTRA_FOLDER_MODE, false)
@@ -105,10 +112,15 @@ class ChooseActionActivity : AppCompatActivity() {
         binding.tabApps.setOnClickListener { selectTab(TAB_APPS) }
         binding.tabShortcuts.setOnClickListener { selectTab(TAB_SHORTCUTS) }
 
+        binding.btnClearFilter.setOnClickListener {
+            binding.etFilterActions.setText("")
+        }
+
         binding.etFilterActions.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 query = s?.toString().orEmpty().trim()
+                binding.btnClearFilter.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
                 renderActiveTab()
             }
             override fun afterTextChanged(s: Editable?) {}
@@ -119,17 +131,21 @@ class ChooseActionActivity : AppCompatActivity() {
 
     private fun selectTab(tab: Int) {
         activeTab = tab
-        val orange = ContextCompat.getColor(this, R.color.nova_orange)
-        val muted = ContextCompat.getColor(this, R.color.nova_text_brown_secondary)
+        val resolved = SettingsCardStyleHelper.resolve(this)
+        val accent = resolved.accent
+        val muted = resolved.textSecondary
 
-        binding.tvTabNova.setTextColor(if (tab == TAB_NOVA) orange else muted)
-        binding.indicatorTabNova.visibility = if (tab == TAB_NOVA) View.VISIBLE else View.INVISIBLE
+        binding.root.setBackgroundColor(resolved.surface)
+        binding.headerContainer.setBackgroundColor(resolved.surface)
+        binding.btnBack.setColorFilter(resolved.accent)
+        binding.tvPickerTitle.setTextColor(resolved.textPrimary)
+        binding.cardTabBar.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
+        binding.dividerTab1.setBackgroundColor(resolved.cardStroke)
+        binding.dividerTab2.setBackgroundColor(resolved.cardStroke)
 
-        binding.tvTabApps.setTextColor(if (tab == TAB_APPS) orange else muted)
-        binding.indicatorTabApps.visibility = if (tab == TAB_APPS) View.VISIBLE else View.INVISIBLE
-
-        binding.tvTabShortcuts.setTextColor(if (tab == TAB_SHORTCUTS) orange else muted)
-        binding.indicatorTabShortcuts.visibility = if (tab == TAB_SHORTCUTS) View.VISIBLE else View.INVISIBLE
+        binding.tvTabNova.setTextColor(if (tab == TAB_NOVA) accent else muted)
+        binding.tvTabApps.setTextColor(if (tab == TAB_APPS) accent else muted)
+        binding.tvTabShortcuts.setTextColor(if (tab == TAB_SHORTCUTS) accent else muted)
 
         if (tab == TAB_APPS && !appsLoaded) {
             loadAppsTab()
@@ -293,9 +309,6 @@ class ChooseActionActivity : AppCompatActivity() {
                     } else {
                         val isExpanded = group.expanded || q.isNotEmpty()
                         list.add(PickerRow.ShortcutGroupRow(group.copy(expanded = isExpanded), group.children.size))
-                        if (isExpanded) {
-                            list.addAll(matchingChildren)
-                        }
                     }
                 }
                 list
@@ -380,24 +393,24 @@ class ChooseActionActivity : AppCompatActivity() {
 
     private fun iconForNovaAction(action: NovaAction): Int {
         return when (action) {
-            NovaAction.NONE -> R.drawable.ic_clear
-            NovaAction.APP_DRAWER -> R.drawable.ic_bar_app_drawer
-            NovaAction.DEFAULT_SCREEN -> R.drawable.ic_settings_home
-            NovaAction.GOTO_SCREEN -> R.drawable.ic_settings_home
-            NovaAction.EXPAND_STATUS_BAR -> R.drawable.ic_notifications
+            NovaAction.NONE -> R.drawable.ic_lf_none
+            NovaAction.APP_DRAWER -> R.drawable.ic_lf_app_drawer
+            NovaAction.DEFAULT_SCREEN -> R.drawable.ic_lf_default_page
+            NovaAction.GOTO_SCREEN -> R.drawable.ic_lf_jump_to_page
+            NovaAction.EXPAND_STATUS_BAR -> R.drawable.ic_lf_expand_notification
             NovaAction.EXPAND_STATUS_SETTINGS_BAR -> R.drawable.ic_settings
-            NovaAction.TOGGLE_STATUS_BAR -> R.drawable.ic_notifications
-            NovaAction.TOGGLE_DOCK -> R.drawable.ic_bar_app_drawer
-            NovaAction.SHOW_PREVIEWS -> R.drawable.ic_settings_home
-            NovaAction.RECENT_APPS -> R.drawable.ic_settings_cards
-            NovaAction.APP_SEARCH -> R.drawable.ic_search
+            NovaAction.TOGGLE_STATUS_BAR -> R.drawable.ic_lf_toggle_notify_bar
+            NovaAction.TOGGLE_DOCK -> R.drawable.ic_lf_toggle_dock
+            NovaAction.SHOW_PREVIEWS -> R.drawable.ic_lf_desktop_preview
+            NovaAction.RECENT_APPS -> R.drawable.ic_lf_recents_app
+            NovaAction.APP_SEARCH -> R.drawable.ic_lf_app_search
             NovaAction.TEXT_SEARCH -> R.drawable.ic_bar_logo_google_g
             NovaAction.VOICE_SEARCH -> R.drawable.ic_bar_voice_search
-            NovaAction.ASSIST -> R.drawable.ic_bar_assistant
+            NovaAction.ASSIST -> R.drawable.ic_lf_assistant
             NovaAction.GOOGLE_LENS -> R.drawable.ic_bar_lens
-            NovaAction.GOOGLE_NOW -> R.drawable.ic_settings_feed
+            NovaAction.GOOGLE_NOW -> R.drawable.ic_lf_app_now
             NovaAction.NOVA_SETTINGS -> R.drawable.ic_settings
-            NovaAction.SCREEN_OFF -> R.drawable.ic_clock
+            NovaAction.SCREEN_OFF -> R.drawable.ic_lf_screen_lock
             NovaAction.FIRST_ITEM_IN_FOLDER -> R.drawable.ic_settings_folders
             NovaAction.OPEN_FOLDER -> R.drawable.ic_settings_folders
         }
@@ -431,7 +444,10 @@ class ChooseActionActivity : AppCompatActivity() {
 
     private inner class PickerAdapter(
         private val onClick: (PickerRow) -> Unit
-    ) : RecyclerView.Adapter<PickerAdapter.VH>() {
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+        private val TYPE_CARD = 0
+        private val TYPE_SHORTCUT_GROUP = 1
 
         private var items: List<PickerRow> = emptyList()
 
@@ -442,41 +458,159 @@ class ChooseActionActivity : AppCompatActivity() {
 
         override fun getItemCount(): Int = items.size
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_action_picker_row, parent, false)
-            return VH(view)
+        override fun getItemViewType(position: Int): Int {
+            return if (items[position] is PickerRow.ShortcutGroupRow) TYPE_SHORTCUT_GROUP else TYPE_CARD
         }
 
-        override fun onBindViewHolder(holder: VH, position: Int) {
-            holder.bind(items[position])
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val inflater = LayoutInflater.from(parent.context)
+            return if (viewType == TYPE_SHORTCUT_GROUP) {
+                GroupVH(inflater.inflate(R.layout.item_shortcut_group_card, parent, false))
+            } else {
+                VH(inflater.inflate(R.layout.item_gesture_card, parent, false))
+            }
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val item = items[position]
+            if (holder is GroupVH && item is PickerRow.ShortcutGroupRow) {
+                holder.bind(item)
+            } else if (holder is VH) {
+                holder.bind(item)
+            }
+        }
+
+        inner class GroupVH(view: View) : RecyclerView.ViewHolder(view) {
+            private val layoutHeader: View = view.findViewById(R.id.layoutGroupHeader)
+            private val ivIcon: ImageView = view.findViewById(R.id.ivGroupIcon)
+            private val tvTitle: TextView = view.findViewById(R.id.tvGroupTitle)
+            private val tvCount: TextView = view.findViewById(R.id.tvGroupCount)
+            private val ivChevron: ImageView = view.findViewById(R.id.ivGroupChevron)
+            private val viewDivider: View = view.findViewById(R.id.viewGroupDivider)
+            private val containerChildren: android.widget.LinearLayout = view.findViewById(R.id.containerGroupChildren)
+
+            fun bind(row: PickerRow.ShortcutGroupRow) {
+                val ctx = itemView.context
+                val resolved = SettingsCardStyleHelper.resolve(ctx)
+                itemView.background = SettingsCardStyleHelper.createCardBackground(ctx, resolved)
+                ivIcon.setImageDrawable(row.group.icon)
+                tvTitle.text = row.group.title
+                tvTitle.setTextColor(resolved.textPrimary)
+                tvCount.text = row.childCount.toString()
+                tvCount.setTextColor(resolved.textPrimary)
+                ivChevron.setImageResource(
+                    if (row.group.expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down
+                )
+                ivChevron.setColorFilter(resolved.accent)
+                viewDivider.setBackgroundColor(resolved.cardStroke)
+
+                layoutHeader.setOnClickListener { onClick(row) }
+
+                containerChildren.removeAllViews()
+                if (row.group.expanded && row.group.children.isNotEmpty()) {
+                    viewDivider.visibility = View.VISIBLE
+                    containerChildren.visibility = View.VISIBLE
+                    val res = itemView.resources
+                    val d = res.displayMetrics.density
+                    val indentPx = (32 * d).toInt()
+                    val boxSize = (28 * d).toInt()
+                    val iconSize = (18 * d).toInt()
+                    val padV = (6 * d).toInt()
+                    val textGap = (11 * d).toInt()
+                    val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.poppins_medium)
+
+                    row.group.children.forEach { child ->
+                        val childRow = android.widget.LinearLayout(ctx).apply {
+                            orientation = android.widget.LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            setPadding(indentPx, padV, 0, padV)
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener { onClick(child) }
+                        }
+                        val iconBox = android.widget.FrameLayout(ctx).apply {
+                            setBackgroundResource(R.drawable.bg_gesture_icon_box)
+                            layoutParams = android.widget.LinearLayout.LayoutParams(boxSize, boxSize)
+                        }
+                        val ivChild = ImageView(ctx).apply {
+                            layoutParams = android.widget.FrameLayout.LayoutParams(iconSize, iconSize, android.view.Gravity.CENTER)
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                            val drawable = when (child) {
+                                is PickerRow.ActivityRow -> child.icon
+                                is PickerRow.ExternalShortcutConfigRow -> child.icon
+                                else -> null
+                            }
+                            setImageDrawable(drawable)
+                        }
+                        iconBox.addView(ivChild)
+                        val tvChild = TextView(ctx).apply {
+                            text = child.title
+                            typeface = poppinsMedium
+                            includeFontPadding = false
+                            setTextColor(resolved.textPrimary)
+                            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+                            layoutParams = android.widget.LinearLayout.LayoutParams(
+                                0,
+                                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                                1f
+                            ).apply { marginStart = textGap }
+                        }
+                        childRow.addView(iconBox)
+                        childRow.addView(tvChild)
+                        containerChildren.addView(childRow)
+                    }
+                } else {
+                    viewDivider.visibility = View.GONE
+                    containerChildren.visibility = View.GONE
+                }
+            }
         }
 
         inner class VH(view: View) : RecyclerView.ViewHolder(view) {
+            private val flIconBox: View = view.findViewById(R.id.flIconBox)
             private val ivIcon: ImageView = view.findViewById(R.id.ivRowIcon)
             private val tvTitle: TextView = view.findViewById(R.id.tvRowTitle)
             private val tvSubtitle: TextView = view.findViewById(R.id.tvRowSubtitle)
-            private val ivTrailing: ImageView = view.findViewById(R.id.ivRowTrailing)
+            private val ivTrailing: ImageView = view.findViewById(R.id.btnRowGear)
 
             fun bind(row: PickerRow) {
-                val density = itemView.resources.displayMetrics.density
+                val resolved = SettingsCardStyleHelper.resolve(itemView.context)
+                itemView.background = SettingsCardStyleHelper.createCardBackground(itemView.context, resolved)
                 tvTitle.text = row.title
+                tvTitle.setTextColor(resolved.textPrimary)
+                tvSubtitle.setTextColor(resolved.textSecondary)
                 tvSubtitle.visibility = View.GONE
                 ivTrailing.visibility = View.GONE
+                ivIcon.imageTintList = null
                 ivIcon.clearColorFilter()
 
-                val isIndentedChild = row is PickerRow.ActivityRow || row is PickerRow.ExternalShortcutConfigRow
-                val startPad = if (isIndentedChild) (44 * density).toInt() else (20 * density).toInt()
-                itemView.setPadding(startPad, itemView.paddingTop, itemView.paddingRight, itemView.paddingBottom)
+                val isNova = row is PickerRow.NovaRow
+                val density = itemView.resources.displayMetrics.density
+                if (isNova) {
+                    flIconBox.background = if (resolved.isDefaultDark) {
+                        androidx.core.content.ContextCompat.getDrawable(itemView.context, R.drawable.bg_gesture_icon_box)
+                    } else {
+                        android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                            cornerRadius = 10f * density
+                            setColor(resolved.surface)
+                            setStroke((1 * density).toInt().coerceAtLeast(1), resolved.cardStroke)
+                        }
+                    }
+                    val iconSize = (20 * density).toInt()
+                    ivIcon.layoutParams.width = iconSize
+                    ivIcon.layoutParams.height = iconSize
+                } else {
+                    flIconBox.background = null
+                    val iconSize = (30 * density).toInt()
+                    ivIcon.layoutParams.width = iconSize
+                    ivIcon.layoutParams.height = iconSize
+                }
 
                 when (row) {
                     is PickerRow.NovaRow -> {
                         ivIcon.setImageResource(row.iconRes)
-                        if (row.tintIcon) {
-                            ivIcon.setColorFilter(ContextCompat.getColor(itemView.context, R.color.nova_icon_tint_brown))
-                        } else {
-                            ivIcon.setColorFilter(Color.GRAY)
-                        }
+                        ivIcon.setColorFilter(resolved.accent)
                     }
                     is PickerRow.AppRow -> {
                         ivIcon.setImageDrawable(row.appInfo.icon)

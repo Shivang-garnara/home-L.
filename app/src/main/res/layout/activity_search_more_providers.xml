@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/setup_bg_dark">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Header -->
+        <LinearLayout
+            android:id="@+id/headerContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/setup_bg_dark"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/_44sdp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:paddingVertical="@dimen/_5sdp">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="@dimen/_34sdp"
+                android:layout_height="@dimen/_34sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:padding="@dimen/_6sdp"
+                android:src="@drawable/ic_back"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/search_more_providers_screen_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_16ssp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Providers List -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProviders"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/_13sdp"
+            android:paddingTop="@dimen/_10sdp"
+            android:paddingBottom="@dimen/_76sdp" />
+    </LinearLayout>
+
+    <!-- Bottom-Right Add Provider Button -->
+    <FrameLayout
+        android:id="@+id/btnAddProvider"
+        android:layout_width="@dimen/_44sdp"
+        android:layout_height="@dimen/_44sdp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/_18sdp"
+        android:layout_marginBottom="@dimen/_22sdp"
+        android:clickable="true"
+        android:elevation="@dimen/_6sdp"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/ivAddProvider"
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="@dimen/_22sdp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/search_provider_add_title"
+            android:src="@drawable/ic_plus"
+            app:tint="@color/white" />
+    </FrameLayout>
+
+</FrameLayout>

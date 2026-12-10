@@ -129,7 +129,21 @@ class AppsAdapter(
                 labelVisible = prefs.getBoolean("key_drawer_label_visible", true)
                 labelSizePercent = prefs.getInt("key_drawer_label_size_percent", 100)
                 labelFont = prefs.getString("key_drawer_label_font", "Normal") ?: "Normal"
-                labelColor = prefs.getInt("key_drawer_label_color", 0xFF2C2523.toInt())
+                val drawerStyle = SurfaceStyleConfig.loadSurfaceStyle(
+                    itemView.context,
+                    SurfaceStyleConfig.SurfaceId.APP_DRAWER
+                )
+                val rawTextColor = prefs.getInt("key_drawer_label_color", drawerStyle.textColor)
+                val adjustContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
+                labelColor = if (adjustContrast) {
+                    SearchBarConfig.resolveContrastColor(
+                        rawTextColor,
+                        drawerStyle.surfaceColor,
+                        drawerStyle.textMinContrast
+                    )
+                } else {
+                    rawTextColor
+                }
                 labelShadow = prefs.getBoolean("key_drawer_label_shadow", false)
                 labelSingleLine = prefs.getBoolean("key_drawer_label_single_line", true)
             }

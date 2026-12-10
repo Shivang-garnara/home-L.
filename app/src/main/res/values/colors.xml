@@ -69,10 +69,18 @@
     <color name="setup_bg_dark">#0B0D12</color>
     <color name="setup_card_bg">#1B1E27</color>
     <color name="setup_card_stroke">#2B2D36</color>
+    <color name="popup_checkbox_checked_bg">#132E37</color>
+    <color name="popup_checkbox_checked_stroke">#06B6D4</color>
+    <color name="popup_checkbox_unchecked_border">#AEAEAE</color>
+    <color name="popup_placeholder_bg">#454F62</color>
     <color name="setup_dropdown_bg">#0B1E25</color>
     <color name="setup_text_secondary">#AEAEAE</color>
     <color name="switch_track_unchecked">#7C7C7C</color>
     <color name="setup_popup_scrim">#80000000</color>
+    <color name="preview_card_divider">#2B2D36</color>
+    <color name="starry_bg_start">#172343</color>
+    <color name="starry_bg_center">#10182C</color>
+    <color name="starry_bg_end">#0A0C16</color>
     <color name="setup_swatch_cyan">#02BCD5</color>
     <color name="setup_swatch_green">#00E678</color>
     <color name="setup_swatch_magenta">#E040FC</color>
@@ -86,4 +94,9 @@
     <color name="ls_icon_box_bg">#2E3446</color>
     <color name="ls_tab_inactive">#8D8E93</color>
     <color name="ls_warning_banner_bg">#1FEF4444</color>
+
+    <!-- Folder Settings Colors -->
+    <color name="folder_appearance_box_bg">#3C4356</color>
+    <color name="folder_inactive_dot">#6B9FA8</color>
+    <color name="folder_cancel_fill">#173C49</color>
 </resources>

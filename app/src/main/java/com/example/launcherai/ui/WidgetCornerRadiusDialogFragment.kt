@@ -49,6 +49,23 @@ class WidgetCornerRadiusDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        SettingsCardStyleHelper.applyDialogTheme(view, requireContext())
+        val resolved = SettingsCardStyleHelper.resolve(requireContext())
+        val density = resources.displayMetrics.density
+        binding.btnRadiusCancel.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, if (resolved.isLight) 28 else 42))
+            setStroke((1f * density).toInt().coerceAtLeast(1), resolved.accent)
+        }
+        binding.btnRadiusSave.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(resolved.accent)
+        }
+        binding.btnRadiusSave.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
 
         val prefs = requireContext().getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         currentRadiusDp = prefs.getInt("key_widget_corner_radius", 16)

@@ -29,7 +29,9 @@ data class WorkspaceItemEntity(
     val appWidgetId: Int = -1,
     val createdAt: Long = System.currentTimeMillis(),
     val swipeUpAction: String? = null,
-    val swipeDownAction: String? = null
+    val swipeDownAction: String? = null,
+    val intentUri: String? = null,
+    val iconResource: String? = null
 ) {
     companion object {
         const val CONTAINER_DESKTOP = -100
@@ -39,5 +41,6 @@ data class WorkspaceItemEntity(
         const val ITEM_TYPE_APP = "APP"
         const val ITEM_TYPE_FOLDER = "FOLDER"
         const val ITEM_TYPE_WIDGET = "WIDGET"
+        const val ITEM_TYPE_SHORTCUT = "SHORTCUT"
     }
 }

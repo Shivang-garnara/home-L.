@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/_30sdp"
+    android:height="@dimen/_30sdp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path
+        android:fillColor="#16C653"
+        android:pathData="M8,2h20c3.31,0 6,2.69 6,6v20c0,3.31 -2.69,6 -6,6H8c-3.31,0 -6,-2.69 -6,-6V8c0,-3.31 2.69,-6 6,-6z" />
+    <!-- Android antennas -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M13.5,12.5L11.2,9.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M22.5,12.5L24.8,9.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+    <!-- Android dome head -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.5,20.5c0,-4.7 3.8,-8.5 8.5,-8.5s8.5,3.8 8.5,8.5H9.5z" />
+    <!-- Eyes -->
+    <path
+        android:fillColor="#16C653"
+        android:pathData="M14.3,16.8a1.2,1.2 0 1,0 0,2.4a1.2,1.2 0 1,0 0,-2.4z" />
+    <path
+        android:fillColor="#16C653"
+        android:pathData="M21.7,16.8a1.2,1.2 0 1,0 0,2.4a1.2,1.2 0 1,0 0,-2.4z" />
+    <!-- Lower body bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.5,22.2h17v3.3c0,1.4 -1.1,2.5 -2.5,2.5H12c-1.4,0 -2.5,-1.1 -2.5,-2.5v-3.3z" />
+</vector>

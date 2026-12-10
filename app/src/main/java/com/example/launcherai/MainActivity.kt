@@ -245,6 +245,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val chooseActionShortcutLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val rawAction = result.data?.getStringExtra(ChooseActionActivity.EXTRA_SELECTED_ACTION)
+                if (!rawAction.isNullOrBlank()) {
+                    val action = NamedAction.deserialize(rawAction)
+                    addShortcutFromNamedAction(action)
+                }
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -300,7 +311,7 @@ class MainActivity : AppCompatActivity() {
                 val density = resources.displayMetrics.density
                 drawerTop.setPadding(
                     drawerTop.paddingLeft,
-                    (24 * density).toInt() + statusInsets.top,
+                    (12 * density).toInt(),
                     drawerTop.paddingRight,
                     drawerTop.paddingBottom
                 )
@@ -308,7 +319,7 @@ class MainActivity : AppCompatActivity() {
 
             layoutAppDrawerOverlay.setPadding(
                 layoutAppDrawerOverlay.paddingLeft,
-                layoutAppDrawerOverlay.paddingTop,
+                statusInsets.top,
                 layoutAppDrawerOverlay.paddingRight,
                 navInsets.bottom
             )
@@ -344,23 +355,90 @@ class MainActivity : AppCompatActivity() {
         } else {
             data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
         } ?: return
-        val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: "Shortcut"
-        val curScreenId = workspace.getCurrentPageScreenId()
-        val activeCell = workspace.getActiveCellLayout()
-        val spot = activeCell?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+
+        val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)
+            ?: shortcutIntent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)
+            ?: "Shortcut"
+
+        val screenId = if (pendingWidgetScreenId >= 0) pendingWidgetScreenId else workspace.getCurrentPageScreenId()
+        val cellLayout = workspace.getActiveCellLayout()
+        val spot = if (targetWidgetAddCellX >= 0 && targetWidgetAddCellY >= 0 && cellLayout?.isCellEmpty(targetWidgetAddCellX, targetWidgetAddCellY, 1, 1) == true) {
+            intArrayOf(targetWidgetAddCellX, targetWidgetAddCellY)
+        } else {
+            cellLayout?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+        }
+        targetWidgetAddCellX = -1
+        targetWidgetAddCellY = -1
+        pendingWidgetScreenId = -1
+
+        val pkg = shortcutIntent.component?.packageName ?: packageName
+        val cls = shortcutIntent.component?.className ?: ""
+        val intentUri = shortcutIntent.toUri(Intent.URI_INTENT_SCHEME)
+
         val item = WorkspaceItemEntity(
-            itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
-            packageName = shortcutIntent.component?.packageName ?: packageName,
-            className = shortcutIntent.component?.className ?: "",
+            itemType = WorkspaceItemEntity.ITEM_TYPE_SHORTCUT,
+            packageName = pkg,
+            className = cls,
             title = name,
-            screenId = curScreenId,
+            screenId = screenId,
             cellX = spot[0],
             cellY = spot[1],
             spanX = 1,
-            spanY = 1
+            spanY = 1,
+            intentUri = intentUri
         )
         viewModel.addWorkspaceItem(item)
         Toast.makeText(this, "Added $name", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun addShortcutFromNamedAction(action: NamedAction) {
+        if (action.isNone) return
+        val screenId = if (pendingWidgetScreenId >= 0) pendingWidgetScreenId else workspace.getCurrentPageScreenId()
+        val cellLayout = workspace.getActiveCellLayout()
+        val spot = if (targetWidgetAddCellX >= 0 && targetWidgetAddCellY >= 0 && cellLayout?.isCellEmpty(targetWidgetAddCellX, targetWidgetAddCellY, 1, 1) == true) {
+            intArrayOf(targetWidgetAddCellX, targetWidgetAddCellY)
+        } else {
+            cellLayout?.findVacantCell(1, 1) ?: intArrayOf(0, 0)
+        }
+        targetWidgetAddCellX = -1
+        targetWidgetAddCellY = -1
+        pendingWidgetScreenId = -1
+
+        val intentUri = when (action.kind) {
+            NamedAction.Kind.INTENT_URI -> action.intentUri
+            NamedAction.Kind.NOVA_ACTION -> {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    putExtra(com.example.launcherai.ui.LauncherActionShortcutActivity.EXTRA_NOVA_ACTION, action.novaAction.name)
+                }
+                intent.toUri(Intent.URI_INTENT_SCHEME)
+            }
+            NamedAction.Kind.APP -> {
+                val intent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    if (!action.packageName.isNullOrBlank() && !action.className.isNullOrBlank()) {
+                        setClassName(action.packageName, action.className)
+                    }
+                }
+                intent.toUri(Intent.URI_INTENT_SCHEME)
+            }
+            NamedAction.Kind.NONE -> null
+        }
+
+        val title = action.displaySummary()
+        val item = WorkspaceItemEntity(
+            itemType = WorkspaceItemEntity.ITEM_TYPE_SHORTCUT,
+            packageName = action.packageName ?: packageName,
+            className = action.className ?: "",
+            title = title,
+            screenId = screenId,
+            cellX = spot[0],
+            cellY = spot[1],
+            spanX = 1,
+            spanY = 1,
+            intentUri = intentUri
+        )
+        viewModel.addWorkspaceItem(item)
+        Toast.makeText(this, "Added $title", Toast.LENGTH_SHORT).show()
     }
 
     private fun handleHomeButtonPressed() {
@@ -488,6 +566,7 @@ class MainActivity : AppCompatActivity() {
                 workspace.alpha = 1f
                 dockHotseat.alpha = 1f
                 etDrawerSearch.setText("")
+                updateSystemBarsForAppDrawer(isOpen = false)
             }
         }
     }
@@ -619,11 +698,7 @@ class MainActivity : AppCompatActivity() {
                 else -> R.drawable.ic_bar_logo_nova_dots
             }
             setImageResource(logoRes)
-            if (config.isMonochrome || config.logoStyle == com.example.launcherai.ui.SearchBarConfig.LOGO_MAGNIFIER) {
-                setColorFilter(config.accentColor)
-            } else {
-                clearColorFilter()
-            }
+            setColorFilter(config.effectiveAccentColor())
         }
 
         actionsContainer?.let { container ->
@@ -659,11 +734,7 @@ class MainActivity : AppCompatActivity() {
                         layoutParams = LinearLayout.LayoutParams(btnSize, btnSize)
                         setPadding(pad, pad, pad, pad)
                         setImageResource(iconRes)
-                        if (config.isMonochrome) {
-                            setColorFilter(config.accentColor)
-                        } else {
-                            clearColorFilter()
-                        }
+                        setColorFilter(config.effectiveAccentColor())
                         val outValue = android.util.TypedValue()
                         theme.resolveAttribute(
                             android.R.attr.selectableItemBackgroundBorderless, outValue, true
@@ -855,6 +926,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, com.example.launcherai.ui.FeedPageSettingsActivity::class.java))
         }
 
+        findViewById<View>(R.id.btnFeedSettingsGear)?.setOnClickListener {
+            startActivity(Intent(this, com.example.launcherai.ui.FeedPageSettingsActivity::class.java))
+        }
+
         findViewById<View>(R.id.cardFeedGoogle)?.setOnClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_WEB_SEARCH))
@@ -933,21 +1008,26 @@ class MainActivity : AppCompatActivity() {
         val themeChoice = prefs.getString(com.example.launcherai.ui.FeedPageSettingsActivity.KEY_FEED_THEME, "Follow Launcher mode")
         val surfaceColor = when (themeChoice) {
             "Light" -> Color.parseColor("#FAF6F2")
-            "Dark" -> Color.parseColor("#1D1A22")
-            else -> baseStyle.surfaceColor
+            "Dark" -> Color.parseColor("#0B0D12")
+            else -> Color.parseColor("#0B0D12")
         }
         val textColor = when (themeChoice) {
             "Light" -> Color.parseColor("#231F20")
             "Dark" -> Color.WHITE
-            else -> baseStyle.effectiveTextColor()
+            else -> Color.WHITE
         }
-        val accentColor = baseStyle.effectiveAccentColor()
-        val cardColor = ColorUtils.blendARGB(surfaceColor, textColor, 0.10f)
+        val cardColor = when (themeChoice) {
+            "Light" -> Color.parseColor("#E5E7EB")
+            "Dark" -> Color.parseColor("#1B1E27")
+            else -> Color.parseColor("#1B1E27")
+        }
+        val accentColor = if (themeChoice == "Light") baseStyle.effectiveAccentColor() else Color.WHITE
 
         feedOverlay.setBackgroundColor(surfaceColor)
-        findViewById<TextView>(R.id.tvFeedFrequentAppsHeader)?.setTextColor(accentColor)
-        findViewById<TextView>(R.id.tvFeedShortcutsHeader)?.setTextColor(accentColor)
-        findViewById<TextView>(R.id.btnOpenFeedSettings)?.setTextColor(accentColor)
+        findViewById<ImageView>(R.id.btnFeedSettingsGear)?.setColorFilter(textColor)
+        findViewById<TextView>(R.id.tvFeedFrequentAppsHeader)?.setTextColor(textColor)
+        findViewById<TextView>(R.id.tvFeedShortcutsHeader)?.setTextColor(textColor)
+        findViewById<TextView>(R.id.btnOpenFeedSettings)?.setTextColor(Color.parseColor("#8A8F9E"))
 
         // Feed search bar
         val barFeedSearch = findViewById<View>(R.id.barFeedSearch)
@@ -1323,6 +1403,38 @@ class MainActivity : AppCompatActivity() {
                 targetWidgetAddCellY = cellY
                 requestAddWidget(providerInfo, spanX, spanY, targetScreenId = screenId)
             }
+        dragController.onPendingShortcutDropped = { pending, screenId, cellX, cellY ->
+            targetWidgetAddCellX = cellX
+            targetWidgetAddCellY = cellY
+            pendingWidgetScreenId = screenId
+
+            if (pending.builtInAction != null) {
+                when (pending.builtInAction) {
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION -> {
+                        val intent = Intent(this, com.example.launcherai.ui.LauncherActionShortcutActivity::class.java)
+                        shortcutCreateLauncher.launch(intent)
+                    }
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY -> {
+                        val intent = Intent(this, com.example.launcherai.ui.ActivitiesShortcutActivity::class.java)
+                        shortcutCreateLauncher.launch(intent)
+                    }
+                    WidgetPickerDialog.BuiltInAction.SHORTCUT_APPS_OR_FOLDER -> {
+                        chooseActionShortcutLauncher.launch(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
+                    }
+                    else -> {}
+                }
+            } else if (pending.resolveInfo?.activityInfo != null) {
+                val ai = pending.resolveInfo.activityInfo
+                val intent = Intent(Intent.ACTION_CREATE_SHORTCUT).apply {
+                    setClassName(ai.packageName, ai.name)
+                }
+                try {
+                    shortcutCreateLauncher.launch(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Cannot create shortcut", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         dragController.onDragEnded = { droppedItem, hitTarget ->
             workspace.clearAllDropTargets()
             if (hitTarget == null && droppedItem?.entity?.itemType == WorkspaceItemEntity.ITEM_TYPE_WIDGET) {
@@ -2016,6 +2128,33 @@ class MainActivity : AppCompatActivity() {
             WidgetPickerDialog(this, null, isTapSelectMode = false) { providerInfo, spanX, spanY ->
                 requestAddWidget(providerInfo, spanX, spanY)
             }
+        dialog.onBuiltInItemSelected = { action ->
+            when (action) {
+                WidgetPickerDialog.BuiltInAction.SEARCH_BAR_WIDGET -> {
+                    val ownProvider = android.appwidget.AppWidgetManager.getInstance(this)
+                        .installedProviders
+                        .firstOrNull { it.provider.packageName == packageName }
+                    if (ownProvider != null) {
+                        requestAddWidget(ownProvider, 4, 1)
+                    } else {
+                        startActivity(Intent(this, com.example.launcherai.ui.SearchBarSettingsActivity::class.java).apply {
+                            putExtra(com.example.launcherai.ui.SearchBarSettingsActivity.EXTRA_MODE, com.example.launcherai.ui.SearchBarConfig.MODE_DESKTOP)
+                        })
+                    }
+                }
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_LAUNCHER_ACTION -> {
+                    val intent = Intent(this, com.example.launcherai.ui.LauncherActionShortcutActivity::class.java)
+                    shortcutCreateLauncher.launch(intent)
+                }
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_ACTIVITY -> {
+                    val intent = Intent(this, com.example.launcherai.ui.ActivitiesShortcutActivity::class.java)
+                    shortcutCreateLauncher.launch(intent)
+                }
+                WidgetPickerDialog.BuiltInAction.SHORTCUT_APPS_OR_FOLDER -> {
+                    chooseActionShortcutLauncher.launch(Intent(this, com.example.launcherai.ui.ChooseActionActivity::class.java))
+                }
+            }
+        }
         dialog.onShortcutSelected = { resolveInfo ->
             val ai = resolveInfo.activityInfo
             if (ai != null) {
@@ -2038,6 +2177,18 @@ class MainActivity : AppCompatActivity() {
                 spanY = widget.spanY,
                 label = widget.label,
                 previewBitmap = bitmap,
+                touchX = rawX - loc[0],
+                touchY = rawY - loc[1]
+            )
+        }
+        dialog.onStartShortcutDrag = { widget, bitmap, action, resolveInfo, rawX, rawY ->
+            val loc = IntArray(2)
+            dragLayer.getLocationOnScreen(loc)
+            dragController.startPendingShortcutDrag(
+                label = widget.label,
+                previewBitmap = bitmap,
+                builtInAction = action,
+                resolveInfo = resolveInfo,
                 touchX = rawX - loc[0],
                 touchY = rawY - loc[1]
             )
@@ -2102,12 +2253,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        val dialog = com.example.launcherai.ui.HomeScreenOptionsDialog(this) {
-            showWidgetPicker()
-        }
-        dialog.setOnDismissListener { if (activeTestDialog == dialog) activeTestDialog = null }
-        activeTestDialog = dialog
-        dialog.show()
+        showWidgetPicker()
     }
 
     private fun showPageOverview() {
@@ -2315,9 +2461,9 @@ class MainActivity : AppCompatActivity() {
             prefs.getInt(FolderSettingsActivity.KEY_FOLDER_WINDOW_CORNER_RADIUS, 16)
         val shadow = prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_WINDOW_SHADOW, true)
         val cardBgEnabled =
-            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_CARD_BG, false)
+            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_CARD_BG, true)
         val alignBottom =
-            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_ALIGN_BOTTOM, false)
+            prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_IMMERSIVE_ALIGN_BOTTOM, true)
         val showFolderName = prefs.getBoolean(FolderSettingsActivity.KEY_FOLDER_SHOW_NAME, true)
         val rows = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_GRID_ROWS, 3).coerceIn(2, 7)
         val cols = prefs.getInt(FolderSettingsActivity.KEY_FOLDER_GRID_COLS, 4).coerceIn(3, 6)
@@ -3032,6 +3178,7 @@ class MainActivity : AppCompatActivity() {
 
         // Auto-organize apps into Smart Folders automatically on App Drawer open
         viewModel.refreshInstalledApps()
+        updateSystemBarsForAppDrawer(isOpen = true)
 
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val animMode = prefs.getString("key_drawer_animation", "SLIDE") ?: "SLIDE"
@@ -3158,24 +3305,43 @@ class MainActivity : AppCompatActivity() {
         val searchContainer = findViewById<View>(R.id.barDrawerSearchContainer) ?: return
         val drawerLayout = findViewById<LinearLayout>(R.id.layoutAppDrawerOverlay) ?: return
 
+        // Apply App drawer Surface Style (Surface, Text, Accent + contrast adjustment)
+        val drawerSurfaceStyle = com.example.launcherai.ui.SurfaceStyleConfig.loadSurfaceStyle(
+            this,
+            com.example.launcherai.ui.SurfaceStyleConfig.SurfaceId.APP_DRAWER
+        )
+        val adjustDrawerContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
+
         // Apply drawer background color and transparency (Nova drawer_background_color / drawer_background_alpha)
-        val drawerBgColor = prefs.getInt("key_drawer_background_color", 0xFFF7F2EE.toInt())
+        val drawerBgColor = prefs.getInt("key_drawer_background_color", drawerSurfaceStyle.surfaceColor)
         val drawerBgAlpha = prefs.getInt("key_drawer_background_alpha", 0)
         val alpha255 = (((100 - drawerBgAlpha) * 255) / 100).coerceIn(0, 255)
         val compositeDrawerBg = ColorUtils.setAlphaComponent(drawerBgColor, alpha255)
         drawerLayout.setBackgroundColor(compositeDrawerBg)
 
-        // Apply fast scroll accent color
-        val fastScrollColor = prefs.getInt("key_drawer_fastscroll_color", 0xFFD54526.toInt())
-        fastScroller.setAccentColor(fastScrollColor)
+        val rawDrawerText = prefs.getInt("key_drawer_label_color", drawerSurfaceStyle.textColor)
+        val drawerTextCol = if (adjustDrawerContrast) {
+            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+                rawDrawerText,
+                drawerBgColor,
+                drawerSurfaceStyle.textMinContrast
+            )
+        } else {
+            rawDrawerText
+        }
+        val rawDrawerAccent = prefs.getInt("key_drawer_fastscroll_color", drawerSurfaceStyle.accentColor)
+        val drawerAccentCol = if (adjustDrawerContrast) {
+            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+                rawDrawerAccent,
+                drawerBgColor,
+                drawerSurfaceStyle.accentMinContrast
+            )
+        } else {
+            rawDrawerAccent
+        }
 
-        // Apply App drawer Surface Style to fixed chips (LauncherAI Settings, + Folder) & headers
-        val drawerSurfaceStyle = com.example.launcherai.ui.SurfaceStyleConfig.loadSurfaceStyle(
-            this,
-            com.example.launcherai.ui.SurfaceStyleConfig.SurfaceId.APP_DRAWER
-        )
-        val drawerTextCol = drawerSurfaceStyle.effectiveTextColor()
-        val drawerAccentCol = drawerSurfaceStyle.effectiveAccentColor()
+        // Apply fast scroll accent color
+        fastScroller.setAccentColor(drawerAccentCol)
         val chipInactiveFill = ColorUtils.blendARGB(
             drawerBgColor,
             drawerTextCol,
@@ -3574,6 +3740,7 @@ class MainActivity : AppCompatActivity() {
                         layoutAppDrawerOverlay.scaleY = 1f
                         etDrawerSearch.setText("")
                         applyDrawerPlacementAndSettings()
+                        updateSystemBarsForAppDrawer(isOpen = false)
                     }.start()
                 workspace.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(240).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
@@ -3584,6 +3751,7 @@ class MainActivity : AppCompatActivity() {
                     layoutAppDrawerOverlay.visibility = View.GONE
                     etDrawerSearch.setText("")
                     applyDrawerPlacementAndSettings()
+                    updateSystemBarsForAppDrawer(isOpen = false)
                 }.start()
                 workspace.animate().alpha(1f).setDuration(200).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
@@ -3598,11 +3766,32 @@ class MainActivity : AppCompatActivity() {
                         layoutAppDrawerOverlay.translationY = 0f
                         etDrawerSearch.setText("")
                         applyDrawerPlacementAndSettings()
+                        updateSystemBarsForAppDrawer(isOpen = false)
                     }.start()
                 workspace.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(240).start()
                 dockHotseat.animate().alpha(1f).setDuration(200).start()
             }
         }
+    }
+
+    private fun updateSystemBarsForAppDrawer(isOpen: Boolean) {
+        if (!isOpen) {
+            applyLookFeelSettings()
+            return
+        }
+        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        val drawerBgColor = prefs.getInt("key_drawer_background_color", 0xFFF7F2EE.toInt())
+        val drawerBgAlpha = prefs.getInt("key_drawer_background_alpha", 0)
+        val alpha255 = (((100 - drawerBgAlpha) * 255) / 100).coerceIn(0, 255)
+        if (alpha255 < 128) {
+            applyLookFeelSettings()
+            return
+        }
+        val isLightBg = ColorUtils.calculateLuminance(drawerBgColor) > 0.5
+        val win = window ?: return
+        val controller = androidx.core.view.WindowCompat.getInsetsController(win, win.decorView)
+        controller.isAppearanceLightStatusBars = isLightBg
+        controller.isAppearanceLightNavigationBars = isLightBg
     }
 
     fun showUndoBar(item: WorkspaceResolvedItem) {

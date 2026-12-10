@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardContactPermission"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/_18sdp"
+    android:paddingVertical="@dimen/_20sdp">
+
+    <FrameLayout
+        android:id="@+id/containerContactPermIcon"
+        android:layout_width="@dimen/_54sdp"
+        android:layout_height="@dimen/_54sdp">
+
+        <ImageView
+            android:id="@+id/ivContactPermIcon"
+            android:layout_width="@dimen/_28sdp"
+            android:layout_height="@dimen/_28sdp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_contact_permission" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvContactPermTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_16sdp"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/search_contact_perm_title"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_15ssp" />
+
+    <TextView
+        android:id="@+id/tvContactPermDesc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:fontFamily="@font/poppins_regular"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:lineSpacingMultiplier="1.2"
+        android:text="@string/search_contact_perm_desc"
+        android:textColor="@color/setup_text_secondary"
+        android:textSize="@dimen/_11ssp" />
+
+    <TextView
+        android:id="@+id/btnContactPermAllow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_38sdp"
+        android:layout_marginTop="@dimen/_18sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/search_contact_perm_allow"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_13ssp" />
+
+    <TextView
+        android:id="@+id/btnContactPermDeny"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_38sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/poppins_semi_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="@string/search_contact_perm_deny"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_13ssp" />
+
+</LinearLayout>

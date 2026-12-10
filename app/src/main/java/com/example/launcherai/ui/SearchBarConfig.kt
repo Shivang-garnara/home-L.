@@ -132,9 +132,9 @@ data class SearchBarConfig(
                 else -> true
             }
 
-            val defaultSurface = if (mode == MODE_NOVA_NOW) Color.parseColor("#3E2A38") else Color.parseColor("#F9E7F1")
-            val defaultText = if (mode == MODE_NOVA_NOW) Color.parseColor("#D6C6CF") else Color.parseColor("#3E2A38")
-            val defaultAccent = if (mode == MODE_NOVA_NOW) Color.parseColor("#D893CE") else Color.parseColor("#6D3B68")
+            val defaultSurface = if (mode == MODE_NOVA_NOW) Color.parseColor("#1B1E27") else Color.parseColor("#F9E7F1")
+            val defaultText = if (mode == MODE_NOVA_NOW) Color.parseColor("#FFFFFF") else Color.parseColor("#3E2A38")
+            val defaultAccent = if (mode == MODE_NOVA_NOW) Color.parseColor("#FFFFFF") else Color.parseColor("#6D3B68")
 
             val surfaceColor = prefs.getInt(key(mode, "surface"), defaultSurface)
             val textColor = prefs.getInt(key(mode, "text"), defaultText)

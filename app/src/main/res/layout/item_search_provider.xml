@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardProviderRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/_10sdp"
+    android:background="@drawable/bg_ls_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/_13sdp"
+    android:paddingVertical="@dimen/_12sdp">
+
+    <ImageView
+        android:id="@+id/ivProviderIcon"
+        android:layout_width="@dimen/_22sdp"
+        android:layout_height="@dimen/_22sdp"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/tvProviderName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_12sdp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/poppins_medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_13ssp" />
+
+    <ImageView
+        android:id="@+id/ivProviderInfo"
+        android:layout_width="@dimen/_19sdp"
+        android:layout_height="@dimen/_19sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_info"
+        android:visibility="gone"
+        app:tint="@color/white" />
+
+    <CheckBox
+        android:id="@+id/cbProvider"
+        android:layout_width="@dimen/_19sdp"
+        android:layout_height="@dimen/_19sdp"
+        android:background="@drawable/btn_checkbox_cyan"
+        android:button="@null"
+        android:minWidth="0dp"
+        android:minHeight="0dp" />
+
+    <ImageView
+        android:id="@+id/ivDragHandle"
+        android:layout_width="@dimen/_22sdp"
+        android:layout_height="@dimen/_22sdp"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:contentDescription="@null"
+        android:padding="@dimen/_2sdp"
+        android:src="@drawable/ic_provider_drag_handle"
+        app:tint="@color/setup_text_secondary" />
+
+</LinearLayout>
