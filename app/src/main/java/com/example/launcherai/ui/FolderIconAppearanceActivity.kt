@@ -19,6 +19,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
 import com.example.launcherai.util.AppManager
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityFolderIconAppearanceBinding
 import com.example.launcherai.icons.FolderGeometry
 import com.example.launcherai.icons.FolderIconRenderer
@@ -33,9 +35,14 @@ import kotlinx.coroutines.withContext
  * and 6 Background shapes + More shapes dialog, Clip/Outline/Match folder window color toggles,
  * and conditional custom Colors + Transparency controls when unmatched.
  */
-class FolderIconAppearanceActivity : AppCompatActivity() {
+class FolderIconAppearanceActivity : BaseActivity<ActivityFolderIconAppearanceBinding>() {
 
-    private lateinit var binding: ActivityFolderIconAppearanceBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityFolderIconAppearanceBinding {
+        return ActivityFolderIconAppearanceBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private var sampleDrawables: List<Drawable> = emptyList()
 
@@ -70,18 +77,7 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
         )
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = false,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        binding = ActivityFolderIconAppearanceBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,
@@ -100,13 +96,6 @@ class FolderIconAppearanceActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val isLight = SettingsCardStyleHelper.resolve(this).isLight
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
         loadState()
         applyTheme()
         refreshAll()

@@ -1479,4 +1479,11 @@
         </LinearLayout>
     </ScrollView>
 
+
+    <include
+        android:id="@+id/banner"
+        layout="@layout/layout_banner_control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="visible" />
 </LinearLayout>

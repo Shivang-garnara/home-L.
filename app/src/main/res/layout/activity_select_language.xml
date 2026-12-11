@@ -1,57 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0D12"
-    android:orientation="vertical">
+    android:background="@color/setup_bg_dark"
+    android:orientation="vertical"
+    tools:context=".ui.SelectLanguageActivity">
 
+    <!-- Top Action Bar Container -->
     <LinearLayout
+        android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="@dimen/_48sdp"
         android:gravity="center_vertical"
+        android:layout_marginTop="@dimen/_28sdp"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:paddingHorizontal="@dimen/_16sdp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="@dimen/_28sdp"
+            android:layout_height="@dimen/_28sdp"
+            android:layout_marginEnd="@dimen/_8sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
-            android:padding="4dp"
+            android:contentDescription="@string/back"
+            android:padding="@dimen/_4sdp"
             android:src="@drawable/ic_arrow_back"
-            app:tint="#FFFFFF" />
+            android:visibility="gone"
+            app:tint="@color/onboarding_title_text" />
 
         <TextView
+            android:id="@+id/tvLanguageHeader"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:fontFamily="@font/poppins_medium"
-            android:text="Select Language"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:text="@string/select_language_title"
+            android:textColor="@color/onboarding_title_text"
+            android:textSize="@dimen/_16ssp"
             android:textStyle="bold" />
 
         <ImageButton
             android:id="@+id/btnDone"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="@dimen/_26sdp"
+            android:layout_height="@dimen/_26sdp"
             android:background="@drawable/bg_cyan_circle_28"
-            android:contentDescription="Done"
-            android:padding="7dp"
-            android:src="@drawable/ic_check_white" />
+            android:contentDescription="@string/done"
+            android:padding="@dimen/_6sdp"
+            android:src="@drawable/ic_check_white"
+            android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Language Items List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLanguages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="24dp" />
+        android:paddingHorizontal="@dimen/_16sdp"
+        android:paddingTop="@dimen/_8sdp"
+        android:paddingBottom="@dimen/_8sdp" />
+
+    <!-- Native Ad Container -->
+    <FrameLayout
+        android:id="@+id/layoutAdNativeLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="visible" />
 
 </LinearLayout>

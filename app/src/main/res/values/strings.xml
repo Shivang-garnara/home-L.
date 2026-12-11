@@ -1,6 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LauncherAI</string>
+    <string name="app_name" translatable="false">LauncherAI</string>
+
+
+    <string name="adjust_token" translatable="false">1234567890</string>
+    <string name="tiktok_token" translatable="false">1234567890</string>
+    <string name="facebook_app_id" translatable="false">1616729486494994</string>
+    <string name="fb_login_protocol_scheme" translatable="false">fb1616729486494994</string>
+    <string name="facebook_client_token" translatable="false">52ea82255997657b05eac71021dfb8b6</string>
+    <string name="app_flayer_token" translatable="false">uPWDReXbYBs8CFP49yBa3H</string>
+    <string name="app_id" translatable="false">ca-app-pub-1059832954821060~3075952915</string>
+
+    <!-- Ad Unit Test IDs -->
+    <string name="in_app_banner" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="in_app_banner_m" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+
+    <string name="in_app_inter" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="in_app_inter_m" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+
+    <string name="in_app_native" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="in_app_native_m" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="inter_splash_first_open_all" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="inter_splash_first_open_h" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+
+    <string name="inter_splash_session_2_8_all" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="inter_splash_session_2_8_h" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+
+    <string name="inter_splash_session_8_plus_all" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="inter_splash_session_8_plus_m" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+
+    <string name="native_language1_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_language1_first_open_h" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_language_dup2_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_language_dup2_first_open_h" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_onboarding1_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_onboarding1_first_open_m" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_onboarding1full_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_onboarding1full_first_open_m" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_onboarding2full_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_onboarding2full_first_open_m" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_onboarding4_first_open_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_onboarding4_first_open_m" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="native_splash_all" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="native_splash_h" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+
+    <string name="open_app_resume_all" translatable="false">ca-app-pub-3940256099942544/9257395921</string>
+    <string name="open_app_resume_h" translatable="false">ca-app-pub-3940256099942544/9257395921</string>
+
+    <string name="reward_ad_high" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="reward_ad_all" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
+
+
     <string name="search_hint">Search apps &amp; web…</string>
     <string name="desktop_shortcuts">Favorites</string>
     <string name="app_drawer_title">All Applications</string>
@@ -13,15 +70,38 @@
     <string name="accessibility_service_description">Used only to lock the screen, open Recents, or expand notifications when triggered by LauncherAI gestures. Receives no window events or screen content.</string>
 
 
-
     <string name="welcome_to">Welcome to</string>
     <string name="get_started">Get started</string>
     <string name="skip_setup">Skip setup</string>
     <string name="next">Next</string>
     <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="select_language_title">Select Language</string>
+    <string name="please_select_language">Please select a language</string>
+    <string name="ad_placeholder">AD</string>
     <string name="set_as_default_launcher_title">Set as Default Launcher?</string>
     <string name="set_as_default">Set As Default</string>
     <string name="search">Search</string>
+
+    <!-- Onboarding & Splash -->
+    <string name="onboarding_title_1">Your Home, Your Style</string>
+    <string name="onboarding_desc_1">Make your home screen unique with endless customization options.</string>
+    <string name="onboarding_title_2">Customize Drawer Colors</string>
+    <string name="onboarding_desc_2">Give your app drawer a fresh look with custom colors and styles.</string>
+    <string name="onboarding_title_3">Unique Folders, Unique Icons</string>
+    <string name="onboarding_desc_3">Organize your apps with stylish folders and custom icon shapes.</string>
+    <string name="onboarding_title_4">Welcome To LauncherAI</string>
+    <string name="onboarding_desc_4">Transform your smartphone experience with high performance and intelligent launcher features.</string>
+    <string name="onboarding_welcome_to">Welcome To</string>
+    <string name="onboarding_privacy_disclaimer">By Clicking the \"Get Started\" button you agree with our &lt;font color=\"#00B2E3\"&gt;Privacy Policy&lt;/font&gt;</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="splash_app_logo">App Logo</string>
+    <string name="splash_ads_disclaimer">This action can contains ads...</string>
+    <string name="ads_placeholder">ADs</string>
+    <string name="full_page_ad_placeholder">Full Page Native AD</string>
+    <string name="close">Close</string>
 
     <!-- Setup Search Screen -->
     <string name="setup_search_mode">Mode</string>

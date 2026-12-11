@@ -12,22 +12,23 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.TextViewCompat
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityDockBackgroundSettingsBinding
 
-class DockBackgroundSettingsActivity : AppCompatActivity() {
+class DockBackgroundSettingsActivity : BaseActivity<ActivityDockBackgroundSettingsBinding>() {
 
-    private lateinit var binding: ActivityDockBackgroundSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityDockBackgroundSettingsBinding {
+        return ActivityDockBackgroundSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var config: DockBackgroundConfig
     private lateinit var previewDrawable: DockBackgroundDrawable
     private var activePopup: PopupWindow? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        binding = ActivityDockBackgroundSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer
@@ -193,13 +194,6 @@ class DockBackgroundSettingsActivity : AppCompatActivity() {
         val textPrimary = resolved.textPrimary
         val textSecondary = resolved.textSecondary
         val accent = resolved.accent
-        val isLight = resolved.isLight
-
-        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = surface
 
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)

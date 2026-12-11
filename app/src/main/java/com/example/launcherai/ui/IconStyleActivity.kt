@@ -25,7 +25,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import android.view.LayoutInflater
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityIconStyleBinding
 import com.example.launcherai.icons.IconPackManager
 import com.example.launcherai.icons.IconShapeMasker
@@ -36,26 +38,19 @@ import com.example.launcherai.icons.IconShapeMasker
  * Icon Shape grid (Rounded square, Round, Squircle, Flower, More, Custom),
  * and Reshape legacy icons / Adaptive icon animations / Shadow / Android 7.1 icons checkboxes.
  */
-class IconStyleActivity : AppCompatActivity() {
+class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
 
-    private lateinit var binding: ActivityIconStyleBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityIconStyleBinding {
+        return ActivityIconStyleBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private var activeDialog: Dialog? = null
     private var activePopup: PopupWindow? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        binding = ActivityIconStyleBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

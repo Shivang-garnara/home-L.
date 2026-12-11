@@ -18,6 +18,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySurfaceStyleBinding
 import kotlin.math.roundToInt
 
@@ -27,20 +29,19 @@ import kotlin.math.roundToInt
  * - Text (Visibility notice + Minimum contrast (-/+) slider + 5 contrast swatches 99Δ..59Δ + Custom color)
  * - Accent (Minimum contrast (-/+) slider + Palette teardrop row with Δ + Fixed colors teardrop grid with Δ + Custom color)
  */
-class SurfaceStyleActivity : AppCompatActivity() {
+class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
 
-    private lateinit var binding: ActivitySurfaceStyleBinding
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySurfaceStyleBinding {
+        return ActivitySurfaceStyleBinding.inflate(inflater)
+    }
+
     private lateinit var surfaceId: SurfaceStyleConfig.SurfaceId
     private var activeTab: Tab = Tab.SURFACE
     private var isColorPickerExpanded = true
 
     enum class Tab { SURFACE, TEXT, ACCENT }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySurfaceStyleBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         surfaceId = SurfaceStyleConfig.SurfaceId.fromKey(intent.getStringExtra(EXTRA_SURFACE_KEY))
         binding.tvTitle.text = surfaceId.title
 

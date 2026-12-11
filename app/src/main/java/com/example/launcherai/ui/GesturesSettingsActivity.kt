@@ -12,9 +12,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityGesturesSettingsBinding
 import com.example.launcherai.gestures.GesturePreferences
 import com.example.launcherai.gestures.GestureSlot
@@ -30,9 +30,14 @@ import com.example.launcherai.gestures.ScreenLockHelper
  * - Conflict notice when Infinite Scroll disables Swipe left/right
  * - Contextual gear icons for Expand notifications (haptic + incremental mode) and Screen lock method
  */
-class GesturesSettingsActivity : AppCompatActivity() {
+class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>() {
 
-    private lateinit var binding: ActivityGesturesSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityGesturesSettingsBinding {
+        return ActivityGesturesSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
 
     private val gestureSlots = listOf(
@@ -66,19 +71,7 @@ class GesturesSettingsActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        binding = ActivityGesturesSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer

@@ -17,18 +17,19 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.PopupWindow
 import android.widget.SeekBar
+import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
-import com.example.launcherai.util.AppManager
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityFolderSettingsBinding
 import com.example.launcherai.icons.FolderGeometry
 import com.example.launcherai.icons.FolderIconRenderer
 import com.example.launcherai.icons.IconShapeMasker
+import com.example.launcherai.util.AppManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,9 +41,14 @@ import kotlinx.coroutines.withContext
  * Mode-conditional Window/Immersive controls (Shadow, Card background, Align Bottom, Grid AUTO vs Picker),
  * Corner radius, Show folder name, Scroll direction, and Gestures & Behavior.
  */
-class FolderSettingsActivity : AppCompatActivity() {
+class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
 
-    private lateinit var binding: ActivityFolderSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityFolderSettingsBinding {
+        return ActivityFolderSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private var sampleDrawables: List<Drawable> = emptyList()
 
@@ -118,18 +124,7 @@ class FolderSettingsActivity : AppCompatActivity() {
         private const val TAB_ACCENT = 2
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = false,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        binding = ActivityFolderSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,
@@ -147,12 +142,6 @@ class FolderSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = false,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
         applyFolderSettingsStyle()
         refreshFolderIconAppearanceRow()
         refreshOpenedFolderPreview()

@@ -1,20 +1,47 @@
 package com.example.launcherai
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
+import android.os.Bundle
 import android.os.UserHandle
+import android.provider.Settings
+import android.util.Log
+import com.ads.qtonz.admob.Admob
+import com.ads.qtonz.admob.AppOpenManager
+import com.ads.qtonz.ads.QtonzAd
+import com.ads.qtonz.config.AdjustConfig
+import com.ads.qtonz.config.QtonzAdConfig
+import com.example.launcherai.ads.AdSDKPref
+import com.example.launcherai.ads.core.AppLogger
+import com.example.launcherai.ads.splashInterManager.SessionManager
 import com.example.launcherai.data.db.LauncherDatabase
 import com.example.launcherai.data.repository.WorkspaceRepository
 import com.example.launcherai.receiver.PackageMonitorReceiver
+import com.example.launcherai.ui.OnboardingActivity
+import com.example.launcherai.ui.SelectLanguageActivity
+import com.example.launcherai.ui.SplashActivity
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
+import java.util.Locale
 
 class LauncherApplication : Application() {
+    var isDebugBuild = false
 
+    private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
+    private var firebaseAnalytics: FirebaseAnalytics? = null
+    var shouldShowResumeAd: Boolean = true
+    var shouldSuppressAds: Boolean = false
+    private val TAG = "LauncherApplication"
     lateinit var database: LauncherDatabase
         private set
 
@@ -27,6 +54,28 @@ class LauncherApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        firebaseAnalytics = FirebaseAnalytics.getInstance(this)
+        firebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
+
+        if (isDebugBuild) {
+            val configSettings = FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(0)
+                .build()
+            firebaseRemoteConfig?.setConfigSettingsAsync(configSettings)
+        }
+        firebaseRemoteConfig?.fetchAndActivate()?.addOnCompleteListener { fetchTask ->
+            if (fetchTask.isSuccessful) {
+                updateRemoteConfigValues()
+                Log.d(TAG, "Firebase Remote Config fetch and activate successful")
+            } else {
+                Log.d(TAG, "Firebase Remote Config fetch and activate failed")
+            }
+        }
+
+        initializeAds()
+
+        SessionManager.registerLifecycleCallbacks(this)
+
 
         database = LauncherDatabase.getInstance(this)
         repository = WorkspaceRepository(this, database.workspaceDao())
@@ -104,8 +153,89 @@ class LauncherApplication : Application() {
         }
     }
 
+    private fun initializeAds() {
+        val adEnvironment =
+            if (isDebugBuild) QtonzAdConfig.ENVIRONMENT_DEVELOP else QtonzAdConfig.ENVIRONMENT_PRODUCTION
+        val qtonzAdConfig = QtonzAdConfig(this, adEnvironment)
+        val adjustConfig = AdjustConfig(true, getString(R.string.adjust_token))
+
+        qtonzAdConfig.adjustConfig = adjustConfig
+        qtonzAdConfig.facebookClientToken = getString(R.string.facebook_client_token)
+        qtonzAdConfig.adjustTokenTiktok = getString(R.string.tiktok_token)
+        qtonzAdConfig.appFlayerToken = getString(R.string.app_flayer_token)
+        qtonzAdConfig.isAppFlayerDebug = isDebugBuild
+        qtonzAdConfig.idAdResume = getString(R.string.open_app_resume_h)
+        AppOpenManager.getInstance().appResumeAdIdNormalFloor =
+            getString(R.string.open_app_resume_all)
+
+        if (isDebugBuild) {
+            val androidDeviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+            val testDeviceId = calculateMd5Hash(androidDeviceId).uppercase(Locale.getDefault())
+            qtonzAdConfig.listDeviceTest.add(testDeviceId)
+        }
+
+        QtonzAd.getInstance().init(this, qtonzAdConfig)
+        Admob.getInstance().setDisableAdResumeWhenClickAds(false)
+
+        Admob.getInstance().setOpenActivityAfterShowInterAds(false)
+
+        AppOpenManager.getInstance().setEnableScreenContentCallback(true)
+        AppOpenManager.getInstance().disableAppResumeWithActivity(SplashActivity::class.java)
+        AppOpenManager.getInstance().disableAppResumeWithActivity(SelectLanguageActivity::class.java)
+        AppOpenManager.getInstance().disableAppResumeWithActivity(OnboardingActivity::class.java)
+        AppOpenManager.getInstance().disableAppResumeWithActivity(MainActivity::class.java)
+        AppOpenManager.getInstance().isLoadAndShowAdAppopen = true
+        AppOpenManager.getInstance().appOpenTimeOut = 8000L
+
+    }
+
+    private fun updateRemoteConfigValues() {
+        firebaseRemoteConfig?.let { remoteConfigInstance ->
+            val remoteConfigAdKeys = AdSDKPref.remoteConfig
+            remoteConfigAdKeys.forEach { remoteConfigKey ->
+                val remoteConfigValue = remoteConfigInstance.getString(remoteConfigKey)
+                AdSDKPref.getInstance(this).putString(remoteConfigKey, remoteConfigValue)
+                AppLogger.d("RemoteConfig Banner Key → $remoteConfigKey = $remoteConfigValue")
+            }
+        }
+
+    }
+    fun calculateMd5Hash(inputText: String): String {
+        try {
+            val md5Digest = MessageDigest.getInstance("MD5")
+            md5Digest.update(inputText.toByteArray())
+            val digestBytes = md5Digest.digest()
+
+            val hexDigest = StringBuffer()
+            for (i in digestBytes.indices) {
+                var hexByte = Integer.toHexString(0xFF and digestBytes[i].toInt())
+                while (hexByte.length < 2) hexByte = "0$hexByte"
+                hexDigest.append(hexByte)
+            }
+            return hexDigest.toString()
+        } catch (_: NoSuchAlgorithmException) {
+        }
+        return ""
+    }
+
+    fun logAnalyticsEvent(event: String, bundle: Bundle?) {
+        Log.d("NewEventRegister", "event = $event")
+        try {
+            if (firebaseAnalytics != null) {
+                firebaseAnalytics!!.logEvent(event, bundle)
+            } else {
+                firebaseAnalytics = FirebaseAnalytics.getInstance(this)
+                firebaseAnalytics!!.logEvent(event, bundle)
+            }
+        } catch (exception: Exception) {
+            Log.d("NewEventRegister", "EventRegister Exception: ", exception)
+            exception.printStackTrace()
+        }
+    }
+
     companion object {
         lateinit var instance: LauncherApplication
             private set
     }
+
 }

@@ -5,33 +5,26 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.PopupWindow
 import android.widget.SeekBar
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityFeedPageSettingsBinding
 
+class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>() {
 
-class FeedPageSettingsActivity : AppCompatActivity() {
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
 
-    private lateinit var binding: ActivityFeedPageSettingsBinding
+    override fun inflateBinding(inflater: LayoutInflater): ActivityFeedPageSettingsBinding {
+        return ActivityFeedPageSettingsBinding.inflate(inflater)
+    }
+
     private var activePopup: PopupWindow? = null
 
     private val prefs by lazy {
         getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        binding = ActivityFeedPageSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer

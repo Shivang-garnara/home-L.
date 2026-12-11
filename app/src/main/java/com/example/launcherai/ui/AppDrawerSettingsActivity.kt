@@ -17,15 +17,23 @@ import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.ads.interManager.InterManager
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityAppDrawerSettingsBinding
 import com.example.launcherai.databinding.DialogTabBarPlacementBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class AppDrawerSettingsActivity : AppCompatActivity() {
+class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>() {
 
-    private lateinit var binding: ActivityAppDrawerSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityAppDrawerSettingsBinding {
+        return ActivityAppDrawerSettingsBinding.inflate(inflater)
+    }
+
     private var activePopup: PopupWindow? = null
 
     // Layout State
@@ -76,18 +84,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
     private var drawerAccentColor: Int = Color.parseColor("#06B6D4")
     private var hasCustomDrawerAccent: Boolean = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = SettingsCardStyleHelper.resolve(this).isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        binding = ActivityAppDrawerSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,
@@ -102,28 +99,10 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = SettingsCardStyleHelper.resolve(this).isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
         loadPreviewStyle()
         updatePreview()
         updateDrawerGroupsSubtitle()
         updateHideAppsSubtitle()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            SystemBarHelper.applySystemBars(
-                this,
-                isLightTheme = SettingsCardStyleHelper.resolve(this).isLight,
-                transparentBars = false,
-                hideNavigationBar = true
-            )
-        }
     }
 
     override fun onDestroy() {
@@ -366,7 +345,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
 
         // Color
         binding.rowDrawerColor.setOnClickListener {
-            startActivity(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.APP_DRAWER))
+            openActivityWithInter(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.APP_DRAWER))
         }
 
         // App Drawer Style
@@ -378,13 +357,13 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
 
         // Search bar placement
         binding.rowDrawerSearchBarPlacement.setOnClickListener {
-            startActivity(
+            openActivityWithInter(
                 Intent(this, SearchBarSettingsActivity::class.java)
                     .putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DRAWER)
             )
         }
         binding.btnSearchBarSettings.setOnClickListener {
-            startActivity(
+            openActivityWithInter(
                 Intent(this, SearchBarSettingsActivity::class.java)
                     .putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DRAWER)
             )
@@ -472,7 +451,7 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
         }
 
         binding.rowDrawerGroups.setOnClickListener {
-            startActivity(Intent(this, DrawerGroupsActivity::class.java))
+            openActivityWithInter(Intent(this, DrawerGroupsActivity::class.java))
         }
 
         binding.rowDrawerFoldersFirst.setOnClickListener { binding.swDrawerFoldersFirst.toggle() }
@@ -1365,6 +1344,12 @@ class AppDrawerSettingsActivity : AppCompatActivity() {
             if (iconsIdx >= 0) {
                 previewParent.addView(dotsRow, iconsIdx + 1)
             }
+        }
+    }
+
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
         }
     }
 

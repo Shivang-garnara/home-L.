@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShapeAppearance.App.Corner.19sdp" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">@dimen/_19sdp</item>
+    </style>
+    <style name="roundedCornerSplashImage" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/_8sdp</item>
+    </style>
+</resources>

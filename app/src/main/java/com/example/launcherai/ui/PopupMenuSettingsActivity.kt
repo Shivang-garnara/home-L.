@@ -7,22 +7,27 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.widget.CheckBox
 import android.widget.SeekBar
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityPopupMenuSettingsBinding
 
 /**
- * Dedicated sub-screen for configuring the App Icon Popup Menu matching Figma design.
- * - Live preview bubble on wallpaper backdrop with dynamic corner radius, color, and shortcut grouping
+ * Nova Popup Menu Settings activity matching Nova PopupMenuSettings parity:
  * - Color picker dialog, Disable animations, Visually group shortcuts, Corner radius slider (0-28dp)
  * - Action Matrix with Home vs Drawer checkboxes (Uninstall, Play store, Close app, Relaunch, Save APK, Hide)
  */
-class PopupMenuSettingsActivity : AppCompatActivity() {
+class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>() {
 
-    private lateinit var binding: ActivityPopupMenuSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityPopupMenuSettingsBinding {
+        return ActivityPopupMenuSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
 
     companion object {
@@ -58,19 +63,7 @@ class PopupMenuSettingsActivity : AppCompatActivity() {
         )
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        binding = ActivityPopupMenuSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

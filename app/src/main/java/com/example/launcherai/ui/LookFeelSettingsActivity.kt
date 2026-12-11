@@ -26,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityLookFeelSettingsBinding
 import com.example.launcherai.icons.IconPackManager
 
@@ -34,9 +36,14 @@ import com.example.launcherai.icons.IconPackManager
  * Manages Icon style (theme, shape, size, reshape, shadow), screen rotation, app animation,
  * popup menu, drop targets, undo bar, disable animations, and notification/navigation bar appearance.
  */
-class LookFeelSettingsActivity : AppCompatActivity() {
+class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>() {
 
-    private lateinit var binding: ActivityLookFeelSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityLookFeelSettingsBinding {
+        return ActivityLookFeelSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private var activePopup: PopupWindow? = null
     private var activeDialog: Dialog? = null
@@ -74,19 +81,7 @@ class LookFeelSettingsActivity : AppCompatActivity() {
         val DEFAULT_POPUP_ITEMS = setOf("App info", "Edit", "Remove", "Uninstall")
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        binding = ActivityLookFeelSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

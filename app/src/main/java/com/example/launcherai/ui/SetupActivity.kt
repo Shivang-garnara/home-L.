@@ -14,11 +14,18 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.launcherai.MainActivity
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySetupBinding
 
-class SetupActivity : AppCompatActivity() {
+class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
-    private lateinit var binding: ActivitySetupBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySetupBinding {
+        return ActivitySetupBinding.inflate(inflater)
+    }
+
     var currentStep = 1
         private set
 
@@ -35,6 +42,7 @@ class SetupActivity : AppCompatActivity() {
     ) { _ ->
         val action = pendingActionAfterChooser
         pendingActionAfterChooser = PendingActionAfterChooser.NONE
+        SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
         when (action) {
             PendingActionAfterChooser.ADVANCE_TO_STEP_2 -> goNextStep()
             PendingActionAfterChooser.GO_HOME_FINAL -> completeSetupAndGoHome()
@@ -42,13 +50,7 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        binding = ActivitySetupBinding.inflate(layoutInflater)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         val adapter = SetupPagerAdapter(this)
         binding.viewPagerSetup.adapter = adapter
         binding.viewPagerSetup.isUserInputEnabled = false
@@ -127,6 +129,9 @@ class SetupActivity : AppCompatActivity() {
 
     fun requestSystemDefaultLauncher(action: PendingActionAfterChooser) {
         pendingActionAfterChooser = action
+        if (action == PendingActionAfterChooser.ADVANCE_TO_STEP_2) {
+            SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, 2)
+        }
         var launched = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
@@ -149,6 +154,7 @@ class SetupActivity : AppCompatActivity() {
                     val intent = Intent(Settings.ACTION_SETTINGS)
                     defaultLauncherRoleLauncher.launch(intent)
                 } catch (e2: Exception) {
+                    SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
                     Toast.makeText(this, "Please select LauncherAI as Home App in Android Settings > Apps > Default Apps", Toast.LENGTH_LONG).show()
                     if (action == PendingActionAfterChooser.ADVANCE_TO_STEP_2) {
                         goNextStep()

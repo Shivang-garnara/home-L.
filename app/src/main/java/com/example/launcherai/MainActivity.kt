@@ -93,7 +93,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : AppCompatActivity() {
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.databinding.ActivityMainBinding
+
+class MainActivity : BaseActivity<ActivityMainBinding>() {
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityMainBinding {
+        return ActivityMainBinding.inflate(inflater)
+    }
+
+    override fun isLightThemeSystemBars(): Boolean = false
 
     private val viewModel: WorkspaceViewModel by viewModels {
         WorkspaceViewModel.Factory(application)
@@ -256,15 +266,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
+    override fun initView(savedInstanceState: Bundle?) {
         if (checkFirstRunWizard()) return
-
-        com.example.launcherai.ui.SystemBarHelper.applySystemBars(
-            this, isLightTheme = false, transparentBars = true
-        )
-        setContentView(R.layout.activity_main)
 
         appWidgetManager = AppWidgetManager.getInstance(this)
         appWidgetHost = LauncherAppWidgetHost(this)
@@ -506,6 +509,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         refreshGridAndSettings()
         if (intent.getBooleanExtra("open_drawer", false)) {
             openAppDrawer()
@@ -518,13 +523,22 @@ class MainActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("reset_setup", false)) {
             com.example.launcherai.ui.SetupFlowUtils.resetSetup(this)
         }
+        val pendingStep = com.example.launcherai.ui.SetupFlowUtils.getPendingStepAfterDefaultLauncher(this)
+        if (pendingStep > 0) {
+            com.example.launcherai.ui.SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
+            startActivity(Intent(this, com.example.launcherai.ui.SetupActivity::class.java).apply {
+                putExtra("setup_step", pendingStep)
+            })
+            finish()
+            return true
+        }
         val skipWizard = intent.getBooleanExtra("skip_wizard", false)
         val forceSetup = intent.getBooleanExtra("force_setup", false)
         if (forceSetup || com.example.launcherai.ui.SetupFlowUtils.shouldLaunchSetup(
                 this, skipWizard
             )
         ) {
-            startActivity(Intent(this, com.example.launcherai.ui.SetupActivity::class.java))
+            startActivity(Intent(this, com.example.launcherai.ui.SplashActivity::class.java))
             finish()
             return true
         }
@@ -3592,7 +3606,12 @@ class MainActivity : AppCompatActivity() {
         refreshDrawerSuggestionChips()
     }
 
+    private var isRefreshingDrawerChips = false
+
     private fun refreshDrawerSuggestionChips() {
+        if (isRefreshingDrawerChips) return
+        isRefreshingDrawerChips = true
+        try {
         val chipsContainer = findViewById<LinearLayout>(R.id.containerSuggestionChips) ?: return
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val query = viewModel.searchQuery.value
@@ -3703,6 +3722,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             val smartFolders = prefs.getBoolean("key_drawer_smart_folders", true)
             setupSmartFolderChips(chipsContainer, smartFolders)
+        }
+        } finally {
+            isRefreshingDrawerChips = false
         }
     }
 

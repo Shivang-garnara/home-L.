@@ -19,13 +19,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
-
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.db.LauncherDatabase
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.databinding.ActivityChooseActionBinding
@@ -40,9 +39,14 @@ import kotlinx.coroutines.withContext
  * 3-tab Nova Action Picker (NOVA | APPS | SHORTCUTS) matching Nova ChooseActionIntentActivity.
  * Used both by Gestures & inputs and by per-icon/per-folder Edit swipe action assignment.
  */
-class ChooseActionActivity : AppCompatActivity() {
+class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
 
-    private lateinit var binding: ActivityChooseActionBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityChooseActionBinding {
+        return ActivityChooseActionBinding.inflate(inflater)
+    }
+
     private lateinit var adapter: PickerAdapter
 
     private var activeTab = TAB_NOVA
@@ -73,19 +77,7 @@ class ChooseActionActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = false
-        )
-        binding = ActivityChooseActionBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

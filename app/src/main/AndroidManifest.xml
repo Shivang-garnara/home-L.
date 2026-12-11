@@ -38,14 +38,15 @@
 
     <application
         android:name=".LauncherApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.LauncherAI">
+        android:supportsRtl="false"
+        android:theme="@style/Theme.LauncherAI"
+        tools:replace="android:allowBackup,android:dataExtractionRules,android:fullBackupContent,android:supportsRtl">
 
         <!-- Main Home Screen Launcher Activity -->
         <activity
@@ -66,11 +67,27 @@
         </activity>
 
 
+        <!-- Splash Screen Activity -->
+        <activity
+            android:name=".ui.SplashActivity"
+            android:exported="true"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
+            android:theme="@style/Theme.NovaDark" />
+
+        <!-- Onboarding Activity (with 4 Onboarding Fragments) -->
+        <activity
+            android:name=".ui.OnboardingActivity"
+            android:exported="true"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
+            android:theme="@style/Theme.NovaDark" />
+
         <!-- First-Run Setup Wizard Activity -->
         <activity
             android:name=".ui.SetupActivity"
             android:exported="true"
             android:autoRemoveFromRecents="true"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
             android:theme="@style/Theme.NovaDark" />
 
         <!-- Nova Launcher Settings Activity -->
@@ -115,6 +132,7 @@
         <activity
             android:name=".ui.SelectLanguageActivity"
             android:exported="false"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
             android:label="Select Language" />
 
         <!-- Home Screen Settings Activity -->
@@ -301,7 +319,48 @@
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="face" />
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="true" />
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
 
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="@string/fb_login_protocol_scheme" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

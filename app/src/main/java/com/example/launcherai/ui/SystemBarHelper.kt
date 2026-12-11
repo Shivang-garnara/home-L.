@@ -4,25 +4,40 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
-/**
- * Application-level System Bar (Status Bar & Navigation Bar) manager (Phase 9.3R).
- * Configures edge-to-edge transparent system bars, light/dark status bar icon appearances,
- * contrast enforcement disabling, transient navigation bar behaviors, and ViewCompat WindowInsets padding listeners.
- */
-object SystemBarHelper {
 
-    /**
-     * Applies system bar configuration for light or dark themes across activities.
-     * @param activity The target Activity.
-     * @param isLightTheme True for light background (dark status/nav icons), false for dark background (light status/nav icons).
-     * @param transparentBars True if status bar and navigation bar should be fully transparent (e.g. for wallpaper desktop).
-     * @param hideNavigationBar True to hide system navigation bars with swipe-to-show transient behavior.
-     */
+object SystemBarHelper {
+    fun setTransparentStatusBarAndHideNavBar(activity: Activity) {
+        val window = activity.window
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Android 11 and above
+            window.setDecorFitsSystemWindows(false)
+            val controller = window.insetsController
+            controller?.apply {
+                hide(WindowInsets.Type.navigationBars())
+                systemBarsBehavior =
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+            window.statusBarColor = Color.TRANSPARENT
+        } else {
+            // Below Android 11
+            window.decorView.systemUiVisibility = (
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    )
+            window.statusBarColor = Color.TRANSPARENT
+        }
+    }
     fun applySystemBars(
         activity: Activity,
         isLightTheme: Boolean,

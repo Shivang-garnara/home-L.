@@ -1,28 +1,26 @@
 package com.example.launcherai.network
 
 import android.os.Bundle
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.databinding.ActivityEndpointsBinding
 
-class EndpointsActivity : AppCompatActivity() {
+class EndpointsActivity : BaseActivity<ActivityEndpointsBinding>() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_endpoints)
+    override fun inflateBinding(inflater: LayoutInflater): ActivityEndpointsBinding {
+        return ActivityEndpointsBinding.inflate(inflater)
+    }
 
-        findViewById<ImageView>(R.id.btnBack).setOnClickListener {
+    override fun initView(savedInstanceState: Bundle?) {
+        binding.btnBack.setOnClickListener {
             finish()
         }
 
         val endpoints = NovaNetworkRepository.discoveredEndpoints
-        findViewById<TextView>(R.id.tvEndpointCount).text = "${endpoints.size} Decompiled Endpoints Traced via REA"
+        binding.tvEndpointCount.text = "${endpoints.size} Decompiled Endpoints Traced via REA"
 
-        val rv = findViewById<RecyclerView>(R.id.rvEndpoints)
-        rv.layoutManager = LinearLayoutManager(this)
-        rv.adapter = EndpointsAdapter(endpoints)
+        binding.rvEndpoints.layoutManager = LinearLayoutManager(this)
+        binding.rvEndpoints.adapter = EndpointsAdapter(endpoints)
     }
 }
