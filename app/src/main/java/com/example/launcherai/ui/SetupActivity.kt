@@ -42,6 +42,7 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
     ) { _ ->
         val action = pendingActionAfterChooser
         pendingActionAfterChooser = PendingActionAfterChooser.NONE
+        SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
         when (action) {
             PendingActionAfterChooser.ADVANCE_TO_STEP_2 -> goNextStep()
             PendingActionAfterChooser.GO_HOME_FINAL -> completeSetupAndGoHome()
@@ -128,6 +129,9 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
     fun requestSystemDefaultLauncher(action: PendingActionAfterChooser) {
         pendingActionAfterChooser = action
+        if (action == PendingActionAfterChooser.ADVANCE_TO_STEP_2) {
+            SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, 2)
+        }
         var launched = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
@@ -150,6 +154,7 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
                     val intent = Intent(Settings.ACTION_SETTINGS)
                     defaultLauncherRoleLauncher.launch(intent)
                 } catch (e2: Exception) {
+                    SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
                     Toast.makeText(this, "Please select LauncherAI as Home App in Android Settings > Apps > Default Apps", Toast.LENGTH_LONG).show()
                     if (action == PendingActionAfterChooser.ADVANCE_TO_STEP_2) {
                         goNextStep()

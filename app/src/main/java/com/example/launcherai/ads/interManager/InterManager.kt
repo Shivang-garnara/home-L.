@@ -22,8 +22,11 @@ object InterManager {
     fun setClickCount(activity: Activity) {
         val count = AdSDKPref.getInstance(activity.applicationContext)
             .getString(AdSDKPref.INTER_CLICK_COUNT, AdsConfig.DEFAULT_INTER_CLICK_COUNT)
-        clickCount = count.toInt()
-        currentClick = count.toInt()
+        val parsed = count.trim().toIntOrNull()
+            ?: AdsConfig.DEFAULT_INTER_CLICK_COUNT.toIntOrNull()
+            ?: 4
+        clickCount = parsed
+        currentClick = parsed
         Log.d(TAG, "setClickCount: clickCount=$clickCount, currentClick=$currentClick")
     }
 

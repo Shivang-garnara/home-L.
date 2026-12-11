@@ -1,6 +1,7 @@
 package com.example.launcherai.data.repository
 
 import android.content.Context
+import android.content.Intent
 import com.example.launcherai.data.db.LauncherDatabase
 import com.example.launcherai.data.db.WorkspaceDao
 import com.example.launcherai.data.db.WorkspaceItemEntity
@@ -625,8 +626,8 @@ class WorkspaceRepository(
                 }
             }
 
-            // Default Dock Apps (up to 4 items in container = CONTAINER_DOCK)
-            val dockApps = installedApps.take(4)
+            // Default Dock Apps (Caller, Message, Browser, Camera)
+            val dockApps = resolveDefaultDockApps(installedApps)
             dockApps.forEachIndexed { index, app ->
                 itemsToInsert.add(
                     WorkspaceItemEntity(
@@ -647,6 +648,93 @@ class WorkspaceRepository(
 
             workspaceDao.insertWorkspaceItems(itemsToInsert)
         }
+    }
+
+    /**
+     * Resolves the 4 default dock apps in order: Caller, Message, Browser, Camera.
+     * Falls back to matching installed apps by package/label if a default intent has no handler.
+     */
+    private fun resolveDefaultDockApps(installedApps: List<AppInfo>): List<AppInfo> {
+        val pm = context.packageManager
+        val result = mutableListOf<AppInfo>()
+        val usedPackages = mutableSetOf<String>()
+        val usedLabels = mutableSetOf<String>()
+
+        fun addApp(app: AppInfo?) {
+            if (app == null) return
+            val normLabel = app.label.trim().lowercase()
+            if (!usedPackages.contains(app.packageName) && !usedLabels.contains(normLabel)) {
+                usedPackages.add(app.packageName)
+                if (normLabel.isNotEmpty()) usedLabels.add(normLabel)
+                result.add(app)
+            }
+        }
+
+        fun findByIntent(intent: Intent): AppInfo? {
+            val resolved = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            val pkg = resolved?.activityInfo?.packageName
+            if (!pkg.isNullOrBlank() && pkg != "android" && !pkg.contains("resolver")) {
+                installedApps.firstOrNull { it.packageName == pkg }?.let { return it }
+            }
+            val candidates = pm.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            for (info in candidates) {
+                val candidatePkg = info.activityInfo?.packageName ?: continue
+                installedApps.firstOrNull { it.packageName == candidatePkg }?.let { return it }
+            }
+            return null
+        }
+
+        fun findByKeywords(vararg keywords: String): AppInfo? {
+            return installedApps.firstOrNull { app ->
+                !usedPackages.contains(app.packageName) &&
+                    keywords.any { kw ->
+                        app.packageName.contains(kw, ignoreCase = true) ||
+                            app.label.contains(kw, ignoreCase = true)
+                    }
+            }
+        }
+
+        // 1. Caller / Phone / Dialer
+        val dialerApp = findByIntent(Intent(Intent.ACTION_DIAL))
+            ?: findByKeywords("dialer", "phone", "call")
+        addApp(dialerApp)
+
+        // 2. Message / SMS
+        val defaultSmsPkg = android.provider.Telephony.Sms.getDefaultSmsPackage(context)
+        val smsApp = (if (!defaultSmsPkg.isNullOrBlank()) installedApps.firstOrNull { it.packageName == defaultSmsPkg } else null)
+            ?: findByIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING))
+            ?: findByKeywords("messaging", "messages", "mms", "sms")
+        addApp(smsApp)
+
+        // 3. Browser (or Email/Gallery if no browser is available)
+        val browserApp = findByIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")))
+            ?: findByIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER))
+            ?: findByKeywords("chrome", "browser", "internet", "firefox", "opera", "edge", "brave", "mozilla", "duckduckgo")
+            ?: findByIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL))
+            ?: findByKeywords("gmail", "email", "mail")
+            ?: findByIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_GALLERY))
+            ?: findByKeywords("gallery", "photos")
+        addApp(browserApp)
+
+        // 4. Camera
+        val cameraApp = findByIntent(Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE))
+            ?: findByKeywords("camera")
+        addApp(cameraApp)
+
+        // Fill any remaining slots up to 4 if any category wasn't found (skipping duplicate categories)
+        if (result.size < 4) {
+            val skipKeywords = listOf("dialer", "phone", "call", "messaging", "messages", "sms", "mms", "camera")
+            for (app in installedApps) {
+                if (result.size >= 4) break
+                val isDuplicateCategory = skipKeywords.any { kw ->
+                    app.packageName.contains(kw, ignoreCase = true) ||
+                        app.label.contains(kw, ignoreCase = true)
+                }
+                if (isDuplicateCategory) continue
+                addApp(app)
+            }
+        }
+        return result
     }
 
     suspend fun deduplicateOverlappingItems() = withContext(Dispatchers.IO) {

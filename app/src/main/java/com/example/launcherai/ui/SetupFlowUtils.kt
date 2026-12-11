@@ -66,6 +66,18 @@ object SetupFlowUtils {
         return 1
     }
 
+    private const val KEY_PENDING_STEP_AFTER_DEFAULT_LAUNCHER = "key_pending_step_after_default_launcher"
+
+    fun setPendingStepAfterDefaultLauncher(context: Context, step: Int) {
+        val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putInt(KEY_PENDING_STEP_AFTER_DEFAULT_LAUNCHER, step).apply()
+    }
+
+    fun getPendingStepAfterDefaultLauncher(context: Context): Int {
+        val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        return prefs.getInt(KEY_PENDING_STEP_AFTER_DEFAULT_LAUNCHER, -1)
+    }
+
     /**
      * Marks setup as fully completed.
      */

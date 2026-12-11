@@ -178,12 +178,16 @@ class LabelColorDialogFragment : DialogFragment() {
         }
 
         btnHexSet.setOnClickListener {
-            val hexText = etCustomHex.text.toString().trim()
-            try {
-                val parsed = Integer.parseInt(hexText, 16)
-                selectedColor = parsed or 0xFF000000.toInt()
-                updateUI()
-            } catch (e: Exception) {
+            val hexText = etCustomHex.text.toString().trim().removePrefix("#")
+            if (hexText.isNotEmpty()) {
+                val parsed = hexText.toIntOrNull(16)
+                if (parsed != null) {
+                    selectedColor = parsed or 0xFF000000.toInt()
+                    updateUI()
+                } else {
+                    Toast.makeText(context, "Invalid Hex Color", Toast.LENGTH_SHORT).show()
+                }
+            } else {
                 Toast.makeText(context, "Invalid Hex Color", Toast.LENGTH_SHORT).show()
             }
         }

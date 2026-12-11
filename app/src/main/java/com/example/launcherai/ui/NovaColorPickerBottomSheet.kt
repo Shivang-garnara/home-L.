@@ -150,12 +150,12 @@ class NovaColorPickerBottomSheet : BottomSheetDialogFragment() {
             override fun afterTextChanged(s: Editable?) {
                 if (isUpdatingFromCode) return
                 val raw = s?.toString()?.trim()?.removePrefix("#") ?: return
-                if (raw.length == 6) {
-                    try {
-                        val parsed = Integer.parseInt(raw, 16) or 0xFF000000.toInt()
-                        Color.colorToHSV(parsed, hsv)
+                if (raw.isNotEmpty() && (raw.length == 6 || raw.length == 8)) {
+                    val parsed = raw.toIntOrNull(16)
+                    if (parsed != null) {
+                        val finalColor = parsed or 0xFF000000.toInt()
+                        Color.colorToHSV(finalColor, hsv)
                         refreshAll(updateHexField = false)
-                    } catch (_: Exception) {
                     }
                 }
             }

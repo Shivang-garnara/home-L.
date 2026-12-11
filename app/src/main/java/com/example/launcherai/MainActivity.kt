@@ -509,6 +509,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     override fun onResume() {
         super.onResume()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         refreshGridAndSettings()
         if (intent.getBooleanExtra("open_drawer", false)) {
             openAppDrawer()
@@ -520,6 +522,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun checkFirstRunWizard(): Boolean {
         if (intent.getBooleanExtra("reset_setup", false)) {
             com.example.launcherai.ui.SetupFlowUtils.resetSetup(this)
+        }
+        val pendingStep = com.example.launcherai.ui.SetupFlowUtils.getPendingStepAfterDefaultLauncher(this)
+        if (pendingStep > 0) {
+            com.example.launcherai.ui.SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
+            startActivity(Intent(this, com.example.launcherai.ui.SetupActivity::class.java).apply {
+                putExtra("setup_step", pendingStep)
+            })
+            finish()
+            return true
         }
         val skipWizard = intent.getBooleanExtra("skip_wizard", false)
         val forceSetup = intent.getBooleanExtra("force_setup", false)
@@ -3595,7 +3606,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         refreshDrawerSuggestionChips()
     }
 
+    private var isRefreshingDrawerChips = false
+
     private fun refreshDrawerSuggestionChips() {
+        if (isRefreshingDrawerChips) return
+        isRefreshingDrawerChips = true
+        try {
         val chipsContainer = findViewById<LinearLayout>(R.id.containerSuggestionChips) ?: return
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val query = viewModel.searchQuery.value
@@ -3706,6 +3722,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         } else {
             val smartFolders = prefs.getBoolean("key_drawer_smart_folders", true)
             setupSmartFolderChips(chipsContainer, smartFolders)
+        }
+        } finally {
+            isRefreshingDrawerChips = false
         }
     }
 

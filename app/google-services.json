@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789000",
-    "project_id": "launcher-ai-dummy",
-    "storage_bucket": "launcher-ai-dummy.appspot.com"
+    "project_number": "271553789559",
+    "project_id": "launcher-ai-47a11",
+    "storage_bucket": "launcher-ai-47a11.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789000:android:1234567890abcdef",
+        "mobilesdk_app_id": "1:271553789559:android:ff552ff1292ab62b50d072",
         "android_client_info": {
           "package_name": "com.example.launcherai"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDummyKeyForDevelopmentPurposeOnly"
+          "current_key": "AIzaSyA74eBMKeFgEJ8FAE1SvVyWouYgzDLnsfQ"
         }
       ],
       "services": {
