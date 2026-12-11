@@ -26,11 +26,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.databinding.ActivityShortcutPickerBinding
+
 /**
  * Modern built-in ACTION_CREATE_SHORTCUT activity matching Nova Launcher's "Activities" shortcut creator.
  * Lets the user search & pick any launchable app activity and place it as a 1x1 shortcut on the home screen.
  */
-class ActivitiesShortcutActivity : AppCompatActivity() {
+class ActivitiesShortcutActivity : BaseActivity<ActivityShortcutPickerBinding>() {
+
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityShortcutPickerBinding {
+        return ActivityShortcutPickerBinding.inflate(inflater)
+    }
 
     private data class ActivityItem(
         val resolveInfo: ResolveInfo,
@@ -44,56 +53,35 @@ class ActivitiesShortcutActivity : AppCompatActivity() {
     private val filteredItems = mutableListOf<ActivityItem>()
     private lateinit var adapter: ActivityAdapter
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_shortcut_picker)
-
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = false,
-            transparentBars = false,
-            hideNavigationBar = false
-        )
-
-        val root = findViewById<View>(R.id.rootContainer)
-        val header = findViewById<View>(R.id.headerContainer)
-        val rv = findViewById<RecyclerView>(R.id.rvItems)
-        val tvTitle = findViewById<TextView>(R.id.tvHeaderTitle)
-        val btnBack = findViewById<ImageButton>(R.id.btnBack)
-        val etSearch = findViewById<EditText>(R.id.etSearch)
-        val btnClear = findViewById<ImageView>(R.id.btnClearSearch)
-        val progress = findViewById<ProgressBar>(R.id.progressLoading)
-        val tvEmpty = findViewById<TextView>(R.id.tvEmpty)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
-            insetsRootView = root,
-            topInsetView = header,
-            bottomInsetView = rv
+            insetsRootView = binding.rootContainer,
+            topInsetView = binding.headerContainer,
+            bottomInsetView = binding.rvItems
         )
 
-        tvTitle.text = "Activities"
-        btnBack.setOnClickListener { finish() }
+        binding.tvHeaderTitle.text = "Activities"
+        binding.btnBack.setOnClickListener { finish() }
 
-        etSearch.hint = "Search activities..."
+        binding.etSearch.hint = "Search activities..."
         adapter = ActivityAdapter { item -> selectItem(item) }
-        rv.layoutManager = LinearLayoutManager(this)
-        rv.adapter = adapter
+        binding.rvItems.layoutManager = LinearLayoutManager(this)
+        binding.rvItems.adapter = adapter
 
-        etSearch.addTextChangedListener(object : TextWatcher {
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val q = s?.toString()?.trim().orEmpty().lowercase()
-                btnClear.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
+                binding.btnClearSearch.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
                 filterList(q)
-                tvEmpty.visibility = if (filteredItems.isEmpty()) View.VISIBLE else View.GONE
+                binding.tvEmpty.visibility = if (filteredItems.isEmpty()) View.VISIBLE else View.GONE
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        btnClear.setOnClickListener { etSearch.setText("") }
+        binding.btnClearSearch.setOnClickListener { binding.etSearch.setText("") }
 
-        loadActivities(progress, tvEmpty)
+        loadActivities(binding.progressLoading, binding.tvEmpty)
     }
 
     private fun loadActivities(progress: ProgressBar, tvEmpty: TextView) {

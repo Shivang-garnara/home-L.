@@ -34,7 +34,8 @@ object LauncherSettingsThemeApplier {
         DockSettingsActivity::class.java.name, // has its own fine-grained applier
         DockBackgroundSettingsActivity::class.java.name, // has its own fine-grained applier
         DockColorActivity::class.java.name, // has its own fine-grained applier
-        SearchBarSettingsActivity::class.java.name // has its own fine-grained applier
+        SearchBarSettingsActivity::class.java.name, // has its own fine-grained applier
+        SplashActivity::class.java.name, // has its own fine-grained applier
     )
 
     private val SKIP_VIEW_IDS = setOf(
@@ -60,7 +61,6 @@ object LauncherSettingsThemeApplier {
             paletteType != SurfaceStyleConfig.PaletteType.SYSTEM ||
             nightMode != SurfaceStyleConfig.NightMode.FOLLOW_SYSTEM
         if (!shouldApply) {
-            SystemBarHelper.applySystemBars(activity, isLightTheme = false, transparentBars = false)
             return
         }
 
@@ -73,13 +73,6 @@ object LauncherSettingsThemeApplier {
         val textPrimary = resolved.textPrimary
         val textSecondary = resolved.textSecondary
         val accent = resolved.accent
-        val isLight = resolved.isLight
-
-        SystemBarHelper.applySystemBars(activity, isLightTheme = isLight, transparentBars = false)
-        @Suppress("DEPRECATION")
-        activity.window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        activity.window.navigationBarColor = surface
 
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val root = content.getChildAt(0) ?: return

@@ -184,12 +184,27 @@
                 app:tint="@color/setup_text_secondary" />
         </LinearLayout>
     </LinearLayout>
+    <FrameLayout
+        android:id="@+id/layoutAdNative"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginVertical="@dimen/_10sdp"
+        android:paddingHorizontal="@dimen/_13sdp"
+        android:layout_below="@id/headerContainer"
+        android:visibility="visible">
+
+        <include
+            android:id="@+id/layouinclude"
+            layout="@layout/shimmer_layout_native_ad_medium" />
+
+    </FrameLayout>
 
     <!-- Main Content Area -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/headerContainer">
+        android:layout_below="@id/layoutAdNative">
 
         <!-- Settings Grid ScrollView -->
         <ScrollView

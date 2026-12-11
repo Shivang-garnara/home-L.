@@ -12,7 +12,6 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,7 +21,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.DrawerFolderHelper
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.model.SmartCategoryHelper
+import com.example.launcherai.databinding.ActivityDrawerGroupsBinding
 import com.example.launcherai.icons.FolderIconRenderer
 import kotlinx.coroutines.launch
 
@@ -31,7 +32,13 @@ import kotlinx.coroutines.launch
  * Allows creating folders in the app drawer, picking apps with checkboxes, toggling whether member apps
  * stay in the main drawer, renaming, sorting, and deleting drawer folders.
  */
-class DrawerGroupsActivity : AppCompatActivity() {
+class DrawerGroupsActivity : BaseActivity<ActivityDrawerGroupsBinding>() {
+
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityDrawerGroupsBinding {
+        return ActivityDrawerGroupsBinding.inflate(inflater)
+    }
 
     private val viewModel: WorkspaceViewModel by viewModels {
         WorkspaceViewModel.Factory(application)
@@ -46,17 +53,7 @@ class DrawerGroupsActivity : AppCompatActivity() {
     private var currentFolders: List<WorkspaceFolderResolvedItem> = emptyList()
     private var currentInstalledApps: List<AppInfo> = emptyList()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = false,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        setContentView(R.layout.activity_drawer_groups)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = findViewById(android.R.id.content),
             topInsetView = findViewById(R.id.headerContainer),
@@ -119,17 +116,6 @@ class DrawerGroupsActivity : AppCompatActivity() {
     private fun applyTheme() {
         val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
-
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
-        @Suppress("DEPRECATION")
-        window.statusBarColor = resolved.surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = resolved.surface
 
         findViewById<View>(R.id.rootDrawerGroups).setBackgroundColor(resolved.surface)
         findViewById<View>(R.id.headerContainer).setBackgroundColor(resolved.surface)

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/layoutRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/onboarding_bg"
+    android:orientation="vertical">
+
+    <!-- Top Spacing / Inset Container ensuring status bar padding -->
+    <View
+        android:id="@+id/layoutTopSpacer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp" />
+
+    <!-- ViewPager2 hosting onboarding fragments & full ad pages -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerOnboarding"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

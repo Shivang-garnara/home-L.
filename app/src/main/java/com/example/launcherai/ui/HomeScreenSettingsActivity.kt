@@ -17,17 +17,26 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
+import com.example.launcherai.ads.interManager.InterManager
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityHomeScreenSettingsBinding
 import kotlinx.coroutines.launch
 
 
-class HomeScreenSettingsActivity : AppCompatActivity() {
+class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBinding>() {
 
-    private lateinit var binding: ActivityHomeScreenSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityHomeScreenSettingsBinding {
+        return ActivityHomeScreenSettingsBinding.inflate(inflater)
+    }
+
     private var activePopup: PopupWindow? = null
 
     // Current State
@@ -65,13 +74,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
     private var overlapWhenPlacing: Boolean = false
     private var wallpaperZoomEffects: Boolean = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        binding = ActivityHomeScreenSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer
@@ -81,6 +84,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         setupViews()
         setupListeners()
         updatePreview()
+        loadBanner()
     }
 
     private fun loadPreferences() {
@@ -161,13 +165,6 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
         val textPrimary = resolved.textPrimary
         val textSecondary = resolved.textSecondary
         val accent = resolved.accent
-        val isLight = resolved.isLight
-
-        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = surface
 
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)
@@ -458,7 +455,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
 
         // Dock row
         binding.rowDock.setOnClickListener {
-            startActivity(android.content.Intent(this, DockSettingsActivity::class.java))
+            openActivityWithInter(android.content.Intent(this, DockSettingsActivity::class.java))
         }
 
         // Search Placement Listener
@@ -472,7 +469,7 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             val intent = android.content.Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DESKTOP)
             }
-            startActivity(intent)
+            openActivityWithInter(intent)
         }
 
         // Scroll & Transitions Listeners
@@ -1140,5 +1137,14 @@ class HomeScreenSettingsActivity : AppCompatActivity() {
             prefs.edit().putString("key_search_bar_placement_home", searchBarPlacement).apply()
             updateSearchBarPlacementUI()
         }
+    }
+    private fun openActivityWithInter(intent: android.content.Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
     }
 }

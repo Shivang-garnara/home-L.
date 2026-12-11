@@ -93,7 +93,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : AppCompatActivity() {
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.databinding.ActivityMainBinding
+
+class MainActivity : BaseActivity<ActivityMainBinding>() {
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityMainBinding {
+        return ActivityMainBinding.inflate(inflater)
+    }
+
+    override fun isLightThemeSystemBars(): Boolean = false
 
     private val viewModel: WorkspaceViewModel by viewModels {
         WorkspaceViewModel.Factory(application)
@@ -256,15 +266,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
+    override fun initView(savedInstanceState: Bundle?) {
         if (checkFirstRunWizard()) return
-
-        com.example.launcherai.ui.SystemBarHelper.applySystemBars(
-            this, isLightTheme = false, transparentBars = true
-        )
-        setContentView(R.layout.activity_main)
 
         appWidgetManager = AppWidgetManager.getInstance(this)
         appWidgetHost = LauncherAppWidgetHost(this)
@@ -524,7 +527,7 @@ class MainActivity : AppCompatActivity() {
                 this, skipWizard
             )
         ) {
-            startActivity(Intent(this, com.example.launcherai.ui.SetupActivity::class.java))
+            startActivity(Intent(this, com.example.launcherai.ui.SplashActivity::class.java))
             finish()
             return true
         }

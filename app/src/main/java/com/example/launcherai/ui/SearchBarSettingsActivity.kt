@@ -29,13 +29,13 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySearchBarSettingsBinding
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.util.Collections
@@ -47,9 +47,12 @@ import java.util.Collections
  * direct number dialogs, Wireframe/Shadow, 4 Logo tabs + Monochrome, drag-to-reorder
  * Additional Actions with Weather/Assistant/Date gear dialogs, and Search Interface swap.
  */
-class SearchBarSettingsActivity : AppCompatActivity() {
+class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>() {
 
-    private lateinit var binding: ActivitySearchBarSettingsBinding
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySearchBarSettingsBinding {
+        return ActivitySearchBarSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private lateinit var config: SearchBarConfig
     private var mode: String = SearchBarConfig.MODE_DESKTOP
@@ -67,13 +70,8 @@ class SearchBarSettingsActivity : AppCompatActivity() {
         private const val TAB_ACCENT = 2
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySearchBarSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(this, isLightTheme = resolved.isLight, transparentBars = false, hideNavigationBar = true)
         SystemBarHelper.applyStatusBarInsets(binding.root)
         prefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
         mode = intent.getStringExtra(EXTRA_MODE) ?: SearchBarConfig.MODE_DESKTOP

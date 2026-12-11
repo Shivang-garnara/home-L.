@@ -25,11 +25,11 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySearchSettingsBinding
 
 /**
@@ -37,9 +37,14 @@ import com.example.launcherai.databinding.ActivitySearchSettingsBinding
  * Supports live preview card, Mode, Color, Corner radius, all toggles/checkboxes, Web suggestions,
  * Search More providers, and Desktop / Drawer / Nova Now Search Bars.
  */
-class SearchSettingsActivity : AppCompatActivity() {
+class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
 
-    private lateinit var binding: ActivitySearchSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySearchSettingsBinding {
+        return ActivitySearchSettingsBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private var activePopup: PopupWindow? = null
     private var microresultsInfoDialog: Dialog? = null
@@ -99,19 +104,7 @@ class SearchSettingsActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        binding = ActivitySearchSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

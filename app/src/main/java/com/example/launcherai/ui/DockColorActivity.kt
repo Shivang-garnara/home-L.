@@ -12,18 +12,19 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.view.LayoutInflater
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityDockColorBinding
 import com.example.launcherai.icons.FolderIconRenderer
 import com.example.launcherai.util.AppManager
@@ -36,7 +37,13 @@ import kotlin.math.roundToInt
  * Reusable Color Settings screen supporting Surface & Text tabs across targets
  * (Dock, Home Screen, App Drawer, Folders).
  */
-class DockColorActivity : AppCompatActivity() {
+class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
+
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityDockColorBinding {
+        return ActivityDockColorBinding.inflate(inflater)
+    }
 
     enum class ColorTarget(val key: String) {
         DOCK("dock"),
@@ -57,7 +64,6 @@ class DockColorActivity : AppCompatActivity() {
 
     private enum class Tab { SURFACE, TEXT, ACCENT }
 
-    private lateinit var binding: ActivityDockColorBinding
     private var target: ColorTarget = ColorTarget.DOCK
     private var activeTab: Tab = Tab.SURFACE
     private var dockBgConfig: DockBackgroundConfig = DockBackgroundConfig()
@@ -80,13 +86,7 @@ class DockColorActivity : AppCompatActivity() {
     private val currentHsv = floatArrayOf(0f, 0f, 1f)
     private var activePopup: PopupWindow? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        binding = ActivityDockColorBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer
@@ -1177,12 +1177,6 @@ class DockColorActivity : AppCompatActivity() {
         val textSecondary = resolved.textSecondary
         val accent = resolved.accent
         val isLight = resolved.isLight
-
-        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = surface
 
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)

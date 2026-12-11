@@ -24,23 +24,26 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.ads.AdPresenter
+import com.example.launcherai.ads.interManager.InterManager
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityLauncherSettingsBinding
 
 /**
  * LauncherAI Settings main hub matching the Figma Launcher Settings 3-column grid design.
  */
-class LauncherSettingsActivity : AppCompatActivity() {
+class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>() {
 
-    private lateinit var binding: ActivityLauncherSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityLauncherSettingsBinding {
+        return ActivityLauncherSettingsBinding.inflate(inflater)
+    }
+
     private val settingsRows = mutableListOf<Pair<View, String>>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        binding = ActivityLauncherSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,
@@ -48,6 +51,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
         )
 
         initViews()
+        showNativeHome()
         layoutGridCards()
         setupTopTabBar()
         setupSearchFiltering()
@@ -68,7 +72,14 @@ class LauncherSettingsActivity : AppCompatActivity() {
             }
         }
     }
-
+    private fun showNativeHome() {
+        AdPresenter.showNativeAll(
+            this,
+            binding.layoutAdNative,
+            "native_air_index",
+            R.layout.layout_native_ad_medium
+        )
+    }
     private fun initViews() {
         val rows = listOf(
             Pair(binding.rowHomeScreen, "home screen grid icon layout dock padding"),
@@ -450,12 +461,6 @@ class LauncherSettingsActivity : AppCompatActivity() {
         val accent = resolved.accent
         val isLight = resolved.isLight
 
-        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = surface
-
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)
         binding.tvSettingsTitle.setTextColor(textPrimary)
@@ -636,7 +641,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
                         else ->
                             SurfaceStyleActivity.createIntent(this@LauncherSettingsActivity, surfaceId)
                     }
-                    startActivity(intent)
+                    openActivityWithInter(intent)
                 }
             }
 
@@ -784,33 +789,39 @@ class LauncherSettingsActivity : AppCompatActivity() {
         binding.tvSettingsEmptySearch.visibility = if (visibleCount == 0 && query.isNotEmpty()) View.VISIBLE else View.GONE
     }
 
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
     private fun setupRowListeners() {
         binding.rowHomeScreen.setOnClickListener {
-            startActivity(Intent(this, HomeScreenSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, HomeScreenSettingsActivity::class.java))
         }
 
         binding.rowAppDrawer.setOnClickListener {
-            startActivity(Intent(this, AppDrawerSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, AppDrawerSettingsActivity::class.java))
         }
 
         binding.rowFolders.setOnClickListener {
-            startActivity(Intent(this, FolderSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, FolderSettingsActivity::class.java))
         }
 
         binding.rowSearch.setOnClickListener {
-            startActivity(Intent(this, SearchSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, SearchSettingsActivity::class.java))
         }
 
         binding.rowLookFeel.setOnClickListener {
-            startActivity(Intent(this, LookFeelSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, LookFeelSettingsActivity::class.java))
         }
 
         binding.rowGesturesInputs.setOnClickListener {
-            startActivity(Intent(this, GesturesSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, GesturesSettingsActivity::class.java))
         }
 
         binding.rowFeedPage.setOnClickListener {
-            startActivity(Intent(this, FeedPageSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, FeedPageSettingsActivity::class.java))
         }
 
         binding.rowSelectDefaultLauncher.setOnClickListener {

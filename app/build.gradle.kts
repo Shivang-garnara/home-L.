@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 android {
@@ -26,8 +28,39 @@ android {
             }
         }
     }
+//    buildTypes {
+//        release {
+//            signingConfig = signingConfigs.getByName("release")
+//            isMinifyEnabled = true
+//            isShrinkResources = true
+//            isDebuggable = false
+//
+//            proguardFiles(
+//                getDefaultProguardFile("proguard-android-optimize.txt"),
+//                "proguard-rules.pro",
+//                "src/main/keepRules/rules.keep",
+//            )
+//        }
+//        debug {
+//            signingConfig = signingConfigs.getByName("debug")
+//            isMinifyEnabled = false
+//            isShrinkResources = false
+//            isDebuggable = true
+//
+//            proguardFiles(
+//                getDefaultProguardFile("proguard-android-optimize.txt"),
+//                "proguard-rules.pro",
+//                "src/main/keepRules/rules.keep",
+//            )
+//        }
+//    }
     buildFeatures {
         viewBinding = true
+    }
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     compileOptions {
@@ -64,4 +97,14 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.firestore)
+
+    //Ads SDK
+    implementation("com.github.RajeshQtonz:pmstudio:1.0.43")
 }

@@ -14,11 +14,18 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.launcherai.MainActivity
 import com.example.launcherai.R
+import android.view.LayoutInflater
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySetupBinding
 
-class SetupActivity : AppCompatActivity() {
+class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
-    private lateinit var binding: ActivitySetupBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySetupBinding {
+        return ActivitySetupBinding.inflate(inflater)
+    }
+
     var currentStep = 1
         private set
 
@@ -42,13 +49,7 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        binding = ActivitySetupBinding.inflate(layoutInflater)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         val adapter = SetupPagerAdapter(this)
         binding.viewPagerSetup.adapter = adapter
         binding.viewPagerSetup.isUserInputEnabled = false

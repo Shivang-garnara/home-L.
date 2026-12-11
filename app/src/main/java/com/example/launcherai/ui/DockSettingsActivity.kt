@@ -12,21 +12,26 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.view.LayoutInflater
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityDockSettingsBinding
 import kotlinx.coroutines.launch
 
-class DockSettingsActivity : AppCompatActivity() {
+class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
 
-    private lateinit var binding: ActivityDockSettingsBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivityDockSettingsBinding {
+        return ActivityDockSettingsBinding.inflate(inflater)
+    }
 
     private var dockEnabled: Boolean = true
     private var matchDesktopSize: Boolean = true
@@ -49,13 +54,7 @@ class DockSettingsActivity : AppCompatActivity() {
     private var dockBgConfig: DockBackgroundConfig = DockBackgroundConfig()
     private var activePopup: PopupWindow? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        SystemBarHelper.applySystemBars(this, isLightTheme = false, transparentBars = false, hideNavigationBar = true)
-        binding = ActivityDockSettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer
@@ -338,13 +337,6 @@ class DockSettingsActivity : AppCompatActivity() {
         val textPrimary = resolved.textPrimary
         val textSecondary = resolved.textSecondary
         val accent = resolved.accent
-        val isLight = resolved.isLight
-
-        SystemBarHelper.applySystemBars(this, isLightTheme = isLight, transparentBars = false, hideNavigationBar = true)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = surface
 
         binding.root.setBackgroundColor(surface)
         binding.headerContainer.setBackgroundColor(surface)

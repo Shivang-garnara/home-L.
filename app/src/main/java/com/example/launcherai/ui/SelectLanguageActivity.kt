@@ -1,27 +1,32 @@
 package com.example.launcherai.ui
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
+import com.example.launcherai.ads.interManager.InterManager
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySelectLanguageBinding
 import com.example.launcherai.databinding.ItemLanguageOptionBinding
 
-class SelectLanguageActivity : AppCompatActivity() {
+class SelectLanguageActivity : BaseActivity<ActivitySelectLanguageBinding>() {
 
     data class LanguageItem(
         val name: String,
@@ -29,8 +34,9 @@ class SelectLanguageActivity : AppCompatActivity() {
         val flagRes: Int
     )
 
-    private lateinit var binding: ActivitySelectLanguageBinding
-    private var selectedTag: String = "en-US"
+    private var hasLanguageSelectionBeenMade = false
+    private var isOpenedFromSettings = false
+    private var selectedTag: String = ""
 
     private val languages = listOf(
         LanguageItem("English (US)", "en-US", R.drawable.ic_flag_us),
@@ -56,53 +62,75 @@ class SelectLanguageActivity : AppCompatActivity() {
         LanguageItem("Dutch", "nl", R.drawable.ic_flag_nl)
     )
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivitySelectLanguageBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySelectLanguageBinding {
+        return ActivitySelectLanguageBinding.inflate(inflater)
+    }
 
+    override fun initView(savedInstanceState: Bundle?) {
         val resolved = SettingsCardStyleHelper.resolve(this)
         binding.root.setBackgroundColor(resolved.surface)
-        SystemBarHelper.applySystemBars(this, isLightTheme = resolved.isLight, transparentBars = false)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = resolved.surface
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = resolved.surface
         binding.btnBack.imageTintList = null
         binding.btnBack.setColorFilter(resolved.accent)
-        binding.btnDone.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(resolved.accent)
-        }
-        binding.btnDone.setColorFilter(
-            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65)
-                Color.BLACK else Color.WHITE
-        )
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
+
+        val isFirstRun = intent.getBooleanExtra("is_first_run", false)
+        isOpenedFromSettings = intent.getBooleanExtra("is_from_settings", false) || !isFirstRun
 
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-        selectedTag = prefs.getString(KEY_APP_LANGUAGE, "en-US") ?: "en-US"
 
-        binding.btnBack.setOnClickListener { finish() }
+        if (isOpenedFromSettings) {
+            hasLanguageSelectionBeenMade = true
+            selectedTag = prefs.getString(KEY_APP_LANGUAGE, "en-US") ?: "en-US"
+            binding.btnBack.visibility = View.VISIBLE
+            binding.btnDone.visibility = View.VISIBLE
+            binding.layoutAdNativeLarge.visibility = View.GONE
+        } else {
+            selectedTag = ""
+            binding.btnBack.visibility = View.GONE
+            binding.btnDone.visibility = View.GONE
+            binding.layoutAdNativeLarge.visibility = View.VISIBLE
+            AdPresenter.showNativeLanguageOne(this, binding.layoutAdNativeLarge)
+        }
+
+        registerBackPressHandler()
+
+        binding.btnBack.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
         binding.btnDone.setOnClickListener {
-            prefs.edit().putString(KEY_APP_LANGUAGE, selectedTag).apply()
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selectedTag))
-            finish()
+            if (selectedTag.isNotEmpty()) {
+                prefs.edit().putString(KEY_APP_LANGUAGE, selectedTag).apply()
+                val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                if (currentTag != selectedTag) {
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selectedTag))
+                }
+                if (!isOpenedFromSettings) {
+                    val onboardingIntent = Intent(this, OnboardingActivity::class.java)
+                    startActivity(onboardingIntent)
+                    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                }
+                finish()
+            } else {
+                Toast.makeText(this, getString(R.string.please_select_language), Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.rvLanguages.layoutManager = LinearLayoutManager(this)
-        val adapter = LanguageAdapter()
-        binding.rvLanguages.adapter = adapter
+        binding.rvLanguages.adapter = LanguageAdapter()
+    }
+
+    private fun registerBackPressHandler() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                InterManager.updateCount()
+                finish()
+            }
+        })
     }
 
     private fun makeRadioDrawable(checked: Boolean, resolved: SettingsCardStyleHelper.ResolvedStyle): Drawable {
         val density = resources.displayMetrics.density
-        val sizePx = (22 * density).toInt()
+        val sizePx = (18 * density).toInt()
         val strokePx = (1.5f * density).toInt().coerceAtLeast(1)
         val cyan = resolved.accent
         val gray = resolved.textSecondary
@@ -113,7 +141,7 @@ class SelectLanguageActivity : AppCompatActivity() {
             setStroke(strokePx, if (checked) cyan else gray)
         }
         if (!checked) return outer
-        val inset = (5 * density).toInt()
+        val inset = (4 * density).toInt()
         val inner = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(cyan)
@@ -166,7 +194,13 @@ class SelectLanguageActivity : AppCompatActivity() {
             b.cardLanguage.setOnClickListener {
                 if (selectedTag != item.tag) {
                     selectedTag = item.tag
+                    binding.btnDone.visibility = View.VISIBLE
                     notifyDataSetChanged()
+
+                    if (!hasLanguageSelectionBeenMade && !isOpenedFromSettings) {
+                        hasLanguageSelectionBeenMade = true
+                        AdPresenter.showNativeLanguageTwo(this@SelectLanguageActivity, binding.layoutAdNativeLarge)
+                    }
                 }
             }
         }

@@ -24,13 +24,13 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivitySearchMoreProvidersBinding
 import java.util.Collections
 
@@ -39,9 +39,14 @@ import java.util.Collections
  * Supports enabling/disabling search providers, drag-and-drop reordering,
  * DuckDuckGo privacy info, and adding custom search providers.
  */
-class SearchMoreProvidersActivity : AppCompatActivity() {
+class SearchMoreProvidersActivity : BaseActivity<ActivitySearchMoreProvidersBinding>() {
 
-    private lateinit var binding: ActivitySearchMoreProvidersBinding
+    override fun getAppTheme(): Int = R.style.Theme_NovaDark
+
+    override fun inflateBinding(inflater: LayoutInflater): ActivitySearchMoreProvidersBinding {
+        return ActivitySearchMoreProvidersBinding.inflate(inflater)
+    }
+
     private lateinit var prefs: SharedPreferences
     private lateinit var adapter: ProvidersAdapter
     private lateinit var itemTouchHelper: ItemTouchHelper
@@ -54,19 +59,7 @@ class SearchMoreProvidersActivity : AppCompatActivity() {
         val hasInfo: Boolean = false
     )
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_NovaDark)
-        super.onCreate(savedInstanceState)
-        binding = ActivitySearchMoreProvidersBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val resolved = SettingsCardStyleHelper.resolve(this)
-        SystemBarHelper.applySystemBars(
-            this,
-            isLightTheme = resolved.isLight,
-            transparentBars = false,
-            hideNavigationBar = true
-        )
+    override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
             insetsRootView = binding.root,
             topInsetView = binding.headerContainer,

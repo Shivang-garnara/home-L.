@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shimmer_view_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.3"
+    app:shimmer_duration="1200"
+    app:shimmer_highlight_alpha="0.7">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_native_ad_card"
+        android:padding="@dimen/_10sdp">
+
+        <!-- Top Header: Icon + Info Placeholder -->
+        <View
+            android:id="@+id/shimmer_icon"
+            android:layout_width="@dimen/_42sdp"
+            android:layout_height="@dimen/_42sdp"
+            android:background="@drawable/bg_shimmer_placeholder_item"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/shimmer_header_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/shimmer_icon"
+            app:layout_constraintTop_toTopOf="@+id/shimmer_icon">
+
+            <!-- Badge + Headline Placeholder Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:background="@drawable/bg_shimmer_placeholder_item" />
+
+                <View
+                    android:layout_width="@dimen/_120sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:background="@drawable/bg_shimmer_placeholder_item" />
+            </LinearLayout>
+
+            <!-- Body Line 1 Placeholder -->
+            <View
+                android:layout_width="@dimen/_160sdp"
+                android:layout_height="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:background="@drawable/bg_shimmer_placeholder_item" />
+
+            <!-- Body Line 2 Placeholder -->
+            <View
+                android:layout_width="@dimen/_110sdp"
+                android:layout_height="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:background="@drawable/bg_shimmer_placeholder_item" />
+
+        </LinearLayout>
+
+        <!-- Bottom Barrier -->
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/shimmer_barrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="shimmer_icon,shimmer_header_text" />
+
+        <!-- Media View Placeholder -->
+        <View
+            android:id="@+id/shimmer_media"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_120sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:background="@drawable/bg_shimmer_placeholder_item"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/shimmer_barrier" />
+
+        <!-- Call To Action Button Placeholder -->
+        <View
+            android:id="@+id/shimmer_cta"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_38sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:background="@drawable/bg_shimmer_placeholder_item"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/shimmer_media" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.facebook.shimmer.ShimmerFrameLayout>
