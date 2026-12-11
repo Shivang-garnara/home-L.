@@ -23,37 +23,32 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+            // Required until non-PNG headers in res/drawable (bg_home_preview_wallpaper.png, img_setup_all_done.png) are re-encoded/renamed
+            isCrunchPngs = false
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "src/main/keepRules/rules.keep",
+            )
+        }
+        debug {
+            signingConfigs.findByName("debug")?.let { signingConfig = it }
+            isMinifyEnabled = false
+            isShrinkResources = false
+            isDebuggable = true
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "src/main/keepRules/rules.keep",
+            )
         }
     }
-//    buildTypes {
-//        release {
-//            signingConfig = signingConfigs.getByName("release")
-//            isMinifyEnabled = true
-//            isShrinkResources = true
-//            isDebuggable = false
-//
-//            proguardFiles(
-//                getDefaultProguardFile("proguard-android-optimize.txt"),
-//                "proguard-rules.pro",
-//                "src/main/keepRules/rules.keep",
-//            )
-//        }
-//        debug {
-//            signingConfig = signingConfigs.getByName("debug")
-//            isMinifyEnabled = false
-//            isShrinkResources = false
-//            isDebuggable = true
-//
-//            proguardFiles(
-//                getDefaultProguardFile("proguard-android-optimize.txt"),
-//                "proguard-rules.pro",
-//                "src/main/keepRules/rules.keep",
-//            )
-//        }
-//    }
     buildFeatures {
         viewBinding = true
     }
