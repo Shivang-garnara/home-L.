@@ -12,11 +12,11 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.example.launcherai.data.db.WorkspacePageEntity
+import com.example.launcherai.data.appdata.*
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.repository.WorkspaceGridConfig
 import com.example.launcherai.gestures.GestureMath
 import com.example.launcherai.gestures.GestureSlot
-import com.example.launcherai.gestures.NamedAction
 import kotlin.math.abs
 
 /**

@@ -8,6 +8,8 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.SearchBarConfig
+import com.example.launcherai.data.appdata.SurfaceStyle
 import java.util.Calendar
 
 /**
@@ -65,23 +67,7 @@ object SurfaceStyleConfig {
         }
     }
 
-    data class SurfaceStyle(
-        val surfaceId: SurfaceId,
-        val surfaceColor: Int,
-        val textColor: Int,
-        val accentColor: Int,
-        val textMinContrast: Int,
-        val accentMinContrast: Int,
-        val hasCustomSurface: Boolean,
-        val hasCustomText: Boolean,
-        val hasCustomAccent: Boolean
-    ) {
-        fun effectiveTextColor(): Int =
-            SearchBarConfig.resolveContrastColor(textColor, surfaceColor, textMinContrast)
 
-        fun effectiveAccentColor(): Int =
-            SearchBarConfig.resolveContrastColor(accentColor, surfaceColor, accentMinContrast)
-    }
 
     private const val PREFS_NAME = "workspace_prefs"
     private const val KEY_PALETTE_TYPE = "style_palette_type"

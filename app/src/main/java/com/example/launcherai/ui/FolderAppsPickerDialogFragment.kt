@@ -29,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.DrawerFolderHelper
 import com.example.launcherai.icons.IconShapeMasker
@@ -314,7 +315,7 @@ class FolderAppsPickerDialogFragment : DialogFragment() {
     private class FolderAppsAdapter(
         private var apps: List<AppInfo>,
         private val selectedKeys: MutableSet<String>,
-        private val resolved: SettingsCardStyleHelper.ResolvedStyle,
+        private val resolved: ResolvedStyle,
         private val onItemToggled: (String) -> Unit
     ) : RecyclerView.Adapter<FolderAppsAdapter.ViewHolder>() {
 

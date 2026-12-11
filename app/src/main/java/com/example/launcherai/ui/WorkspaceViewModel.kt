@@ -10,11 +10,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.launcherai.LauncherApplication
+import com.example.launcherai.data.appdata.SmartCategorySuggestion
+import com.example.launcherai.data.appdata.WorkspaceFolderResolvedItem
+import com.example.launcherai.data.appdata.WorkspaceItemDisplay
+import com.example.launcherai.data.appdata.WorkspaceResolvedItem
+import com.example.launcherai.data.appdata.WorkspaceWidgetResolvedItem
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import com.example.launcherai.data.db.WorkspacePageEntity
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.SmartCategoryHelper
-import com.example.launcherai.data.model.SmartCategorySuggestion
 import com.example.launcherai.data.model.SmartFolderCategory
 import com.example.launcherai.data.repository.WorkspaceRepository
 import kotlinx.coroutines.Dispatchers
@@ -29,35 +33,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-data class WorkspaceResolvedItem(
-    val entity: WorkspaceItemEntity,
-    val appInfo: AppInfo
-)
 
-data class WorkspaceFolderResolvedItem(
-    val entity: WorkspaceItemEntity,
-    val title: String,
-    val children: List<WorkspaceResolvedItem>
-)
 
-data class WorkspaceWidgetResolvedItem(
-    val entity: WorkspaceItemEntity,
-    val appWidgetId: Int,
-    val providerInfo: AppWidgetProviderInfo?
-)
 
-sealed class WorkspaceItemDisplay {
-    data class App(val item: WorkspaceResolvedItem) : WorkspaceItemDisplay()
-    data class Folder(val folder: WorkspaceFolderResolvedItem) : WorkspaceItemDisplay()
-    data class Widget(val widget: WorkspaceWidgetResolvedItem) : WorkspaceItemDisplay()
 
-    val entity: WorkspaceItemEntity
-        get() = when (this) {
-            is App -> item.entity
-            is Folder -> folder.entity
-            is Widget -> widget.entity
-        }
-}
+
+
+
 
 class WorkspaceViewModel(
     application: Application,

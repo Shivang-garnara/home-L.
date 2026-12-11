@@ -9,10 +9,11 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.*
 import com.example.launcherai.data.db.WorkspaceItemEntity
+import com.example.launcherai.data.enums.DockCornerShape
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.gestures.IconSwipeDetector
-import com.example.launcherai.gestures.NamedAction
 import com.example.launcherai.gestures.NovaAction
 import com.example.launcherai.util.AppManager
 

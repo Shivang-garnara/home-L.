@@ -5,12 +5,8 @@ import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.provider.ContactsContract
+import com.example.launcherai.data.appdata.ContactResult
 
-data class ContactResult(
-    val id: Long,
-    val name: String,
-    val number: String
-)
 
 object ContactSearchHelper {
 

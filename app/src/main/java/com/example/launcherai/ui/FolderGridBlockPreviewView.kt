@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import com.example.launcherai.data.appdata.ResolvedStyle
 
 /**
  * Miniature and interactive dialog block-grid preview matching Nova Launcher's FancyPrefGridView
@@ -62,7 +63,7 @@ class FolderGridBlockPreviewView @JvmOverloads constructor(
         cols = newCols
     }
 
-    fun applyTheme(resolved: SettingsCardStyleHelper.ResolvedStyle) {
+    fun applyTheme(resolved: ResolvedStyle) {
         cardBgPaint.color = resolved.surface
         cardStrokePaint.color = resolved.cardStroke
         cellPaint.color = resolved.accent

@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -14,8 +13,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
@@ -24,6 +21,7 @@ import com.example.launcherai.R
 import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityHomeScreenSettingsBinding
 import kotlinx.coroutines.launch

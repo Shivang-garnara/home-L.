@@ -3,6 +3,7 @@ package com.example.launcherai.ui
 import android.app.Dialog
 import android.app.WallpaperManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.RenderEffect
@@ -27,7 +28,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
-import android.widget.Toast
+import com.example.launcherai.data.appdata.ResolvedStyle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -35,18 +36,13 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.Quad
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivitySearchBarSettingsBinding
-import com.google.android.material.materialswitch.MaterialSwitch
 import java.util.Collections
 
-/**
- * Dedicated Nova-parity Search Bar Customization Screen.
- * Supports MODE_DESKTOP, MODE_DRAWER, and MODE_NOVA_NOW with live preview,
- * Placement dropdown, expandable 3-tab Color picker, Transparency & Corner radius sliders +
- * direct number dialogs, Wireframe/Shadow, 4 Logo tabs + Monochrome, drag-to-reorder
- * Additional Actions with Weather/Assistant/Date gear dialogs, and Search Interface swap.
- */
 class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>() {
 
     override fun inflateBinding(inflater: LayoutInflater): ActivitySearchBarSettingsBinding {
@@ -110,7 +106,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         }
     }
 
-    private fun applySearchBarSettingsStyle(resolved: SettingsCardStyleHelper.ResolvedStyle) {
+    private fun applySearchBarSettingsStyle(resolved: ResolvedStyle) {
         binding.root.setBackgroundColor(resolved.surface)
         binding.layoutHeader.setBackgroundColor(resolved.surface)
         binding.btnBack.setColorFilter(resolved.accent)
@@ -278,7 +274,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             }
 
             binding.rowNovaNowColor.setOnClickListener {
-                startActivity(DockColorActivity.createSearchBarIntent(this, mode))
+                openActivityWithInter(DockColorActivity.createSearchBarIntent(this, mode))
             }
         } else {
             binding.rowPlacement.visibility = View.VISIBLE
@@ -316,7 +312,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     // =========================================================================
     private fun setupColorsAccordion() {
         binding.rowColorsHeader.setOnClickListener {
-            startActivity(DockColorActivity.createSearchBarIntent(this, mode))
+            openActivityWithInter(DockColorActivity.createSearchBarIntent(this, mode))
         }
 
         binding.tabColorSurface.setOnClickListener { switchColorTab(TAB_SURFACE) }
@@ -995,7 +991,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     }
 
     private fun createOpaqueDialogBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
             return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()
@@ -1008,6 +1004,12 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
                 resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._1sdp),
                 resolved.cardStroke
             )
+        }
+    }
+
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
         }
     }
 
@@ -1156,7 +1158,12 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         override fun onBindViewHolder(holder: ActionVH, position: Int) {
             val key = items[position]
             val (title, subtitle, iconRes, hasGear) = when (key) {
-                SearchBarConfig.ACTION_WEATHER -> Quad("Weather", "Powered by AccuWeather", R.drawable.ic_bar_weather, true)
+                SearchBarConfig.ACTION_WEATHER -> Quad(
+                    "Weather",
+                    "Powered by AccuWeather",
+                    R.drawable.ic_bar_weather,
+                    true
+                )
                 SearchBarConfig.ACTION_VOICE_SEARCH -> Quad("Voice search", null, R.drawable.ic_bar_voice_search, false)
                 SearchBarConfig.ACTION_ASSISTANT -> Quad(
                     "Assistant",
@@ -1233,5 +1240,5 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         }
     }
 
-    private data class Quad(val first: String, val second: String?, val third: Int, val fourth: Boolean)
+
 }

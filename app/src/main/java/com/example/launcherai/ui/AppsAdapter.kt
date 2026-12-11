@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.icons.DeviceIconMetrics
 import com.example.launcherai.icons.IconShapeMasker

@@ -1,5 +1,7 @@
 package com.example.launcherai.gestures
 
+import com.example.launcherai.data.appdata.NamedAction
+
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences

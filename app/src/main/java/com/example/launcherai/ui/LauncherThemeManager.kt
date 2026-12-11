@@ -3,24 +3,17 @@ package com.example.launcherai.ui
 import android.content.Context
 import android.graphics.Color
 import androidx.appcompat.app.AppCompatDelegate
+import com.example.launcherai.data.appdata.DockBackgroundConfig
+import com.example.launcherai.data.appdata.DockCornerSpec
+import com.example.launcherai.data.appdata.LauncherThemePreset
+import com.example.launcherai.data.appdata.SearchBarConfig
+import com.example.launcherai.data.enums.DockCornerShape
 
 /**
  * Nova Launcher-parity Theme & Style presets for the Style tab
  * (Bloom, Glass, Linen, Midnight, Mono, Paper).
  */
-data class LauncherThemePreset(
-    val id: String,
-    val name: String,
-    val description: String,
-    val iconShape: String,
-    val surfaceColor: Int,
-    val textColor: Int,
-    val accentColor: Int,
-    val transparencyPercent: Int,
-    val cornerRadiusDp: Int,
-    val dockCornerPercent: Int,
-    val nightMode: String // "SYSTEM", "LIGHT", "DARK"
-)
+
 
 object LauncherThemeManager {
 

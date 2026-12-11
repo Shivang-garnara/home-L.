@@ -7,7 +7,9 @@ import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.view.LayoutInflater
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityFeedPageSettingsBinding
 
 class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>() {
@@ -45,7 +47,7 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
 
         // Colors -> DockColorActivity (FEED_PAGE)
         binding.rowFeedColors.setOnClickListener {
-            startActivity(
+            openActivityWithInter(
                 DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.FEED_PAGE)
             )
         }
@@ -98,7 +100,7 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
 
         // Search bar
         binding.rowFeedSearchBar.setOnClickListener {
-            startActivity(
+            openActivityWithInter(
                 Intent(this, SearchBarSettingsActivity::class.java).apply {
                     putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_NOVA_NOW)
                 }
@@ -460,6 +462,12 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
 
         updateRadios()
         dialog.show()
+    }
+
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
     }
 
     companion object {

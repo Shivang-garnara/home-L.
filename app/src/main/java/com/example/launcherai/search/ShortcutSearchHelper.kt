@@ -6,12 +6,8 @@ import android.content.Intent
 import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
+import com.example.launcherai.data.appdata.ShortcutResult
 
-data class ShortcutResult(
-    val title: String,
-    val subtitle: String,
-    val intent: Intent
-)
 
 object ShortcutSearchHelper {
 

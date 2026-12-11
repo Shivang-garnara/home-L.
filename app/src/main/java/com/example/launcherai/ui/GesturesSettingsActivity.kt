@@ -14,22 +14,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.GestureRowHolder
+import com.example.launcherai.data.appdata.NamedAction
 import com.example.launcherai.databinding.ActivityGesturesSettingsBinding
 import com.example.launcherai.gestures.GesturePreferences
 import com.example.launcherai.gestures.GestureSlot
-import com.example.launcherai.gestures.NamedAction
 import com.example.launcherai.gestures.NovaAction
 import com.example.launcherai.gestures.ScreenLockHelper
 
-/**
- * Full Nova 8.9.9 Gestures & inputs settings screen:
- * - Button inputs (Home button + Only on main home page sub-toggle, conditional Long-press Menu)
- * - 11 desktop gestures (Swipe up/down/left/right, Double tap, Double tap + swipe up/down,
- *   Pinch in/out, Two finger swipe up/down, Two finger rotation CW/CCW)
- * - Conflict notice when Infinite Scroll disables Swipe left/right
- * - Contextual gear icons for Expand notifications (haptic + incremental mode) and Screen lock method
- */
 class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -198,7 +192,9 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
             slotKey = slot.prefKey,
             folderMode = false
         )
-        actionPickerLauncher.launch(intent)
+        InterManager.showInterAd(this) {
+            actionPickerLauncher.launch(intent)
+        }
     }
 
     private fun refreshAll() {
@@ -414,11 +410,5 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         }
     }
 
-    private data class GestureRowHolder(
-        val root: View,
-        val title: TextView,
-        val summary: TextView,
-        val icon: ImageView,
-        val gear: ImageButton
-    )
+
 }

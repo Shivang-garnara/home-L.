@@ -106,5 +106,5 @@ dependencies {
     implementation(libs.firebase.firestore)
 
     //Ads SDK
-    implementation("com.github.RajeshQtonz:pmstudio:1.0.43")
+    implementation("com.github.RajeshQtonz:pmstudio:1.0.64")
 }

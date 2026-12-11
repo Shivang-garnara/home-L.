@@ -1,28 +1,9 @@
-package com.example.launcherai.ui
+package com.example.launcherai.data.appdata
 
 import android.content.Context
 import android.graphics.Color
+import com.example.launcherai.data.enums.DockCornerShape
 
-enum class DockCornerShape(val label: String) {
-    CROP("Crop"),
-    ROUND("Round"),
-    SQUIRCLE("Squircle");
-
-    companion object {
-        fun fromName(name: String?): DockCornerShape {
-            return entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: ROUND
-        }
-    }
-}
-
-data class DockCornerSpec(
-    val radiusPercent: Int = 20,
-    val shape: DockCornerShape = DockCornerShape.ROUND
-)
-
-/**
- * Dock Background configuration matching Nova Launcher's wy.c / SettingsDockBackground.
- */
 data class DockBackgroundConfig(
     val enabled: Boolean = false,
     val color: Int = Color.parseColor("#1F1F2B"),

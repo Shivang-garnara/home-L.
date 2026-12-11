@@ -29,16 +29,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.icons.IconShapeMasker
 import com.example.launcherai.util.AppManager
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * Multi-select app picker dialog to hide/unhide applications from App Drawer
- * matching the dark Figma Hide Apps modal design.
- */
+
 class HiddenAppsDialogFragment : DialogFragment() {
 
     private var initialHiddenPackages: Set<String> = emptySet()
@@ -308,7 +306,7 @@ class HiddenAppsDialogFragment : DialogFragment() {
     private class HideAppsAdapter(
         private var apps: List<AppInfo>,
         private val selected: MutableSet<String>,
-        private val resolved: SettingsCardStyleHelper.ResolvedStyle,
+        private val resolved: ResolvedStyle,
         private val onItemToggled: (String) -> Unit
     ) : RecyclerView.Adapter<HideAppsAdapter.ViewHolder>() {
 

@@ -14,6 +14,10 @@ import androidx.core.widget.TextViewCompat
 import com.example.launcherai.R
 import android.view.LayoutInflater
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.DockBackgroundConfig
+import com.example.launcherai.data.appdata.DockCornerSpec
+import com.example.launcherai.data.appdata.ResolvedStyle
+import com.example.launcherai.data.enums.DockCornerShape
 import com.example.launcherai.databinding.ActivityDockBackgroundSettingsBinding
 
 class DockBackgroundSettingsActivity : BaseActivity<ActivityDockBackgroundSettingsBinding>() {
@@ -227,7 +231,7 @@ class DockBackgroundSettingsActivity : BaseActivity<ActivityDockBackgroundSettin
 
     private fun applyCardContentTheme(
         group: ViewGroup,
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         textPrimary: Int,
         textSecondary: Int,
         accent: Int

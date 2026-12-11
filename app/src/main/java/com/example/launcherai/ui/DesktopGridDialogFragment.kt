@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.data.repository.WorkspaceGridConfig
 
 class DesktopGridDialogFragment : DialogFragment() {
@@ -223,7 +224,7 @@ class DesktopGridDialogFragment : DialogFragment() {
         cbSubgrid: CheckBox,
         btnCancel: TextView,
         btnOk: TextView,
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ) {
         val density = resources.displayMetrics.density
         card.background = createOpaqueCardBackground(resolved, density)
@@ -270,7 +271,7 @@ class DesktopGridDialogFragment : DialogFragment() {
     }
 
     private fun createOpaqueCardBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         density: Float
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
@@ -284,7 +285,7 @@ class DesktopGridDialogFragment : DialogFragment() {
         }
     }
 
-    private fun showSubgridInfoDialog(resolved: SettingsCardStyleHelper.ResolvedStyle) {
+    private fun showSubgridInfoDialog(resolved: ResolvedStyle) {
         if (subgridInfoDialog?.isShowing == true) return
         val ctx = requireContext()
         val infoView = LayoutInflater.from(ctx).inflate(R.layout.dialog_subgrid_info, null)

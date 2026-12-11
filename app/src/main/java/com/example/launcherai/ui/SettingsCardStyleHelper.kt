@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 
 /**
  * Shared theme style resolver for LauncherSettingsActivity and HomeScreenSettingsActivity
@@ -18,18 +19,6 @@ import com.example.launcherai.R
  */
 object SettingsCardStyleHelper {
 
-    data class ResolvedStyle(
-        val surface: Int,
-        val cardFill: Int,
-        val cardStroke: Int,
-        val textPrimary: Int,
-        val textSecondary: Int,
-        val accent: Int,
-        val isLight: Boolean,
-        val isDefaultDark: Boolean,
-        val hasCustomText: Boolean,
-        val hasCustomAccent: Boolean
-    )
 
     fun resolve(context: Context): ResolvedStyle {
         val style = SurfaceStyleConfig.loadSurfaceStyle(

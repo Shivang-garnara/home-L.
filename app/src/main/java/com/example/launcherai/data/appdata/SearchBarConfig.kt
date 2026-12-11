@@ -1,12 +1,14 @@
-package com.example.launcherai.ui
+package com.example.launcherai.data.appdata
 
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import androidx.core.graphics.ColorUtils
+import com.example.launcherai.ui.SearchSettingsActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Configuration store & renderer helper for Nova-style Desktop Search Bar, Drawer Search Bar,
@@ -271,7 +273,7 @@ data class SearchBarConfig(
             ColorUtils.colorToHSL(fg, fgHsl)
             ColorUtils.colorToHSL(bg, bgHsl)
 
-            val diff = kotlin.math.abs(fgHsl[2] - bgHsl[2])
+            val diff = abs(fgHsl[2] - bgHsl[2])
             if (diff >= minDelta) {
                 return fg
             }

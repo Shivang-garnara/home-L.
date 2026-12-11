@@ -17,6 +17,7 @@ import com.example.launcherai.R
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityShortcutPickerBinding
 import com.example.launcherai.gestures.NovaAction
+import com.example.launcherai.data.appdata.ActionItem
 
 
 class LauncherActionShortcutActivity : BaseActivity<ActivityShortcutPickerBinding>() {
@@ -27,12 +28,7 @@ class LauncherActionShortcutActivity : BaseActivity<ActivityShortcutPickerBindin
         return ActivityShortcutPickerBinding.inflate(inflater)
     }
 
-    private data class ActionItem(
-        val action: NovaAction,
-        val title: String,
-        val subtitle: String,
-        val iconRes: Int
-    )
+
 
     private val allItems = mutableListOf<ActionItem>()
     private val filteredItems = mutableListOf<ActionItem>()

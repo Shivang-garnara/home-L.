@@ -12,11 +12,11 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
 import com.example.launcherai.data.db.WorkspaceItemEntity
+import com.example.launcherai.data.appdata.*
 import com.example.launcherai.data.db.WorkspacePageEntity
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.repository.WorkspaceGridConfig
 import com.example.launcherai.gestures.IconSwipeDetector
-import com.example.launcherai.gestures.NamedAction
 import com.example.launcherai.gestures.NovaAction
 
 class WorkspacePagerAdapter(

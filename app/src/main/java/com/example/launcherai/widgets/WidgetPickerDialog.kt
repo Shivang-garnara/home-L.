@@ -24,6 +24,11 @@ import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.AppWidgetGroup
+import com.example.launcherai.data.appdata.Header
+import com.example.launcherai.data.appdata.TableRow
+import com.example.launcherai.data.appdata.WidgetModel
+import com.example.launcherai.data.appdata.WidgetTableRow
 import com.example.launcherai.dragndrop.DragView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.CoroutineScope
@@ -140,10 +145,7 @@ class WidgetPickerDialog(
         onStartShortcutDrag?.invoke(widget, previewBitmap, builtInAction, resolveInfo, rawX, rawY)
     }
 
-    sealed class ListItem {
-        data class Header(val group: AppWidgetGroup) : ListItem()
-        data class TableRow(val row: WidgetTableRow) : ListItem()
-    }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -340,10 +342,10 @@ class WidgetPickerDialog(
 
             for (group in groups) {
                 if (query.isEmpty()) {
-                    displayItems.add(ListItem.Header(group))
+                    displayItems.add(Header(group))
                     if (group.isExpanded) {
                         val packedRows = WidgetDiscoveryHelper.packWidgetsIntoRows(group.widgets)
-                        packedRows.forEach { displayItems.add(ListItem.TableRow(it)) }
+                        packedRows.forEach { displayItems.add(TableRow(it)) }
                     }
                 } else {
                     val appMatches = group.appName.contains(query, ignoreCase = true)
@@ -354,8 +356,8 @@ class WidgetPickerDialog(
                     if (matchingWidgets.isNotEmpty()) {
                         // Automatically expand group in search mode so matching widgets are directly visible
                         val packedRows = WidgetDiscoveryHelper.packWidgetsIntoRows(matchingWidgets)
-                        displayItems.add(ListItem.Header(group.copy(isExpanded = true, widgets = matchingWidgets)))
-                        packedRows.forEach { displayItems.add(ListItem.TableRow(it)) }
+                        displayItems.add(Header(group.copy(isExpanded = true, widgets = matchingWidgets)))
+                        packedRows.forEach { displayItems.add(TableRow(it)) }
                     }
                 }
             }
@@ -364,15 +366,15 @@ class WidgetPickerDialog(
 
         fun findHeaderIndex(group: AppWidgetGroup): Int {
             return displayItems.indexOfFirst {
-                it is ListItem.Header && (it.group.packageName == group.packageName || it.group.appName == group.appName)
+                it is Header && (it.group.packageName == group.packageName || it.group.appName == group.appName)
             }
         }
 
         override fun getItemViewType(position: Int): Int {
             return when (val item = displayItems[position]) {
                 is String -> VIEW_TYPE_LAUNCHER_BUILT_IN
-                is ListItem.Header -> VIEW_TYPE_HEADER
-                is ListItem.TableRow -> VIEW_TYPE_TABLE_ROW
+                is Header -> VIEW_TYPE_HEADER
+                is TableRow -> VIEW_TYPE_TABLE_ROW
                 else -> VIEW_TYPE_HEADER
             }
         }
@@ -391,8 +393,8 @@ class WidgetPickerDialog(
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val item = displayItems[position]) {
                 is String -> (holder as LauncherBuiltInViewHolder).bind()
-                is ListItem.Header -> (holder as HeaderViewHolder).bind(item.group)
-                is ListItem.TableRow -> (holder as TableRowViewHolder).bind(item.row)
+                is Header -> (holder as HeaderViewHolder).bind(item.group)
+                is TableRow -> (holder as TableRowViewHolder).bind(item.row)
             }
         }
 

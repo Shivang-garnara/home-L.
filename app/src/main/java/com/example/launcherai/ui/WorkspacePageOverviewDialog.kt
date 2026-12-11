@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.WorkspaceItemDisplay
 import com.example.launcherai.data.db.WorkspacePageEntity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
