@@ -1,6 +1,7 @@
 package com.example.launcherai.ui
 
 import android.app.role.RoleManager
+import com.example.launcherai.utils.setSafeOnClickListener
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -97,11 +98,11 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             settingsRows.add(Pair(view, keywords.lowercase()))
         }
 
-        binding.bannerNotDefault.setOnClickListener {
+        binding.bannerNotDefault.setSafeOnClickListener {
             requestDefaultLauncher()
         }
 
-        binding.btnBackFromUnavailable.setOnClickListener {
+        binding.btnBackFromUnavailable.setSafeOnClickListener {
             binding.layoutFeatureUnavailable.visibility = View.GONE
         }
     }
@@ -135,7 +136,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private fun setupStyleTab() {
-        binding.btnStylePalette.setOnClickListener { anchor ->
+        binding.btnStylePalette.setSafeOnClickListener { anchor ->
             val density = resources.displayMetrics.density
             val pad = (16 * density).toInt()
             val widthPx = (201 * density).toInt()
@@ -189,7 +190,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                     )
                     isClickable = true
                     isFocusable = true
-                    setOnClickListener {
+                    setSafeOnClickListener {
                         popupWindow.dismiss()
                         SurfaceStyleConfig.setPaletteType(this@LauncherSettingsActivity, chosen)
                         if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) {
@@ -264,7 +265,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             popupWindow.showAsDropDown(anchor, anchor.width - widthPx, (6 * density).toInt())
         }
 
-        binding.btnStyleMode.setOnClickListener { anchor ->
+        binding.btnStyleMode.setSafeOnClickListener { anchor ->
             val density = resources.displayMetrics.density
             val pad = (16 * density).toInt()
             val widthPx = (168 * density).toInt()
@@ -320,7 +321,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                     )
                     isClickable = true
                     isFocusable = true
-                    setOnClickListener {
+                    setSafeOnClickListener {
                         popupWindow.dismiss()
                         if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
                             showSchedulePickerDialog()
@@ -434,8 +435,8 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         setupTimePickers(dialogBinding.npSunriseHour, dialogBinding.npSunriseMinute, dialogBinding.npSunriseAmPm, times[2], times[3])
         setupTimePickers(dialogBinding.npSunsetHour, dialogBinding.npSunsetMinute, dialogBinding.npSunsetAmPm, times[0], times[1])
 
-        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
-        dialogBinding.btnOk.setOnClickListener {
+        dialogBinding.btnCancel.setSafeOnClickListener { dialog.dismiss() }
+        dialogBinding.btnOk.setSafeOnClickListener {
             val endH = to24Hour(dialogBinding.npSunriseHour, dialogBinding.npSunriseAmPm)
             val endM = dialogBinding.npSunriseMinute.value
             val startH = to24Hour(dialogBinding.npSunsetHour, dialogBinding.npSunsetAmPm)
@@ -572,7 +573,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         binding.tvScheduleNight.setTextColor(resolved.textSecondary)
         binding.tvScheduleDay.text = "Day:  ${formatTime12h(scheduleTimes[2], scheduleTimes[3])}"
         binding.tvScheduleNight.text = "Night:  ${formatTime12h(scheduleTimes[0], scheduleTimes[1])}"
-        binding.rowScheduleSummary.setOnClickListener { showSchedulePickerDialog() }
+        binding.rowScheduleSummary.setSafeOnClickListener { showSchedulePickerDialog() }
 
         val prefs = getSharedPreferences("workspace_prefs", android.content.Context.MODE_PRIVATE)
         binding.switchLocationEnhancement.setOnCheckedChangeListener(null)
@@ -585,7 +586,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         binding.switchLocationEnhancement.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("key_style_location_enhancement", isChecked).apply()
         }
-        binding.rowLocationEnhancement.setOnClickListener {
+        binding.rowLocationEnhancement.setSafeOnClickListener {
             binding.switchLocationEnhancement.toggle()
         }
 
@@ -614,7 +615,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                 background = SettingsCardStyleHelper.createCardBackground(this@LauncherSettingsActivity, resolved)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener {
+                setSafeOnClickListener {
                     val intent = when (surfaceId) {
                         SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS ->
                             DockColorActivity.createIntent(this@LauncherSettingsActivity, DockColorActivity.ColorTarget.LAUNCHER_SETTINGS)
@@ -718,11 +719,11 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private fun setupTopTabBar() {
-        binding.tabSettings.setOnClickListener {
+        binding.tabSettings.setSafeOnClickListener {
             switchToSettingsTab()
         }
 
-        binding.tabStyle.setOnClickListener {
+        binding.tabStyle.setSafeOnClickListener {
             switchToStyleTab()
         }
     }
@@ -760,7 +761,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        binding.btnClearSearch.setOnClickListener {
+        binding.btnClearSearch.setSafeOnClickListener {
             binding.etSettingsSearch.setText("")
         }
     }
@@ -792,52 +793,52 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private fun setupRowListeners() {
-        binding.rowHomeScreen.setOnClickListener {
+        binding.rowHomeScreen.setSafeOnClickListener {
             openActivityWithInter(Intent(this, HomeScreenSettingsActivity::class.java))
         }
 
-        binding.rowAppDrawer.setOnClickListener {
+        binding.rowAppDrawer.setSafeOnClickListener {
             openActivityWithInter(Intent(this, AppDrawerSettingsActivity::class.java))
         }
 
-        binding.rowFolders.setOnClickListener {
+        binding.rowFolders.setSafeOnClickListener {
             openActivityWithInter(Intent(this, FolderSettingsActivity::class.java))
         }
 
-        binding.rowSearch.setOnClickListener {
+        binding.rowSearch.setSafeOnClickListener {
             openActivityWithInter(Intent(this, SearchSettingsActivity::class.java))
         }
 
-        binding.rowLookFeel.setOnClickListener {
+        binding.rowLookFeel.setSafeOnClickListener {
             openActivityWithInter(Intent(this, LookFeelSettingsActivity::class.java))
         }
 
-        binding.rowGesturesInputs.setOnClickListener {
+        binding.rowGesturesInputs.setSafeOnClickListener {
             openActivityWithInter(Intent(this, GesturesSettingsActivity::class.java))
         }
 
-        binding.rowFeedPage.setOnClickListener {
+        binding.rowFeedPage.setSafeOnClickListener {
             openActivityWithInter(Intent(this, FeedPageSettingsActivity::class.java))
         }
 
-        binding.rowSelectDefaultLauncher.setOnClickListener {
+        binding.rowSelectDefaultLauncher.setSafeOnClickListener {
             showSetDefaultLauncherDialog()
         }
 
-        binding.rowLanguage.setOnClickListener {
+        binding.rowLanguage.setSafeOnClickListener {
             InterManager.updateCount()
             startActivity(Intent(this, SelectLanguageActivity::class.java))
         }
 
-        binding.rowRateUs.setOnClickListener {
+        binding.rowRateUs.setSafeOnClickListener {
             showRateUsDialog()
         }
 
-        binding.rowUserReviews.setOnClickListener {
+        binding.rowUserReviews.setSafeOnClickListener {
             sendRatingFeedbackEmail()
         }
 
-        binding.rowShareLauncher.setOnClickListener {
+        binding.rowShareLauncher.setSafeOnClickListener {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, getString(R.string.ls_share_message))
@@ -845,7 +846,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             startActivity(Intent.createChooser(shareIntent, getString(R.string.ls_share_launcher)))
         }
 
-        binding.rowPrivacyPolicy.setOnClickListener {
+        binding.rowPrivacyPolicy.setSafeOnClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_POLICY)))
             } catch (e: Exception) {
@@ -927,15 +928,15 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             }
         }
         stars.forEachIndexed { index, iv ->
-            iv.setOnClickListener {
+            iv.setSafeOnClickListener {
                 rating = index + 1
                 updateStars()
             }
         }
         updateStars()
 
-        dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
-        dialogBinding.btnRateUsNow.setOnClickListener {
+        dialogBinding.btnClose.setSafeOnClickListener { dialog.dismiss() }
+        dialogBinding.btnRateUsNow.setSafeOnClickListener {
             dialog.dismiss()
             if (!isInternetAvailable()) {
                 showNoInternetDialog {
@@ -943,7 +944,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                         openPlayStoreRating()
                     }
                 }
-                return@setOnClickListener
+                return@setSafeOnClickListener
             }
             openPlayStoreRating()
         }
@@ -1030,7 +1031,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                 }
             }
         }
-        dialogBinding.btnTryAgain.setOnClickListener {
+        dialogBinding.btnTryAgain.setSafeOnClickListener {
             dialog.dismiss()
             onRetry()
         }
@@ -1145,8 +1146,8 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         dialogBinding.ivRadioApp.setImageDrawable(makeRadio(true))
         dialogBinding.ivRadioBottom.setImageDrawable(makeRadio(false))
 
-        dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
-        dialogBinding.btnSetAsDefault.setOnClickListener {
+        dialogBinding.btnClose.setSafeOnClickListener { dialog.dismiss() }
+        dialogBinding.btnSetAsDefault.setSafeOnClickListener {
             dialog.dismiss()
             openDefaultLauncherPicker()
         }

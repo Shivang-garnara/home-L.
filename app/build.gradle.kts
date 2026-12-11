@@ -27,7 +27,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
-            // Required until non-PNG headers in res/drawable (bg_home_preview_wallpaper.png, img_setup_all_done.png) are re-encoded/renamed
             isCrunchPngs = false
 
             proguardFiles(
