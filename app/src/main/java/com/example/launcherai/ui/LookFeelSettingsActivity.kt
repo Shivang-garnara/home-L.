@@ -28,6 +28,7 @@ import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.ResolvedStyle
 import android.view.LayoutInflater
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityLookFeelSettingsBinding
@@ -87,8 +88,11 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
 
+        loadBanner()
         applyTheme()
         setupIconStyle()
         setupScreenAndTransitions()
@@ -933,5 +937,14 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
                 resolved.cardStroke
             )
         }
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

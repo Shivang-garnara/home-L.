@@ -24,6 +24,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.DockBackgroundConfig
 import com.example.launcherai.data.appdata.SearchBarConfig
@@ -35,10 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/**
- * Reusable Color Settings screen supporting Surface & Text tabs across targets
- * (Dock, Home Screen, App Drawer, Folders).
- */
+
 class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -94,6 +93,7 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
             topInsetView = binding.headerContainer
         )
 
+        loadBanner()
         target = ColorTarget.fromKey(intent.getStringExtra(EXTRA_TARGET))
         searchBarMode = intent.getStringExtra(EXTRA_SEARCH_BAR_MODE) ?: SearchBarConfig.MODE_DESKTOP
         loadState()
@@ -318,7 +318,9 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
     }
 
     private fun setupListeners() {
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
         binding.tvCustomColorHex.setOnClickListener { showHexColorDialog() }
         binding.tabSurface.setOnClickListener { selectTab(Tab.SURFACE) }
         binding.tabText.setOnClickListener { selectTab(Tab.TEXT) }
@@ -1603,5 +1605,13 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
             "49Δ", "45Δ", "40Δ", "30Δ", "20Δ",
             "49Δ", "45Δ", "40Δ", "30Δ", "20Δ"
         )
+    }
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

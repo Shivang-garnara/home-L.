@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.SearchBarConfig
@@ -34,13 +35,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Nova Launcher Folders Settings Screen (SettingsFolder + FolderWindowSettings).
- * Includes live wallpaper opened-folder preview, Folder Icon Appearance navigation row,
- * Icon size + Match desktop size, expandable Label accordion, expandable 3-tab Colors accordion,
- * Mode-conditional Window/Immersive controls (Shadow, Card background, Align Bottom, Grid AUTO vs Picker),
- * Corner radius, Show folder name, Scroll direction, and Gestures & Behavior.
- */
 class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -133,6 +127,7 @@ class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
 
         prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
+        loadBanner()
         loadState()
         applyFolderSettingsStyle()
         loadSampleIcons()
@@ -255,7 +250,9 @@ class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
     }
 
     private fun setupListeners() {
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
 
         // Folder icon appearance sub-screen entry
         binding.rowFolderIconAppearance.setOnClickListener {
@@ -1036,4 +1033,13 @@ class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
             child.layoutParams = glp
         }
     }
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
+    }
+
 }

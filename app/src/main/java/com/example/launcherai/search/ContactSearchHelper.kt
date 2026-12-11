@@ -52,4 +52,13 @@ object ContactSearchHelper {
             context.startActivity(intent)
         } catch (e: Exception) {}
     }
+
+    fun messageContact(context: Context, number: String) {
+        try {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {}
+    }
 }

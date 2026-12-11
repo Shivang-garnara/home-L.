@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.GestureRowHolder
@@ -72,8 +73,11 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         )
 
         prefs = getSharedPreferences(GesturePreferences.PREFS_NAME, Context.MODE_PRIVATE)
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
 
+        loadBanner()
         buildGestureRows()
         applyTheme()
         setupStaticListeners()
@@ -410,5 +414,12 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         }
     }
 
-
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
+    }
 }
