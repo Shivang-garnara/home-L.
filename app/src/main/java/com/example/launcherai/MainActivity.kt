@@ -31,7 +31,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -45,18 +44,22 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 
+import com.example.launcherai.data.appdata.NamedAction
+import com.example.launcherai.data.appdata.WorkspaceFolderResolvedItem
+import com.example.launcherai.data.appdata.WorkspaceItemDisplay
+import com.example.launcherai.data.appdata.WorkspaceResolvedItem
+import com.example.launcherai.data.appdata.WorkspaceWidgetResolvedItem
+import com.example.launcherai.data.appdata.SmartCategorySuggestion
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.DrawerFolderHelper
 import com.example.launcherai.data.model.SmartCategoryHelper
-import com.example.launcherai.data.model.SmartCategorySuggestion
 import com.example.launcherai.data.model.SmartFolderCategory
 import com.example.launcherai.dragndrop.DragController
 import com.example.launcherai.gestures.GestureAction
 import com.example.launcherai.gestures.GestureHandler
 import com.example.launcherai.gestures.GesturePreferences
 import com.example.launcherai.gestures.GestureSlot
-import com.example.launcherai.gestures.NamedAction
 import com.example.launcherai.gestures.NovaAccessibilityService
 import com.example.launcherai.gestures.NovaAction
 import com.example.launcherai.gestures.ScreenLockHelper
@@ -78,11 +81,8 @@ import com.example.launcherai.ui.LauncherSettingsActivity
 import com.example.launcherai.ui.LookFeelSettingsActivity
 import com.example.launcherai.ui.PageIndicatorView
 import com.example.launcherai.ui.Workspace
-import com.example.launcherai.ui.WorkspaceFolderResolvedItem
 import com.example.launcherai.ui.WorkspacePageTransformer
-import com.example.launcherai.ui.WorkspaceResolvedItem
 import com.example.launcherai.ui.WorkspaceViewModel
-import com.example.launcherai.ui.WorkspaceWidgetResolvedItem
 import com.example.launcherai.util.AppManager
 import com.example.launcherai.widgets.AppWidgetResizeFrame
 import com.example.launcherai.widgets.LauncherAppWidgetHost
@@ -95,6 +95,7 @@ import kotlinx.coroutines.withContext
 
 import android.view.LayoutInflater
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityMainBinding
 
 class MainActivity : BaseActivity<ActivityMainBinding>() {
@@ -625,8 +626,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         val dockHotseat = findViewById<View>(R.id.dockHotseat)
 
         val density = resources.displayMetrics.density
-        val homeConfig = com.example.launcherai.ui.SearchBarConfig.load(
-            prefs, com.example.launcherai.ui.SearchBarConfig.MODE_DESKTOP
+        val homeConfig = SearchBarConfig.load(
+            prefs, SearchBarConfig.MODE_DESKTOP
         )
         val homeLogoView = findViewById<ImageView>(R.id.btnHomeSearchGrid)
         val legacyMicView = findViewById<View>(R.id.btnHomeSearchMic)
@@ -692,11 +693,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         logoView: ImageView?,
         textView: TextView?,
         actionsContainer: LinearLayout?,
-        config: com.example.launcherai.ui.SearchBarConfig
+        config: SearchBarConfig
     ) {
         val density = resources.displayMetrics.density
         barView.background =
-            com.example.launcherai.ui.SearchBarConfig.buildBarBackground(config, density)
+            SearchBarConfig.buildBarBackground(config, density)
         barView.elevation = if (config.hasShadow) 4f * density else 0f
 
         textView?.apply {
@@ -706,9 +707,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         logoView?.apply {
             val logoRes = when (config.logoStyle) {
-                com.example.launcherai.ui.SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
-                com.example.launcherai.ui.SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
-                com.example.launcherai.ui.SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
+                SearchBarConfig.LOGO_CALENDAR_SEARCH -> R.drawable.ic_bar_logo_calendar_search
+                SearchBarConfig.LOGO_MAGNIFIER -> R.drawable.ic_search
+                SearchBarConfig.LOGO_GOOGLE_G -> R.drawable.ic_bar_logo_google_g
                 else -> R.drawable.ic_bar_logo_nova_dots
             }
             setImageResource(logoRes)
@@ -722,10 +723,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
             for (action in config.orderedActions) {
                 if (!config.enabledActions.contains(action)) continue
-                if (action == com.example.launcherai.ui.SearchBarConfig.ACTION_DATE) {
+                if (action == SearchBarConfig.ACTION_DATE) {
                     val tv = TextView(this).apply {
                         text =
-                            com.example.launcherai.ui.SearchBarConfig.formatDate(config.dateFormat)
+                            SearchBarConfig.formatDate(config.dateFormat)
                         textSize = 12f
                         setTextColor(config.textColor)
                         setPadding(pad, pad, pad, pad)
@@ -734,14 +735,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     container.addView(tv)
                 } else {
                     val iconRes = when (action) {
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_WEATHER -> R.drawable.ic_bar_weather
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_VOICE_SEARCH -> R.drawable.ic_bar_voice_search
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_ASSISTANT -> R.drawable.ic_bar_assistant
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_PLAY_STORE -> R.drawable.ic_bar_play_store
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_GOOGLE_APP -> R.drawable.ic_bar_logo_google_g
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_NOVA_SEARCH -> R.drawable.ic_bar_logo_nova_dots
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_APP_DRAWER -> R.drawable.ic_bar_app_drawer
-                        com.example.launcherai.ui.SearchBarConfig.ACTION_GOOGLE_LENS -> R.drawable.ic_bar_lens
+                        SearchBarConfig.ACTION_WEATHER -> R.drawable.ic_bar_weather
+                        SearchBarConfig.ACTION_VOICE_SEARCH -> R.drawable.ic_bar_voice_search
+                        SearchBarConfig.ACTION_ASSISTANT -> R.drawable.ic_bar_assistant
+                        SearchBarConfig.ACTION_PLAY_STORE -> R.drawable.ic_bar_play_store
+                        SearchBarConfig.ACTION_GOOGLE_APP -> R.drawable.ic_bar_logo_google_g
+                        SearchBarConfig.ACTION_NOVA_SEARCH -> R.drawable.ic_bar_logo_nova_dots
+                        SearchBarConfig.ACTION_APP_DRAWER -> R.drawable.ic_bar_app_drawer
+                        SearchBarConfig.ACTION_GOOGLE_LENS -> R.drawable.ic_bar_lens
                         else -> R.drawable.ic_search
                     }
                     val iv = ImageView(this).apply {
@@ -765,11 +766,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     private fun executeSearchBarAction(
-        action: String, config: com.example.launcherai.ui.SearchBarConfig
+        action: String, config: SearchBarConfig
     ) {
         try {
             when (action) {
-                com.example.launcherai.ui.SearchBarConfig.ACTION_WEATHER -> {
+                SearchBarConfig.ACTION_WEATHER -> {
                     startActivity(
                         Intent(
                             Intent.ACTION_VIEW, android.net.Uri.parse("https://accuweather.com")
@@ -777,7 +778,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     )
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_VOICE_SEARCH -> {
+                SearchBarConfig.ACTION_VOICE_SEARCH -> {
                     try {
                         startActivity(Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH))
                     } catch (_: Exception) {
@@ -785,13 +786,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     }
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_ASSISTANT -> {
+                SearchBarConfig.ACTION_ASSISTANT -> {
                     try {
                         startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
                     } catch (_: Exception) {}
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_PLAY_STORE -> {
+                SearchBarConfig.ACTION_PLAY_STORE -> {
                     val ps =
                         packageManager.getLaunchIntentForPackage("com.android.vending") ?: Intent(
                             Intent.ACTION_VIEW,
@@ -800,21 +801,21 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     startActivity(ps)
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_GOOGLE_APP -> {
+                SearchBarConfig.ACTION_GOOGLE_APP -> {
                     startActivity(Intent(Intent.ACTION_WEB_SEARCH))
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_NOVA_SEARCH, com.example.launcherai.ui.SearchBarConfig.ACTION_APP_DRAWER -> {
+                SearchBarConfig.ACTION_NOVA_SEARCH, SearchBarConfig.ACTION_APP_DRAWER -> {
                     openAppDrawer(slowAnimation = true)
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_DATE -> {
+                SearchBarConfig.ACTION_DATE -> {
                     val calIntent =
                         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
                     startActivity(calIntent)
                 }
 
-                com.example.launcherai.ui.SearchBarConfig.ACTION_GOOGLE_LENS -> {
+                SearchBarConfig.ACTION_GOOGLE_LENS -> {
                     val lens =
                         packageManager.getLaunchIntentForPackage("com.google.ar.lens") ?: Intent(
                             android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA
@@ -1046,9 +1047,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         // Feed search bar
         val barFeedSearch = findViewById<View>(R.id.barFeedSearch)
         if (barFeedSearch != null) {
-            val sbCfg = com.example.launcherai.ui.SearchBarConfig.load(
+            val sbCfg = SearchBarConfig.load(
                 prefs,
-                com.example.launcherai.ui.SearchBarConfig.MODE_NOVA_NOW
+                SearchBarConfig.MODE_NOVA_NOW
             )
             applySearchBarConfigToViews(
                 barView = barFeedSearch,
@@ -1194,13 +1195,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun findWorkspaceFolderResolvedItem(folderId: Long): WorkspaceFolderResolvedItem? {
         for (items in viewModel.resolvedDisplayPageItemsMap.value.values) {
             for (display in items) {
-                if (display is com.example.launcherai.ui.WorkspaceItemDisplay.Folder && display.folder.entity.id == folderId) {
+                if (display is WorkspaceItemDisplay.Folder && display.folder.entity.id == folderId) {
                     return display.folder
                 }
             }
         }
         for (display in viewModel.resolvedDockItems.value) {
-            if (display is com.example.launcherai.ui.WorkspaceItemDisplay.Folder && display.folder.entity.id == folderId) {
+            if (display is WorkspaceItemDisplay.Folder && display.folder.entity.id == folderId) {
                 return display.folder
             }
         }
@@ -2152,7 +2153,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                         requestAddWidget(ownProvider, 4, 1)
                     } else {
                         startActivity(Intent(this, com.example.launcherai.ui.SearchBarSettingsActivity::class.java).apply {
-                            putExtra(com.example.launcherai.ui.SearchBarSettingsActivity.EXTRA_MODE, com.example.launcherai.ui.SearchBarConfig.MODE_DESKTOP)
+                            putExtra(com.example.launcherai.ui.SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DESKTOP)
                         })
                     }
                 }
@@ -3335,7 +3336,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         val rawDrawerText = prefs.getInt("key_drawer_label_color", drawerSurfaceStyle.textColor)
         val drawerTextCol = if (adjustDrawerContrast) {
-            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+            SearchBarConfig.resolveContrastColor(
                 rawDrawerText,
                 drawerBgColor,
                 drawerSurfaceStyle.textMinContrast
@@ -3345,7 +3346,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
         val rawDrawerAccent = prefs.getInt("key_drawer_fastscroll_color", drawerSurfaceStyle.accentColor)
         val drawerAccentCol = if (adjustDrawerContrast) {
-            com.example.launcherai.ui.SearchBarConfig.resolveContrastColor(
+            SearchBarConfig.resolveContrastColor(
                 rawDrawerAccent,
                 drawerBgColor,
                 drawerSurfaceStyle.accentMinContrast
@@ -3412,8 +3413,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         val drawerLogoView = findViewById<ImageView>(R.id.ivDrawerSearchLogo)
         val drawerActionsContainer = findViewById<LinearLayout>(R.id.containerDrawerBarActions)
         if (drawerBarView != null) {
-            val drawerConfig = com.example.launcherai.ui.SearchBarConfig.load(
-                prefs, com.example.launcherai.ui.SearchBarConfig.MODE_DRAWER
+            val drawerConfig = SearchBarConfig.load(
+                prefs, SearchBarConfig.MODE_DRAWER
             )
             applySearchBarConfigToViews(
                 barView = drawerBarView,

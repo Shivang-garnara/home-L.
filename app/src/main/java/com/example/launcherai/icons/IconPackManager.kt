@@ -4,13 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import com.example.launcherai.data.appdata.IconPackInfo
 import org.xmlpull.v1.XmlPullParser
 
-data class IconPackInfo(
-    val label: String,
-    val packageName: String,
-    val icon: Drawable?
-)
+
 
 /**
  * Manages discovery, parsing, and drawable lookup for third-party Android icon packs

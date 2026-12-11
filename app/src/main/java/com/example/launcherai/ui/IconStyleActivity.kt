@@ -28,16 +28,12 @@ import androidx.core.graphics.ColorUtils
 import android.view.LayoutInflater
 import com.example.launcherai.R
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.CornerSpec
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.databinding.ActivityIconStyleBinding
 import com.example.launcherai.icons.IconPackManager
 import com.example.launcherai.icons.IconShapeMasker
 
-/**
- * Dedicated Icon Style screen opened from Look & feel -> Icon style.
- * Matches Figma design with 4-icon live wallpaper preview, Icon theme,
- * Icon Shape grid (Rounded square, Round, Squircle, Flower, More, Custom),
- * and Reshape legacy icons / Adaptive icon animations / Shadow / Android 7.1 icons checkboxes.
- */
 class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -530,7 +526,7 @@ class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
 
     private fun showResetCustomIconPopup(
         anchor: View,
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         onReset: () -> Unit
     ) {
         activePopup?.dismiss()
@@ -701,19 +697,7 @@ class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
             getString(R.string.folder_icon_shape_squircle)
         )
 
-        data class CornerSpec(
-            val labelId: Int,
-            val iconId: Int,
-            val valueId: Int,
-            val minusId: Int,
-            val seekId: Int,
-            val plusId: Int,
-            val modeId: Int,
-            val prefValKey: String,
-            val prefModeKey: String,
-            var value: Int = 0,
-            var mode: String = "Crop"
-        )
+
 
         val corners = listOf(
             CornerSpec(
@@ -836,7 +820,7 @@ class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
     private fun showCornerModeDropdown(
         anchor: View,
         options: Array<String>,
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         onSelected: (String) -> Unit
     ): PopupWindow {
         val padH = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._14sdp)
@@ -947,7 +931,7 @@ class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
     }
 
     private fun createOpaqueDialogBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
             return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()

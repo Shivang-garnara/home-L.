@@ -21,6 +21,7 @@ import android.widget.Toast
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.SwatchItem
 
 /**
  * Color picker dialog for desktop icon labels matching Nova Launcher 8.x.
@@ -59,12 +60,7 @@ class LabelColorDialogFragment : DialogFragment() {
         val btnCancel = view.findViewById<Button>(R.id.btnColorCancel)
         val btnOk = view.findViewById<Button>(R.id.btnColorOk)
 
-        data class SwatchItem(
-            val container: FrameLayout,
-            val circle: View,
-            val check: ImageView,
-            val color: Int
-        )
+
 
         val swatches = listOf(
             SwatchItem(

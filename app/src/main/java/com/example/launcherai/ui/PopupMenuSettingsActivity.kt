@@ -12,6 +12,7 @@ import android.widget.CheckBox
 import android.widget.SeekBar
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityPopupMenuSettingsBinding
 
@@ -174,12 +175,18 @@ class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>
         }
     }
 
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
     // =========================================================================
     // SECTION 1: STYLING CONTROLS
     // =========================================================================
     private fun setupStylingControls() {
         binding.rowPopupColor.setOnClickListener {
-            startActivity(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.POPUP_MENU))
+            openActivityWithInter(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.POPUP_MENU))
         }
 
         // Disable animations Toggle

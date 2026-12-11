@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.ActivityItem
 import com.example.launcherai.databinding.ActivityShortcutPickerBinding
 
 /**
@@ -41,13 +42,7 @@ class ActivitiesShortcutActivity : BaseActivity<ActivityShortcutPickerBinding>()
         return ActivityShortcutPickerBinding.inflate(inflater)
     }
 
-    private data class ActivityItem(
-        val resolveInfo: ResolveInfo,
-        val label: String,
-        val activityName: String,
-        val packageName: String,
-        val icon: Drawable?
-    )
+
 
     private val allItems = mutableListOf<ActivityItem>()
     private val filteredItems = mutableListOf<ActivityItem>()

@@ -37,7 +37,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     /**
      * Control status bar light icons when [isAutoSystemBarsEnabled] is true.
      */
-    open fun isLightThemeSystemBars(): Boolean = true
+    open fun isLightThemeSystemBars(): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         getAppTheme()?.let { setTheme(it) }

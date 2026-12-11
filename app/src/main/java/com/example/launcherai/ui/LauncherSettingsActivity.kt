@@ -4,7 +4,6 @@ import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -19,8 +18,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
@@ -28,6 +25,7 @@ import android.view.LayoutInflater
 import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityLauncherSettingsBinding
 
 /**

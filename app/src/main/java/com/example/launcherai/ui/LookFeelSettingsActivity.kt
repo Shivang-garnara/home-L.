@@ -26,16 +26,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 import android.view.LayoutInflater
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityLookFeelSettingsBinding
 import com.example.launcherai.icons.IconPackManager
 
-/**
- * Dedicated Look & feel Settings Activity matching Figma design and Nova Launcher 8.9.9 Look & Feel.
- * Manages Icon style (theme, shape, size, reshape, shadow), screen rotation, app animation,
- * popup menu, drop targets, undo bar, disable animations, and notification/navigation bar appearance.
- */
 class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -200,7 +197,7 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
     // =========================================================================
     private fun setupIconStyle() {
         binding.rowIconStyle.setOnClickListener {
-            startActivity(Intent(this, IconStyleActivity::class.java))
+            openActivityWithInter(Intent(this, IconStyleActivity::class.java))
         }
     }
 
@@ -454,12 +451,18 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
         binding.rowDisableAnimations.setOnClickListener { binding.swDisableAnimations.toggle() }
     }
 
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
     // =========================================================================
     // SECTION 3: POPUP MENU & DESKTOP BEHAVIOR
     // =========================================================================
     private fun setupPopupMenuAndDesktop() {
         binding.rowPopupMenu.setOnClickListener {
-            startActivity(Intent(this, PopupMenuSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, PopupMenuSettingsActivity::class.java))
         }
 
         binding.swDropTargets.isChecked = prefs.getBoolean(KEY_DROP_TARGETS, true)
@@ -717,7 +720,7 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
     }
 
     private fun createDialogOptionRow(
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         label: String,
         value: String,
         padH: Int,
@@ -754,7 +757,7 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
     }
 
     private fun createDialogSwitchRow(
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         label: String,
         initialChecked: Boolean,
         padH: Int,
@@ -916,7 +919,7 @@ class LookFeelSettingsActivity : BaseActivity<ActivityLookFeelSettingsBinding>()
     }
 
     private fun createOpaqueDialogBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
             return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()

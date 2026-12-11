@@ -15,15 +15,13 @@ import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import com.example.launcherai.data.appdata.SurfaceStyle
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.MainActivity
 import com.example.launcherai.R
 
 
-/**
- * Applies SurfaceId.LAUNCHER_SETTINGS (Surface, Text, Accent) across all sub-settings activities
- * (HomeScreenSettingsActivity, AppDrawerSettingsActivity, FolderSettingsActivity, SearchSettingsActivity,
- * DockSettingsActivity, LookFeelSettingsActivity, GesturesInputsSettingsActivity, SurfaceStyleActivity, etc.).
- */
+
 object LauncherSettingsThemeApplier {
 
     private val SKIP_CLASSES = setOf(
@@ -69,7 +67,7 @@ object LauncherSettingsThemeApplier {
         apply(activity, style)
     }
 
-    fun apply(activity: Activity, style: SurfaceStyleConfig.SurfaceStyle) {
+    fun apply(activity: Activity, style: SurfaceStyle) {
         val resolved = SettingsCardStyleHelper.resolve(activity)
         val surface = resolved.surface
         val textPrimary = resolved.textPrimary
@@ -100,7 +98,7 @@ object LauncherSettingsThemeApplier {
 
     private fun applyToViewTree(
         view: View,
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         surface: Int,
         textPrimary: Int,
         textSecondary: Int,

@@ -12,7 +12,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.PopupWindow
 import android.widget.SeekBar
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
@@ -20,6 +19,7 @@ import com.example.launcherai.R
 import android.view.LayoutInflater
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityAppDrawerSettingsBinding
 import com.example.launcherai.databinding.DialogTabBarPlacementBinding
 import kotlinx.coroutines.Dispatchers

@@ -1,5 +1,7 @@
 package com.example.launcherai.data.model
 
+import com.example.launcherai.data.appdata.SmartCategorySuggestion
+import com.example.launcherai.data.appdata.SmartFolderSyncPlan
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import java.util.Locale
 
@@ -40,19 +42,9 @@ enum class SmartFolderCategory(
     }
 }
 
-data class SmartCategorySuggestion(
-    val category: SmartFolderCategory,
-    val matchingApps: List<AppInfo>,
-    val existingDisabledFolderId: Long? = null
-)
 
-data class SmartFolderSyncPlan(
-    val foldersToCreate: List<Pair<SmartFolderCategory, List<AppInfo>>> = emptyList(),
-    val folderIdsToEnable: List<Long> = emptyList(),
-    val folderIdsToDisable: List<Long> = emptyList(),
-    val appsToAddByFolderId: Map<Long, List<AppInfo>> = emptyMap(),
-    val markInitialSyncDone: Boolean = false
-)
+
+
 
 object SmartCategoryHelper {
 
@@ -338,10 +330,6 @@ object SmartCategoryHelper {
         )
     }
 
-    /**
-     * Returns Nova-style "Add '<Category>' Folder" chip candidates when an uncreated default category
-     * currently has >= 3 ungrouped installed apps and hasn't been dismissed.
-     */
     fun getSuggestionCandidates(
         installedApps: List<AppInfo>,
         allWorkspaceItems: List<WorkspaceItemEntity>,

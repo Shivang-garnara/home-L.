@@ -14,12 +14,12 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
 import android.view.LayoutInflater
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivitySurfaceStyleBinding
 import kotlin.math.roundToInt
 

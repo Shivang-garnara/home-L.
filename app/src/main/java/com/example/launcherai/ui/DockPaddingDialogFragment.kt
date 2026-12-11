@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 
 class DockPaddingDialogFragment : DialogFragment() {
 
@@ -172,7 +173,7 @@ class DockPaddingDialogFragment : DialogFragment() {
         swAuto: Switch,
         btnCancel: TextView,
         btnOk: TextView,
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ) {
         val density = resources.displayMetrics.density
         card.background = if (resolved.isDefaultDark) {

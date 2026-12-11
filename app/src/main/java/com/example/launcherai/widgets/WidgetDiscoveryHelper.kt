@@ -10,54 +10,18 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
 import android.os.UserManager
+import com.example.launcherai.data.appdata.AppWidgetGroup
+import com.example.launcherai.data.appdata.WidgetModel
+import com.example.launcherai.data.appdata.WidgetTableRow
 import kotlin.math.ceil
 
-/**
- * Data model representing an application group containing one or more widgets.
- */
-data class AppWidgetGroup(
-    val packageName: String,
-    val appName: String,
-    val appIcon: Drawable?,
-    val widgets: List<WidgetModel>,
-    var isExpanded: Boolean = false
-)
 
-/**
- * Data model representing an individual widget provider item.
- */
-data class WidgetModel(
-    val providerInfo: AppWidgetProviderInfo,
-    val label: String,
-    val appName: String,
-    val packageName: String,
-    val spanX: Int,
-    val spanY: Int,
-    val minWidthDp: Int,
-    val minHeightDp: Int,
-    val previewDrawable: Drawable?,
-    val description: String? = null,
-    val isConfigurable: Boolean = false,
-    val shortcutResolveInfo: android.content.pm.ResolveInfo? = null
-)
 
-/**
- * Data model representing a packed row of 1 or 2 widget cells in Nova's TableLayout (hb.b.e).
- */
-data class WidgetTableRow(
-    val firstWidget: WidgetModel,
-    val secondWidget: WidgetModel? = null
-)
 
-/**
- * Helper utility for dynamic application-based widget discovery, span calculation,
- * grouping, and sorting matching Nova Launcher parity.
- */
+
 object WidgetDiscoveryHelper {
 
-    /**
-     * Discovers all available widget providers across all user profiles (including work profiles).
-     */
+
     fun queryAllProviders(context: Context): List<AppWidgetProviderInfo> {
         val appWidgetManager = AppWidgetManager.getInstance(context) ?: return emptyList()
         val providers = mutableListOf<AppWidgetProviderInfo>()

@@ -1,6 +1,5 @@
 package com.example.launcherai.ui
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -19,12 +18,13 @@ import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.view.LayoutInflater
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityFolderSettingsBinding
 import com.example.launcherai.icons.FolderGeometry
 import com.example.launcherai.icons.FolderIconRenderer
@@ -248,12 +248,18 @@ class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
         }
     }
 
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
     private fun setupListeners() {
         binding.btnBack.setOnClickListener { finish() }
 
         // Folder icon appearance sub-screen entry
         binding.rowFolderIconAppearance.setOnClickListener {
-            startActivity(Intent(this, FolderIconAppearanceActivity::class.java))
+            openActivityWithInter(Intent(this, FolderIconAppearanceActivity::class.java))
         }
 
         // Layout: Icon size + Match desktop size

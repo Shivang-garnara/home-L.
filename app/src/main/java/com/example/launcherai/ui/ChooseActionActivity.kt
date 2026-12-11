@@ -25,20 +25,23 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.ActivityRow
+import com.example.launcherai.data.appdata.AppRow
+import com.example.launcherai.data.appdata.ExternalShortcutConfigRow
+import com.example.launcherai.data.appdata.NovaRow
+import com.example.launcherai.data.appdata.PickerRow
+import com.example.launcherai.data.appdata.ShortcutGroup
+import com.example.launcherai.data.appdata.ShortcutGroupRow
 import com.example.launcherai.data.db.LauncherDatabase
 import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.databinding.ActivityChooseActionBinding
-import com.example.launcherai.gestures.NamedAction
+import com.example.launcherai.data.appdata.NamedAction
 import com.example.launcherai.gestures.NovaAction
 import com.example.launcherai.util.AppManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * 3-tab Nova Action Picker (NOVA | APPS | SHORTCUTS) matching Nova ChooseActionIntentActivity.
- * Used both by Gestures & inputs and by per-icon/per-folder Edit swipe action assignment.
- */
 class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -151,7 +154,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
     private fun buildNovaTabItems() {
         val actions = if (isFolderMode) NovaAction.FOLDER_PICKER_ACTIONS else NovaAction.PICKER_ACTIONS
         novaItems = actions.map { action ->
-            PickerRow.NovaRow(
+            NovaRow(
                 action = action,
                 iconRes = iconForNovaAction(action),
                 tintIcon = action != NovaAction.NONE
@@ -167,7 +170,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                 val labelCounts = installed.groupingBy { it.label }.eachCount()
                 installed.map { app ->
                     val dup = (labelCounts[app.label] ?: 0) > 1
-                    PickerRow.AppRow(
+                    AppRow(
                         appInfo = app,
                         subtitle = if (dup) app.packageName else null
                     )
@@ -199,19 +202,19 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
 
         // Group 1: Built-in LauncherAI Activities (mirrors Nova -> Activities shortcut group)
         val activityChildren = listOf(
-            PickerRow.ActivityRow("LauncherAI Settings", packageName, LauncherSettingsActivity::class.java.name,
+            ActivityRow("LauncherAI Settings", packageName, LauncherSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings)),
-            PickerRow.ActivityRow("Home screen settings", packageName, HomeScreenSettingsActivity::class.java.name,
+            ActivityRow("Home screen settings", packageName, HomeScreenSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_home)),
-            PickerRow.ActivityRow("App drawer settings", packageName, AppDrawerSettingsActivity::class.java.name,
+            ActivityRow("App drawer settings", packageName, AppDrawerSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_drawer)),
-            PickerRow.ActivityRow("Folders settings", packageName, FolderSettingsActivity::class.java.name,
+            ActivityRow("Folders settings", packageName, FolderSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_folders)),
-            PickerRow.ActivityRow("Search settings", packageName, SearchSettingsActivity::class.java.name,
+            ActivityRow("Search settings", packageName, SearchSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_search)),
-            PickerRow.ActivityRow("Look & feel settings", packageName, LookFeelSettingsActivity::class.java.name,
+            ActivityRow("Look & feel settings", packageName, LookFeelSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_look_feel)),
-            PickerRow.ActivityRow("Gestures & inputs", packageName, GesturesSettingsActivity::class.java.name,
+            ActivityRow("Gestures & inputs", packageName, GesturesSettingsActivity::class.java.name,
                 ContextCompat.getDrawable(this, R.drawable.ic_settings_gestures))
         )
         groups.add(
@@ -249,7 +252,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                 pm.defaultActivityIcon
             }
             val children = infos.map { ri ->
-                PickerRow.ExternalShortcutConfigRow(
+                ExternalShortcutConfigRow(
                     scTitle = ri.loadLabel(pm)?.toString() ?: appLabel,
                     packageName = ri.activityInfo.packageName,
                     activityName = ri.activityInfo.name,
@@ -277,7 +280,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
             TAB_APPS -> {
                 if (q.isEmpty()) appItems else appItems.filter {
                     it.title.lowercase().contains(q) ||
-                        ((it as? PickerRow.AppRow)?.appInfo?.packageName?.lowercase()?.contains(q) == true)
+                        ((it as? AppRow)?.appInfo?.packageName?.lowercase()?.contains(q) == true)
                 }
             }
             else -> {
@@ -291,16 +294,16 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                         }
                     }
                     if (q.isNotEmpty() && matchingChildren.isEmpty()) continue
-                    if (group.children.size == 1 && group.children.first() is PickerRow.ExternalShortcutConfigRow && q.isEmpty()) {
+                    if (group.children.size == 1 && group.children.first() is ExternalShortcutConfigRow && q.isEmpty()) {
                         list.add(
-                            PickerRow.ShortcutGroupRow(
+                            ShortcutGroupRow(
                                 group = group.copy(expanded = false),
                                 childCount = group.children.size
                             )
                         )
                     } else {
                         val isExpanded = group.expanded || q.isNotEmpty()
-                        list.add(PickerRow.ShortcutGroupRow(group.copy(expanded = isExpanded), group.children.size))
+                        list.add(ShortcutGroupRow(group.copy(expanded = isExpanded), group.children.size))
                     }
                 }
                 list
@@ -311,14 +314,14 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
 
     private fun handleRowClick(row: PickerRow) {
         when (row) {
-            is PickerRow.NovaRow -> {
+            is NovaRow -> {
                 if (row.action == NovaAction.GOTO_SCREEN) {
                     showJumpToPageDialog()
                 } else {
                     finishWithAction(NamedAction.nova(row.action))
                 }
             }
-            is PickerRow.AppRow -> {
+            is AppRow -> {
                 finishWithAction(
                     NamedAction.app(
                         label = row.appInfo.label,
@@ -327,9 +330,9 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                     )
                 )
             }
-            is PickerRow.ShortcutGroupRow -> {
-                if (row.group.children.size == 1 && row.group.children.first() is PickerRow.ExternalShortcutConfigRow) {
-                    launchExternalShortcutConfig(row.group.children.first() as PickerRow.ExternalShortcutConfigRow)
+            is ShortcutGroupRow -> {
+                if (row.group.children.size == 1 && row.group.children.first() is ExternalShortcutConfigRow) {
+                    launchExternalShortcutConfig(row.group.children.first() as ExternalShortcutConfigRow)
                     return
                 }
                 val idx = shortcutGroups.indexOfFirst { it.id == row.group.id }
@@ -338,20 +341,20 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                     renderActiveTab()
                 }
             }
-            is PickerRow.ActivityRow -> {
+            is ActivityRow -> {
                 val actIntent = Intent().apply {
                     component = ComponentName(row.packageName, row.className)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 finishWithAction(NamedAction.fromIntent(row.title, actIntent))
             }
-            is PickerRow.ExternalShortcutConfigRow -> {
+            is ExternalShortcutConfigRow -> {
                 launchExternalShortcutConfig(row)
             }
         }
     }
 
-    private fun launchExternalShortcutConfig(row: PickerRow.ExternalShortcutConfigRow) {
+    private fun launchExternalShortcutConfig(row: ExternalShortcutConfigRow) {
         try {
             val configIntent = Intent(Intent.ACTION_CREATE_SHORTCUT).apply {
                 component = ComponentName(row.packageName, row.activityName)
@@ -408,31 +411,9 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
         }
     }
 
-    sealed class PickerRow(val title: String) {
-        data class NovaRow(val action: NovaAction, val iconRes: Int, val tintIcon: Boolean) : PickerRow(action.title)
-        data class AppRow(val appInfo: AppInfo, val subtitle: String?) : PickerRow(appInfo.label)
-        data class ShortcutGroupRow(val group: ShortcutGroup, val childCount: Int) : PickerRow(group.title)
-        data class ActivityRow(
-            val activityTitle: String,
-            val packageName: String,
-            val className: String,
-            val icon: Drawable?
-        ) : PickerRow(activityTitle)
-        data class ExternalShortcutConfigRow(
-            val scTitle: String,
-            val packageName: String,
-            val activityName: String,
-            val icon: Drawable?
-        ) : PickerRow(scTitle)
-    }
 
-    data class ShortcutGroup(
-        val id: String,
-        val title: String,
-        val icon: Drawable?,
-        val children: List<PickerRow>,
-        val expanded: Boolean = false
-    )
+
+
 
     private inner class PickerAdapter(
         private val onClick: (PickerRow) -> Unit
@@ -451,7 +432,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
         override fun getItemCount(): Int = items.size
 
         override fun getItemViewType(position: Int): Int {
-            return if (items[position] is PickerRow.ShortcutGroupRow) TYPE_SHORTCUT_GROUP else TYPE_CARD
+            return if (items[position] is ShortcutGroupRow) TYPE_SHORTCUT_GROUP else TYPE_CARD
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -465,7 +446,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val item = items[position]
-            if (holder is GroupVH && item is PickerRow.ShortcutGroupRow) {
+            if (holder is GroupVH && item is ShortcutGroupRow) {
                 holder.bind(item)
             } else if (holder is VH) {
                 holder.bind(item)
@@ -481,7 +462,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
             private val viewDivider: View = view.findViewById(R.id.viewGroupDivider)
             private val containerChildren: android.widget.LinearLayout = view.findViewById(R.id.containerGroupChildren)
 
-            fun bind(row: PickerRow.ShortcutGroupRow) {
+            fun bind(row: ShortcutGroupRow) {
                 val ctx = itemView.context
                 val resolved = SettingsCardStyleHelper.resolve(ctx)
                 itemView.background = SettingsCardStyleHelper.createCardBackground(ctx, resolved)
@@ -528,8 +509,8 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                             layoutParams = android.widget.FrameLayout.LayoutParams(iconSize, iconSize, android.view.Gravity.CENTER)
                             scaleType = ImageView.ScaleType.FIT_CENTER
                             val drawable = when (child) {
-                                is PickerRow.ActivityRow -> child.icon
-                                is PickerRow.ExternalShortcutConfigRow -> child.icon
+                                is ActivityRow -> child.icon
+                                is ExternalShortcutConfigRow -> child.icon
                                 else -> null
                             }
                             setImageDrawable(drawable)
@@ -576,7 +557,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                 ivIcon.imageTintList = null
                 ivIcon.clearColorFilter()
 
-                val isNova = row is PickerRow.NovaRow
+                val isNova = row is NovaRow
                 val density = itemView.resources.displayMetrics.density
                 if (isNova) {
                     flIconBox.background = if (resolved.isDefaultDark) {
@@ -600,20 +581,20 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                 }
 
                 when (row) {
-                    is PickerRow.NovaRow -> {
+                    is NovaRow -> {
                         ivIcon.setImageResource(row.iconRes)
                         ivIcon.setColorFilter(resolved.accent)
                     }
-                    is PickerRow.AppRow -> {
+                    is AppRow -> {
                         ivIcon.setImageDrawable(row.appInfo.icon)
                         if (!row.subtitle.isNullOrBlank()) {
                             tvSubtitle.visibility = View.VISIBLE
                             tvSubtitle.text = row.subtitle
                         }
                     }
-                    is PickerRow.ShortcutGroupRow -> {
+                    is ShortcutGroupRow -> {
                         ivIcon.setImageDrawable(row.group.icon)
-                        if (row.childCount > 1 || row.group.children.firstOrNull() is PickerRow.ActivityRow) {
+                        if (row.childCount > 1 || row.group.children.firstOrNull() is ActivityRow) {
                             tvSubtitle.visibility = View.VISIBLE
                             tvSubtitle.text = "${row.childCount} items"
                             ivTrailing.visibility = View.VISIBLE
@@ -622,12 +603,12 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                             )
                         }
                     }
-                    is PickerRow.ActivityRow -> {
+                    is ActivityRow -> {
                         ivIcon.setImageDrawable(row.icon)
                         tvSubtitle.visibility = View.VISIBLE
                         tvSubtitle.text = row.className.substringAfterLast('.')
                     }
-                    is PickerRow.ExternalShortcutConfigRow -> {
+                    is ExternalShortcutConfigRow -> {
                         ivIcon.setImageDrawable(row.icon)
                         tvSubtitle.visibility = View.VISIBLE
                         tvSubtitle.text = "Shortcut activity"

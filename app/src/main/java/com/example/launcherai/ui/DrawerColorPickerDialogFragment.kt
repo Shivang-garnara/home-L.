@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.Swatch
 
 /**
  * Universal color picker dialog for App Drawer Background and Fast Scroll Accent Color
@@ -63,15 +64,15 @@ class DrawerColorPickerDialogFragment : DialogFragment() {
         val btnCancel = view.findViewById<Button>(R.id.btnColorCancel)
         val btnOk = view.findViewById<Button>(R.id.btnColorOk)
 
-        data class Swatch(
-            val container: FrameLayout,
-            val circle: View,
-            val check: ImageView,
-            val color: Int
-        )
+
 
         val swatches = listOf(
-            Swatch(view.findViewById(R.id.swatchSurface), view.findViewById(R.id.circleSurface), view.findViewById(R.id.checkSurface), 0xFFF7F2EE.toInt()),
+            Swatch(
+                view.findViewById(R.id.swatchSurface),
+                view.findViewById(R.id.circleSurface),
+                view.findViewById(R.id.checkSurface),
+                0xFFF7F2EE.toInt()
+            ),
             Swatch(view.findViewById(R.id.swatchWhite), view.findViewById(R.id.circleWhite), view.findViewById(R.id.checkWhite), 0xFFFFFFFF.toInt()),
             Swatch(view.findViewById(R.id.swatchCharcoal), view.findViewById(R.id.circleCharcoal), view.findViewById(R.id.checkCharcoal), 0xFF2C2523.toInt()),
             Swatch(view.findViewById(R.id.swatchBlack), view.findViewById(R.id.circleBlack), view.findViewById(R.id.checkBlack), 0xFF000000.toInt()),

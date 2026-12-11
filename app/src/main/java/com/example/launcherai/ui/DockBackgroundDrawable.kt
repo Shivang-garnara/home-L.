@@ -7,12 +7,10 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import com.example.launcherai.data.appdata.DockBackgroundConfig
+import com.example.launcherai.data.appdata.DockCornerSpec
+import com.example.launcherai.data.enums.DockCornerShape
 
-/**
- * Custom Drawable rendering Nova Launcher's Dock Background (m10.d / kz.p)
- * with per-corner Crop / Round / Squircle shapes, corner radius percentages,
- * horizontal content padding, color + transparency, and draw-behind-navbar support.
- */
 class DockBackgroundDrawable(
     var config: DockBackgroundConfig,
     private val density: Float

@@ -28,17 +28,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.launcherai.data.appdata.ResolvedStyle
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.ProviderItem
 import com.example.launcherai.databinding.ActivitySearchMoreProvidersBinding
 import java.util.Collections
 
-/**
- * Dedicated "Search More Providers" screen matching Figma design.
- * Supports enabling/disabling search providers, drag-and-drop reordering,
- * DuckDuckGo privacy info, and adding custom search providers.
- */
 class SearchMoreProvidersActivity : BaseActivity<ActivitySearchMoreProvidersBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -53,11 +50,7 @@ class SearchMoreProvidersActivity : BaseActivity<ActivitySearchMoreProvidersBind
     private val providers = mutableListOf<ProviderItem>()
     private var activeDialog: Dialog? = null
 
-    data class ProviderItem(
-        val name: String,
-        var enabled: Boolean,
-        val hasInfo: Boolean = false
-    )
+
 
     override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
@@ -353,7 +346,7 @@ class SearchMoreProvidersActivity : BaseActivity<ActivitySearchMoreProvidersBind
     }
 
     private fun createOpaqueDialogBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
             return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()

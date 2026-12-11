@@ -24,19 +24,16 @@ import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivitySearchSettingsBinding
 
-/**
- * Dedicated Quick Search Settings Activity matching Figma design and Nova Launcher 9.0.1 Search.
- * Supports live preview card, Mode, Color, Corner radius, all toggles/checkboxes, Web suggestions,
- * Search More providers, and Desktop / Drawer / Nova Now Search Bars.
- */
 class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -252,7 +249,7 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         }
 
         binding.rowSearchColor.setOnClickListener {
-            startActivity(DockColorActivity.createSearchBarIntent(this, SearchBarConfig.MODE_DESKTOP))
+            openActivityWithInter(DockColorActivity.createSearchBarIntent(this, SearchBarConfig.MODE_DESKTOP))
         }
 
         val initialRadius = prefs.getInt(KEY_HOME_BAR_RADIUS, 16).coerceIn(0, 32)
@@ -361,7 +358,7 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         }
 
         binding.rowSearchProviders.setOnClickListener {
-            startActivity(Intent(this, SearchMoreProvidersActivity::class.java))
+            openActivityWithInter(Intent(this, SearchMoreProvidersActivity::class.java))
         }
     }
 
@@ -503,7 +500,7 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
     }
 
     private fun createOpaqueDialogBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ): android.graphics.drawable.Drawable? {
         if (resolved.isDefaultDark) {
             return ContextCompat.getDrawable(this, R.drawable.bg_popup)?.mutate()
@@ -551,24 +548,30 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         binding.rowPrivateKeyboard.setOnClickListener { binding.cbPrivateKeyboard.toggle() }
     }
 
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
+    }
+
     // =========================================================================
     // 4. SEARCH BARS
     // =========================================================================
     private fun setupSearchBars() {
         binding.rowDesktopSearchBar.setOnClickListener {
-            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
+            openActivityWithInter(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DESKTOP)
             })
         }
 
         binding.rowDrawerSearchBar.setOnClickListener {
-            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
+            openActivityWithInter(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_DRAWER)
             })
         }
 
         binding.rowNovaNowSearchBar.setOnClickListener {
-            startActivity(Intent(this, SearchBarSettingsActivity::class.java).apply {
+            openActivityWithInter(Intent(this, SearchBarSettingsActivity::class.java).apply {
                 putExtra(SearchBarSettingsActivity.EXTRA_MODE, SearchBarConfig.MODE_NOVA_NOW)
             })
         }

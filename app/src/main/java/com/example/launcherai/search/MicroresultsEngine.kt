@@ -1,19 +1,12 @@
 package com.example.launcherai.search
 
+import com.example.launcherai.data.appdata.Microresult
 import java.text.DecimalFormat
 import kotlin.math.roundToInt
 
-/**
- * On-device Nova Microresults Engine.
- * Evaluates arithmetic expressions and unit conversions instantaneously with zero network calls.
- */
 object MicroresultsEngine {
 
-    data class Microresult(
-        val title: String,
-        val subtitle: String,
-        val copyValue: String
-    )
+
 
     private val numberFormat = DecimalFormat("#,##0.####")
 

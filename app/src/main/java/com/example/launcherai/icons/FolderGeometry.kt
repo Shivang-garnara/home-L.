@@ -1,5 +1,8 @@
 package com.example.launcherai.icons
 
+import com.example.launcherai.data.appdata.RadialSlot
+import com.example.launcherai.data.appdata.ResolvedFolderIconColors
+import com.example.launcherai.data.appdata.ResolvedFolderWindowAppearance
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -17,38 +20,11 @@ object FolderGeometry {
     const val MODE_WINDOW = "WINDOW"
     const val MODE_IMMERSIVE = "IMMERSIVE"
 
-    data class RadialSlot(
-        val left: Float,
-        val top: Float,
-        val size: Float
-    ) {
-        val right: Float get() = left + size
-        val bottom: Float get() = top + size
-        val centerX: Float get() = left + size / 2f
-        val centerY: Float get() = top + size / 2f
-    }
 
-    data class ResolvedFolderWindowAppearance(
-        val isImmersive: Boolean,
-        val showShadow: Boolean,
-        val showCardBackground: Boolean,
-        val alignBottom: Boolean,
-        val isGridAutoLocked: Boolean,
-        val isCornerRadiusEnabled: Boolean,
-        val effectiveElevationDp: Float,
-        val effectiveCornerRadiusDp: Float,
-        val effectiveBackgroundAlpha: Int
-    )
 
-    data class ResolvedFolderIconColors(
-        val color: Int,
-        /** Transparency percentage 0 (opaque) .. 100 (fully transparent) for FolderIconRenderer. */
-        val transparencyPercent: Int
-    )
 
-    /**
-     * Nova Launcher `Laa/a;.l:(I)F` sub-icon scale factor relative to available folder plate size.
-     */
+
+
     fun radialScaleFactor(count: Int): Float = when {
         count <= 3 -> 0.51f
         count == 4 -> 0.44f
@@ -58,10 +34,6 @@ object FolderGeometry {
         else -> 0.30f
     }
 
-    /**
-     * Computes Nova-accurate slot rectangles for `RADIAL_5` (maxRingSlots = 5) and
-     * `RADIAL_9` (maxRingSlots = 9, clustered center + outer ring for >= 7 items).
-     */
     fun computeRadialSlots(
         itemCount: Int,
         plateSizePx: Float,

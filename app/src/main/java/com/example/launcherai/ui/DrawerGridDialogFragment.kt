@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
+import com.example.launcherai.data.appdata.ResolvedStyle
 
 /**
  * Drawer Grid configuration dialog matching Home Screen's DesktopGridDialogFragment design.
@@ -203,7 +204,7 @@ class DrawerGridDialogFragment : DialogFragment() {
         btnColsMinus: ImageButton,
         btnCancel: TextView,
         btnOk: TextView,
-        resolved: SettingsCardStyleHelper.ResolvedStyle
+        resolved: ResolvedStyle
     ) {
         val density = resources.displayMetrics.density
         card.background = createOpaqueCardBackground(resolved, density)
@@ -246,7 +247,7 @@ class DrawerGridDialogFragment : DialogFragment() {
     }
 
     private fun createOpaqueCardBackground(
-        resolved: SettingsCardStyleHelper.ResolvedStyle,
+        resolved: ResolvedStyle,
         density: Float
     ): Drawable? {
         if (resolved.isDefaultDark) {

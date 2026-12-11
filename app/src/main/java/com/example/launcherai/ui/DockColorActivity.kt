@@ -25,6 +25,8 @@ import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.R
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.DockBackgroundConfig
+import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityDockColorBinding
 import com.example.launcherai.icons.FolderIconRenderer
 import com.example.launcherai.util.AppManager

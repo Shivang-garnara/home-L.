@@ -14,7 +14,7 @@ import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.SmartCategoryHelper
 import com.example.launcherai.ui.DragLayer
 import com.example.launcherai.ui.Workspace
-import com.example.launcherai.ui.WorkspaceResolvedItem
+import com.example.launcherai.data.appdata.*
 import com.example.launcherai.ui.WorkspaceViewModel
 import com.example.launcherai.util.AppManager
 
@@ -33,20 +33,9 @@ class DragController(
     var draggedItem: WorkspaceResolvedItem? = null
         private set
 
-    data class PendingWidgetDrag(
-        val providerInfo: android.appwidget.AppWidgetProviderInfo,
-        val spanX: Int,
-        val spanY: Int,
-        val label: String,
-        val previewBitmap: android.graphics.Bitmap
-    )
 
-    data class PendingShortcutDrag(
-        val label: String,
-        val previewBitmap: android.graphics.Bitmap,
-        val resolveInfo: android.content.pm.ResolveInfo? = null,
-        val builtInAction: com.example.launcherai.widgets.WidgetPickerDialog.BuiltInAction? = null
-    )
+
+
 
     var pendingWidget: PendingWidgetDrag? = null
         private set

@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.example.launcherai.R
 import com.example.launcherai.ui.PopupMenuSettingsActivity
-import com.example.launcherai.ui.WorkspaceWidgetResolvedItem
+import com.example.launcherai.data.appdata.WorkspaceWidgetResolvedItem
 
 /**
  * Nova-style floating Widget context popup anchored to the long-pressed AppWidget

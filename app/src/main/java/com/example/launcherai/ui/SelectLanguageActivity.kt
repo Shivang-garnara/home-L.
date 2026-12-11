@@ -23,16 +23,14 @@ import com.example.launcherai.R
 import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.LanguageItem
+import com.example.launcherai.data.appdata.ResolvedStyle
 import com.example.launcherai.databinding.ActivitySelectLanguageBinding
 import com.example.launcherai.databinding.ItemLanguageOptionBinding
 
 class SelectLanguageActivity : BaseActivity<ActivitySelectLanguageBinding>() {
 
-    data class LanguageItem(
-        val name: String,
-        val tag: String,
-        val flagRes: Int
-    )
+
 
     private var hasLanguageSelectionBeenMade = false
     private var isOpenedFromSettings = false
@@ -128,7 +126,7 @@ class SelectLanguageActivity : BaseActivity<ActivitySelectLanguageBinding>() {
         })
     }
 
-    private fun makeRadioDrawable(checked: Boolean, resolved: SettingsCardStyleHelper.ResolvedStyle): Drawable {
+    private fun makeRadioDrawable(checked: Boolean, resolved: ResolvedStyle): Drawable {
         val density = resources.displayMetrics.density
         val sizePx = (18 * density).toInt()
         val strokePx = (1.5f * density).toInt().coerceAtLeast(1)

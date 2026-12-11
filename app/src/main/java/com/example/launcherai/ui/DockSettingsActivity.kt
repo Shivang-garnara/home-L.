@@ -20,7 +20,9 @@ import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
+import com.example.launcherai.data.appdata.DockBackgroundConfig
 import com.example.launcherai.data.repository.GridChangeResult
 import com.example.launcherai.databinding.ActivityDockSettingsBinding
 import kotlinx.coroutines.launch
@@ -230,11 +232,11 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
             updatePreview()
         }
         binding.rowDockBackground.setOnClickListener {
-            startActivity(Intent(this, DockBackgroundSettingsActivity::class.java))
+            openActivityWithInter(Intent(this, DockBackgroundSettingsActivity::class.java))
         }
 
         binding.rowDockLabelColor.setOnClickListener {
-            startActivity(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.DOCK))
+            openActivityWithInter(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.DOCK))
         }
 
         binding.rowDockIconsCount.setOnClickListener { showDockIconsPopup() }
@@ -329,6 +331,12 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
                 .edit().putInt("key_dock_pages_count", dockPagesCount).apply()
         }
         dialog.show(supportFragmentManager, DockIconsDialogFragment.TAG_PAGES)
+    }
+
+    private fun openActivityWithInter(intent: Intent) {
+        InterManager.showInterAd(this) {
+            startActivity(intent)
+        }
     }
 
     private fun applyDockSettingsStyle() {
