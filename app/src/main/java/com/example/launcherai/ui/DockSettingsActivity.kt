@@ -20,6 +20,7 @@ import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.DockBackgroundConfig
@@ -62,6 +63,7 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
             topInsetView = binding.headerContainer
         )
 
+        loadBanner()
         loadPreferences()
         setupViews()
         setupListeners()
@@ -143,7 +145,9 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
     private fun setupListeners() {
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
 
         binding.swDockEnabled.setOnCheckedChangeListener { _, isChecked ->
             dockEnabled = isChecked
@@ -525,5 +529,13 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
             tv.maxLines = if (dockLabelSingleLine) 1 else 2
             tv.isSingleLine = dockLabelSingleLine
         }
+    }
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

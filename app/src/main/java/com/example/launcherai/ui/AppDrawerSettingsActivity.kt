@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.launcherai.LauncherApplication
 import com.example.launcherai.R
 import android.view.LayoutInflater
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.SearchBarConfig
@@ -91,6 +92,7 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             bottomInsetView = null
         )
 
+        loadBanner()
         loadPreferences()
         setupUI()
         setupListeners()
@@ -142,7 +144,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         frequentApps = prefs.getBoolean("key_drawer_frequent_apps", false)
         frequentShortcuts = prefs.getBoolean("key_drawer_frequent_shortcuts", false)
         smartFolders = prefs.getBoolean("key_drawer_smart_folders", false)
-        helpImproveFolder = prefs.getString("key_drawer_help_improve_folder", "Don't send") ?: "Don't send"
+        helpImproveFolder =
+            prefs.getString("key_drawer_help_improve_folder", "Don't send") ?: "Don't send"
         openDrawerMode = prefs.getString("key_drawer_open_mode", null)
             ?: if (prefs.getBoolean("key_drawer_swipe_to_open", true)) "Swipe" else "Button"
         pullToSearch = prefs.getBoolean("key_drawer_pull_to_search", true)
@@ -165,11 +168,12 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
     private fun loadPreviewStyle() {
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-        val style = SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER)
+        val style =
+            SurfaceStyleConfig.loadSurfaceStyle(this, SurfaceStyleConfig.SurfaceId.APP_DRAWER)
         val adjustContrast = prefs.getBoolean("key_drawer_low_contrast_adjust", true)
         val hasCustomSurface = style.hasCustomSurface ||
-            prefs.contains("key_drawer_background_color") ||
-            prefs.contains("key_drawer_background_alpha")
+                prefs.contains("key_drawer_background_color") ||
+                prefs.contains("key_drawer_background_alpha")
         val rawSurface = prefs.getInt("key_drawer_background_color", style.surfaceColor)
         val alphaPercent = prefs.getInt("key_drawer_background_alpha", 0).coerceIn(0, 100)
         val alpha255 = (((100 - alphaPercent) * 255) / 100).coerceIn(0, 255)
@@ -191,7 +195,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             rawLabel
         }
 
-        hasCustomDrawerAccent = style.hasCustomAccent || prefs.contains("key_drawer_fastscroll_color")
+        hasCustomDrawerAccent =
+            style.hasCustomAccent || prefs.contains("key_drawer_fastscroll_color")
         val rawAccent = prefs.getInt("key_drawer_fastscroll_color", style.accentColor)
         drawerAccentColor = if (adjustContrast && hasCustomSurface) {
             SearchBarConfig.resolveContrastColor(rawAccent, rawSurface, style.accentMinContrast)
@@ -199,9 +204,11 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             rawAccent
         }
 
-        val searchPrefs = getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        val searchPrefs =
+            getSharedPreferences(SearchSettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
         val searchCfg = SearchBarConfig.load(searchPrefs, SearchBarConfig.MODE_DRAWER)
-        searchBarPlacement = prefs.getString("key_search_bar_placement_drawer", searchBarPlacement) ?: searchBarPlacement
+        searchBarPlacement = prefs.getString("key_search_bar_placement_drawer", searchBarPlacement)
+            ?: searchBarPlacement
         if (searchBarPlacement.equals("Hidden", ignoreCase = true)) searchBarPlacement = "None"
         binding.tvDrawerSearchBarPlacementValue.text = searchBarPlacement
         updatePullToSearchState()
@@ -211,7 +218,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         } else {
             Color.parseColor("#A379F5")
         }
-        searchBarAccentColor = if (searchCfg.accentColor != 0) searchCfg.accentColor else Color.WHITE
+        searchBarAccentColor =
+            if (searchCfg.accentColor != 0) searchCfg.accentColor else Color.WHITE
     }
 
     private fun setupUI() {
@@ -221,7 +229,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
         // Label
         binding.swDrawerLabelEnabled.isChecked = labelVisible
-        binding.layoutDrawerLabelSubOptions.visibility = if (labelVisible) View.VISIBLE else View.GONE
+        binding.layoutDrawerLabelSubOptions.visibility =
+            if (labelVisible) View.VISIBLE else View.GONE
         binding.tvDrawerFontValue.text = labelFont
         binding.cbDrawerShadow.isChecked = labelShadow
         binding.cbDrawerSingleLine.isChecked = labelSingleLine
@@ -263,7 +272,10 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     private fun setupListeners() {
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
 
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish()
+        }
 
         // Icon Size
         binding.btnDrawerIconSizeMinus.setOnClickListener {
@@ -282,7 +294,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             }
         }
 
-        binding.sbDrawerIconSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        binding.sbDrawerIconSize.setOnSeekBarChangeListener(object :
+            SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser && !matchDesktopSize) {
                     iconSizePercent = progress
@@ -318,7 +331,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         }
         binding.swDrawerLabelEnabled.setOnCheckedChangeListener { _, isChecked ->
             labelVisible = isChecked
-            binding.layoutDrawerLabelSubOptions.visibility = if (isChecked) View.VISIBLE else View.GONE
+            binding.layoutDrawerLabelSubOptions.visibility =
+                if (isChecked) View.VISIBLE else View.GONE
             prefs.edit().putBoolean("key_drawer_label_visible", isChecked).apply()
             updatePreview()
         }
@@ -345,7 +359,12 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
         // Color
         binding.rowDrawerColor.setOnClickListener {
-            openActivityWithInter(DockColorActivity.createIntent(this, DockColorActivity.ColorTarget.APP_DRAWER))
+            openActivityWithInter(
+                DockColorActivity.createIntent(
+                    this,
+                    DockColorActivity.ColorTarget.APP_DRAWER
+                )
+            )
         }
 
         // App Drawer Style
@@ -556,9 +575,12 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
         val card = dialogView.findViewById<android.widget.LinearLayout>(R.id.cardTransitionDialog)
         val title = dialogView.findViewById<android.widget.TextView>(R.id.tvTransitionDialogTitle)
-        val previewFrame = dialogView.findViewById<android.widget.FrameLayout>(R.id.frameTransitionPreview)
-        val pagesContainer = dialogView.findViewById<android.widget.FrameLayout>(R.id.containerTransitionPages)
-        val optionsContainer = dialogView.findViewById<android.widget.LinearLayout>(R.id.containerTransitionOptions)
+        val previewFrame =
+            dialogView.findViewById<android.widget.FrameLayout>(R.id.frameTransitionPreview)
+        val pagesContainer =
+            dialogView.findViewById<android.widget.FrameLayout>(R.id.containerTransitionPages)
+        val optionsContainer =
+            dialogView.findViewById<android.widget.LinearLayout>(R.id.containerTransitionOptions)
         val btnCancel = dialogView.findViewById<android.widget.TextView>(R.id.btnTransitionCancel)
         (btnCancel.parent as? View)?.visibility = View.GONE
 
@@ -627,9 +649,10 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                 }
                 for (c in 0 until 4) {
                     row.addView(View(this@AppDrawerSettingsActivity).apply {
-                        layoutParams = android.widget.LinearLayout.LayoutParams(sqSize, sqSize).apply {
-                            if (c > 0) marginStart = sqGap
-                        }
+                        layoutParams =
+                            android.widget.LinearLayout.LayoutParams(sqSize, sqSize).apply {
+                                if (c > 0) marginStart = sqGap
+                            }
                         background = GradientDrawable().apply {
                             cornerRadius = sqRadius
                             setColor(sqColor)
@@ -660,12 +683,14 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                         previewPage.translationY = 0f
                         previewPage.alpha = 0.15f + 0.85f * p
                     }
+
                     "FADE" -> {
                         previewPage.scaleX = 1f
                         previewPage.scaleY = 1f
                         previewPage.translationY = 0f
                         previewPage.alpha = p
                     }
+
                     else -> { // SLIDE
                         previewPage.scaleX = 1f
                         previewPage.scaleY = 1f
@@ -682,7 +707,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             "FADE" to getString(R.string.drawer_anim_fade)
         )
         val radioIndicators = mutableListOf<View>()
-        val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
+        val poppinsMedium =
+            androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
         val radioSize = (20f * density).toInt()
         val rowPadV = (8f * density).toInt()
 
@@ -691,7 +717,10 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                 return GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(Color.TRANSPARENT)
-                    setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.parseColor("#AEAEAE"))
+                    setStroke(
+                        (1.5f * density).toInt().coerceAtLeast(1),
+                        Color.parseColor("#AEAEAE")
+                    )
                 }
             }
             val outer = GradientDrawable().apply {
@@ -804,7 +833,11 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     private fun showSearchBarPlacementDropdown() {
         val placements = arrayOf("Top", "Bottom", "None")
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerSearchBarPlacementValue, placements) { chosen ->
+        activePopup = SetupDropdownPopup.show(
+            this,
+            binding.tvDrawerSearchBarPlacementValue,
+            placements
+        ) { chosen ->
             searchBarPlacement = chosen
             binding.tvDrawerSearchBarPlacementValue.text = searchBarPlacement
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
@@ -820,7 +853,11 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     private fun showTabBarPlacementDropdown() {
         val placements = arrayOf("None", "Top", "Bottom")
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerTabBarPlacementValue, placements) { chosen ->
+        activePopup = SetupDropdownPopup.show(
+            this,
+            binding.tvDrawerTabBarPlacementValue,
+            placements
+        ) { chosen ->
             tabBarPlacement = chosen
             binding.tvDrawerTabBarPlacementValue.text = tabBarPlacement
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
@@ -886,7 +923,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                 }
             }
 
-            val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
+            val poppinsMedium =
+                androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_medium)
             val options = arrayOf(
                 getString(R.string.drawer_tab_type_classic),
                 getString(R.string.drawer_tab_type_bubble)
@@ -995,14 +1033,15 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     private fun showHelpImproveDropdown() {
         val options = arrayOf("Don't send", "Send")
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerHelpImproveValue, options) { chosen ->
-            helpImproveFolder = chosen
-            binding.tvDrawerHelpImproveValue.text = helpImproveFolder
-            getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                .edit()
-                .putString("key_drawer_help_improve_folder", helpImproveFolder)
-                .apply()
-        }
+        activePopup =
+            SetupDropdownPopup.show(this, binding.tvDrawerHelpImproveValue, options) { chosen ->
+                helpImproveFolder = chosen
+                binding.tvDrawerHelpImproveValue.text = helpImproveFolder
+                getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("key_drawer_help_improve_folder", helpImproveFolder)
+                    .apply()
+            }
     }
 
     private fun showOpenDrawerDropdown() {
@@ -1020,18 +1059,21 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     }
 
     private fun showTransitionEffectDropdown() {
-        val labels = arrayOf("None", "Simple", "Cube", "Card stack", "Tablet", "Revolving door", "Flip")
-        val values = arrayOf("NONE", "SIMPLE", "CUBE", "CARD_STACK", "TABLET", "REVOLVING_DOOR", "FLIP")
+        val labels =
+            arrayOf("None", "Simple", "Cube", "Card stack", "Tablet", "Revolving door", "Flip")
+        val values =
+            arrayOf("NONE", "SIMPLE", "CUBE", "CARD_STACK", "TABLET", "REVOLVING_DOOR", "FLIP")
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.rowDrawerTransitionEffect, labels) { chosen ->
-            val idx = labels.indexOf(chosen).coerceAtLeast(0)
-            transitionEffect = values[idx]
-            getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                .edit()
-                .putString("key_drawer_transition_effect", transitionEffect)
-                .apply()
-            updateTransitionEffectSubtitle()
-        }
+        activePopup =
+            SetupDropdownPopup.show(this, binding.rowDrawerTransitionEffect, labels) { chosen ->
+                val idx = labels.indexOf(chosen).coerceAtLeast(0)
+                transitionEffect = values[idx]
+                getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("key_drawer_transition_effect", transitionEffect)
+                    .apply()
+                updateTransitionEffectSubtitle()
+            }
     }
 
     private fun updateTransitionEffectSubtitle() {
@@ -1055,8 +1097,9 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
     private fun updateDrawerGroupsSubtitle() {
         lifecycleScope.launch(Dispatchers.IO) {
-            val folders = (application as? LauncherApplication)?.repository?.getDrawerFoldersWithChildrenSync()
-                ?: emptyList()
+            val folders =
+                (application as? LauncherApplication)?.repository?.getDrawerFoldersWithChildrenSync()
+                    ?: emptyList()
             withContext(Dispatchers.Main) {
                 binding.tvDrawerGroupsSubtitle.text = when (folders.size) {
                     0 -> "Customize folders in the drawer"
@@ -1109,7 +1152,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         val isBubble = tabType.equals("Bubble", ignoreCase = true)
         binding.llDrawerPreviewTabBar.background = null
         if (isBubble) {
-            val bubbleColor = if (hasCustomDrawerAccent) drawerAccentColor else searchBarSurfaceColor
+            val bubbleColor =
+                if (hasCustomDrawerAccent) drawerAccentColor else searchBarSurfaceColor
             binding.flPreviewTabPill.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 500f * density
@@ -1137,7 +1181,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         binding.ivTabPreviewPlayStore.setColorFilter(labelColor)
         binding.ivTabPreviewMenu.setColorFilter(labelColor)
         binding.ivTabPreviewSearch.visibility = if (tabActionSearch) View.VISIBLE else View.GONE
-        binding.ivTabPreviewPlayStore.visibility = if (tabActionPlayStore) View.VISIBLE else View.GONE
+        binding.ivTabPreviewPlayStore.visibility =
+            if (tabActionPlayStore) View.VISIBLE else View.GONE
         binding.ivTabPreviewMenu.visibility = if (tabActionMenu) View.VISIBLE else View.GONE
         val hasTabActions = tabActionSearch || tabActionPlayStore || tabActionMenu
         binding.llPreviewTabActions.visibility = if (hasTabActions) View.VISIBLE else View.GONE
@@ -1324,15 +1369,17 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                     topMargin = (8f * density).toInt()
                 }
             }
-            val activeDotColor = if (hasCustomDrawerAccent) drawerAccentColor else Color.parseColor("#06B6D4")
+            val activeDotColor =
+                if (hasCustomDrawerAccent) drawerAccentColor else Color.parseColor("#06B6D4")
             val inactiveDotColor = ColorUtils.setAlphaComponent(labelColor, 0x55)
             val dotSize = (6f * density).toInt()
             val dotGap = (6f * density).toInt()
             for (i in 0 until 3) {
                 val dot = View(this).apply {
-                    layoutParams = android.widget.LinearLayout.LayoutParams(dotSize, dotSize).apply {
-                        if (i < 2) marginEnd = dotGap
-                    }
+                    layoutParams =
+                        android.widget.LinearLayout.LayoutParams(dotSize, dotSize).apply {
+                            if (i < 2) marginEnd = dotGap
+                        }
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(if (i == 0) activeDotColor else inactiveDotColor)
@@ -1359,15 +1406,22 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         val resolved = SettingsCardStyleHelper.resolve(this)
         val density = resources.displayMetrics.density
 
-        val card = dialogView.findViewById<android.widget.LinearLayout>(R.id.cardOpenAppDrawerDialog)
+        val card =
+            dialogView.findViewById<android.widget.LinearLayout>(R.id.cardOpenAppDrawerDialog)
         val tvTitle = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenAppDrawerTitle)
-        val rowHaptic = dialogView.findViewById<android.widget.LinearLayout>(R.id.rowOpenDrawerHaptic)
-        val tvHapticLabel = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerHapticLabel)
+        val rowHaptic =
+            dialogView.findViewById<android.widget.LinearLayout>(R.id.rowOpenDrawerHaptic)
+        val tvHapticLabel =
+            dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerHapticLabel)
         val cbHaptic = dialogView.findViewById<android.widget.CheckBox>(R.id.cbOpenDrawerHaptic)
-        val rowSwipeIndicator = dialogView.findViewById<android.widget.LinearLayout>(R.id.rowOpenDrawerSwipeIndicator)
-        val tvSwipeTitle = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorTitle)
-        val tvSwipeSubtitle = dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorSubtitle)
-        val swSwipeIndicator = dialogView.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.swOpenDrawerSwipeIndicator)
+        val rowSwipeIndicator =
+            dialogView.findViewById<android.widget.LinearLayout>(R.id.rowOpenDrawerSwipeIndicator)
+        val tvSwipeTitle =
+            dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorTitle)
+        val tvSwipeSubtitle =
+            dialogView.findViewById<android.widget.TextView>(R.id.tvOpenDrawerSwipeIndicatorSubtitle)
+        val swSwipeIndicator =
+            dialogView.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.swOpenDrawerSwipeIndicator)
         val btnOk = dialogView.findViewById<android.widget.TextView>(R.id.btnOpenDrawerOk)
 
         card.background = GradientDrawable().apply {
@@ -1385,7 +1439,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         tvSwipeSubtitle.setTextColor(resolved.textSecondary)
         cbHaptic.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
         if (!resolved.isDefaultDark || resolved.hasCustomAccent) {
-            swSwipeIndicator.trackDrawable = SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+            swSwipeIndicator.trackDrawable =
+                SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
         }
 
         btnOk.background = GradientDrawable().apply {
@@ -1449,5 +1504,14 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

@@ -78,11 +78,11 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
             topInsetView = binding.headerContainer
         )
 
+        loadBanner()
         loadPreferences()
         setupViews()
         setupListeners()
         updatePreview()
-        loadBanner()
     }
 
     private fun loadPreferences() {
@@ -352,6 +352,7 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
 
     private fun setupListeners() {
         binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
             finish()
         }
 
@@ -1144,5 +1145,11 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
 
     private fun loadBanner() {
         AdPresenter.loadBannerAll(this, binding.banner)
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

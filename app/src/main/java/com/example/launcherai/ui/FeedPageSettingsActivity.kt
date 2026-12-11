@@ -7,6 +7,7 @@ import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.view.LayoutInflater
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.SearchBarConfig
@@ -32,7 +33,11 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
             topInsetView = binding.headerContainer
         )
 
-        binding.btnBack.setOnClickListener { finish() }
+
+        loadBanner()
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
         applyTheme()
 
         // Show before first page
@@ -482,5 +487,14 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
         const val KEY_FEED_TRANSITION = "key_feed_transition_animation"
         const val KEY_FEED_THEME = "key_feed_theme"
         const val KEY_FEED_EDGE_SWIPE = "key_feed_edge_swipe"
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

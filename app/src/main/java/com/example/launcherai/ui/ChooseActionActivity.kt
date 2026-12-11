@@ -24,6 +24,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
+import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.ActivityRow
 import com.example.launcherai.data.appdata.AppRow
@@ -87,11 +89,14 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
             bottomInsetView = binding.rvActionItems
         )
 
+        loadBanner()
         isFolderMode = intent.getBooleanExtra(EXTRA_FOLDER_MODE, false)
         val titleText = intent.getStringExtra(EXTRA_TITLE) ?: "Choose action"
         binding.tvPickerTitle.text = titleText
 
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
 
         adapter = PickerAdapter { row -> handleRowClick(row) }
         binding.rvActionItems.layoutManager = LinearLayoutManager(this)
@@ -641,5 +646,14 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
                 putExtra(EXTRA_FOLDER_MODE, folderMode)
             }
         }
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

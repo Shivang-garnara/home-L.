@@ -865,8 +865,36 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private var feedTouchStartX = 0f
     private var feedTouchStartY = 0f
     private var trackingFeedSwipe = false
+    private var drawerOutsideDownY = 0f
+    private var trackingDrawerOutsideClose = false
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (::layoutAppDrawerOverlay.isInitialized && layoutAppDrawerOverlay.visibility == View.VISIBLE) {
+            val nsv = findViewById<androidx.core.widget.NestedScrollView>(R.id.nsvDrawerApps)
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    drawerOutsideDownY = ev.rawY
+                    trackingDrawerOutsideClose = if (nsv != null && nsv.height > 0) {
+                        val loc = IntArray(2)
+                        nsv.getLocationOnScreen(loc)
+                        ev.rawY < loc[1]
+                    } else {
+                        false
+                    }
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val thresholdPx = 40f * resources.displayMetrics.density
+                    if (trackingDrawerOutsideClose && (ev.rawY - drawerOutsideDownY) > thresholdPx) {
+                        trackingDrawerOutsideClose = false
+                        closeAppDrawer()
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    trackingDrawerOutsideClose = false
+                }
+            }
+        }
         if (::workspace.isInitialized &&
             !dragController.isDragging &&
             activeResizeFrame == null &&
@@ -1628,7 +1656,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
                     MotionEvent.ACTION_MOVE -> {
                         val dy = e.y - pullStartY
-                        if (!rv.canScrollVertically(-1) && dy > 120f) {
+                        val nsv = findViewById<androidx.core.widget.NestedScrollView>(R.id.nsvDrawerApps)
+                        val atTop = !(nsv?.canScrollVertically(-1) ?: rv.canScrollVertically(-1))
+                        if (atTop && dy > 120f) {
                             if (prefs.getBoolean("key_drawer_swipe_haptic", true)) {
                                 rv.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
                             }
@@ -3616,6 +3646,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         val chipsContainer = findViewById<LinearLayout>(R.id.containerSuggestionChips) ?: return
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val query = viewModel.searchQuery.value
+        val contactCardsContainer = findViewById<LinearLayout>(R.id.llDrawerContactCards)
+        if (query.isBlank()) {
+            contactCardsContainer?.removeAllViews()
+            contactCardsContainer?.visibility = View.GONE
+        }
 
         if (query.isNotBlank()) {
             val shortcutSearch = prefs.getBoolean("key_shortcut_search", true)
@@ -3638,42 +3673,139 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 addSmartFolderSuggestionChips(chipsContainer, density)
             }
 
-            // Add Contact results if contact search is enabled
+            // Add Contact results as cards if contact search is enabled
+            val contactCardsContainer = findViewById<LinearLayout>(R.id.llDrawerContactCards)
+            contactCardsContainer?.removeAllViews()
             if (contactSearch) {
                 val contacts =
                     com.example.launcherai.search.ContactSearchHelper.searchContacts(this, query, 3)
+                contactCardsContainer?.visibility = if (contacts.isNotEmpty()) View.VISIBLE else View.GONE
                 contacts.forEach { contact ->
-                    val chipView = TextView(this).apply {
-                        text = "📞 ${contact.name}"
-                        textSize = 13f
-                        setPadding(
-                            (14 * density).toInt(),
-                            (6 * density).toInt(),
-                            (14 * density).toInt(),
-                            (6 * density).toInt()
+                    val card = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(0xFFEAE4F2.toInt())
+                            cornerRadius = 16f * density
+                        }
+                        val pad = (16 * density).toInt()
+                        setPadding(pad, pad, pad, pad)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = (10 * density).toInt() }
+                    }
+
+                    // Top row: Name + Circular Initial Avatar
+                    val topRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                    }
+                    val tvName = TextView(this).apply {
+                        text = contact.name
+                        textSize = 18f
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setTextColor(0xFF1F1F1F.toInt())
+                        layoutParams = LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
                         )
-                        setBackgroundResource(R.drawable.bg_nova_search_pill_drawer)
-                        setTextColor(
-                            ContextCompat.getColor(
-                                this@MainActivity, R.color.nova_text_brown_primary
+                    }
+                    val avatarSize = (48 * density).toInt()
+                    val tvAvatar = TextView(this).apply {
+                        text = contact.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+                        textSize = 20f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(Color.WHITE)
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.OVAL
+                            setColor(0xFF00897B.toInt())
+                        }
+                        layoutParams = LinearLayout.LayoutParams(avatarSize, avatarSize)
+                    }
+                    topRow.addView(tvName)
+                    topRow.addView(tvAvatar)
+                    card.addView(topRow)
+
+                    // Divider
+                    val divider = View(this).apply {
+                        setBackgroundColor(0x1A000000)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, (1 * density).toInt()
+                        ).apply {
+                            topMargin = (12 * density).toInt()
+                            bottomMargin = (12 * density).toInt()
+                        }
+                    }
+                    card.addView(divider)
+
+                    // Bottom row: Call & Message pills
+                    val actionsRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                    }
+
+                    fun buildActionPill(iconRes: Int, label: String, onClick: () -> Unit): LinearLayout {
+                        return LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(0xFFD8D1E3.toInt())
+                                cornerRadius = 20f * density
+                            }
+                            setPadding(
+                                (12 * density).toInt(), (6 * density).toInt(),
+                                (14 * density).toInt(), (6 * density).toInt()
                             )
-                        )
-                        val lp = LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.WRAP_CONTENT, (32 * density).toInt()
-                        ).apply { marginStart = (8 * density).toInt() }
-                        layoutParams = lp
-                        setOnClickListener {
-                            com.example.launcherai.search.ContactSearchHelper.dialContact(
-                                this@MainActivity, contact.number
-                            )
-                            val p = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                            if (p.getBoolean("key_drawer_autoclose", true)) {
-                                closeAppDrawer()
+                            val iv = ImageView(this@MainActivity).apply {
+                                setImageResource(iconRes)
+                                setColorFilter(0xFF1F1F1F.toInt())
+                                val sz = (18 * density).toInt()
+                                layoutParams = LinearLayout.LayoutParams(sz, sz)
+                            }
+                            val tv = TextView(this@MainActivity).apply {
+                                text = label
+                                textSize = 13f
+                                setTextColor(0xFF1F1F1F.toInt())
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                ).apply { marginStart = (6 * density).toInt() }
+                            }
+                            addView(iv)
+                            addView(tv)
+                            setOnClickListener {
+                                onClick()
+                                val p = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                                if (p.getBoolean("key_drawer_autoclose", true)) {
+                                    closeAppDrawer()
+                                }
                             }
                         }
                     }
-                    chipsContainer.addView(chipView)
+
+                    val callPill = buildActionPill(android.R.drawable.sym_action_call, "Call") {
+                        com.example.launcherai.search.ContactSearchHelper.dialContact(
+                            this@MainActivity, contact.number
+                        )
+                    }
+                    val msgPill = buildActionPill(android.R.drawable.sym_action_chat, "Message") {
+                        com.example.launcherai.search.ContactSearchHelper.messageContact(
+                            this@MainActivity, contact.number
+                        )
+                    }.apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { marginStart = (12 * density).toInt() }
+                    }
+
+                    actionsRow.addView(callPill)
+                    actionsRow.addView(msgPill)
+                    card.addView(actionsRow)
+
+                    contactCardsContainer?.addView(card)
                 }
+            } else {
+                contactCardsContainer?.visibility = View.GONE
             }
 
             // Add Shortcut results if shortcut search is enabled

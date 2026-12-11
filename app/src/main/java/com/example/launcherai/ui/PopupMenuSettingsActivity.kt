@@ -12,15 +12,11 @@ import android.widget.CheckBox
 import android.widget.SeekBar
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
+import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityPopupMenuSettingsBinding
 
-/**
- * Nova Popup Menu Settings activity matching Nova PopupMenuSettings parity:
- * - Color picker dialog, Disable animations, Visually group shortcuts, Corner radius slider (0-28dp)
- * - Action Matrix with Home vs Drawer checkboxes (Uninstall, Play store, Close app, Relaunch, Save APK, Hide)
- */
 class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -72,7 +68,7 @@ class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>
         )
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
+        loadBanner()
         setupWallpaperBackdrop()
         setupHeader()
         applyTheme()
@@ -98,7 +94,9 @@ class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>
     }
 
     private fun setupHeader() {
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            InterManager.updateCount()
+            finish() }
     }
 
     private fun applyTheme() {
@@ -335,5 +333,14 @@ class PopupMenuSettingsActivity : BaseActivity<ActivityPopupMenuSettingsBinding>
             binding.layoutPreviewShortcuts.background = null
             binding.layoutPreviewShortcuts.setPadding(0, 0, 0, 0)
         }
+    }
+
+    private fun loadBanner() {
+        AdPresenter.loadBannerAll(this, binding.banner)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        InterManager.updateCount()
+        finish()
     }
 }

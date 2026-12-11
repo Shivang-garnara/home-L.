@@ -28,9 +28,7 @@ import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivityLauncherSettingsBinding
 
-/**
- * LauncherAI Settings main hub matching the Figma Launcher Settings 3-column grid design.
- */
+
 class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
@@ -827,6 +825,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         }
 
         binding.rowLanguage.setOnClickListener {
+            InterManager.updateCount()
             startActivity(Intent(this, SelectLanguageActivity::class.java))
         }
 

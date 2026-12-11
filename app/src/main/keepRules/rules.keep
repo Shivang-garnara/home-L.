@@ -1,12 +1,39 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# ==============================================================================
+# Third-Party SDK Keep Rules & Warnings (PM-Studio / Ads / Firebase / Attribution)
+# ==============================================================================
+# Firebase, Google Play Services Ads, UMP, Room, Lifecycle, AppCompat, and Lottie
+# already bundle tight consumer ProGuard rules in their AARs. Avoid adding
+# blanket -keep rules for those packages or for com.example.launcherai.data.** /
+# model / data class types so R8 shrinking and obfuscation stay effective.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# ------------------------------------------------------------------------------
+# 1. PM-Studio Ads SDK Wrapper (com.ads.qtonz.* + default-package AdsHelper)
+# ------------------------------------------------------------------------------
+-keep class AdsHelper { *; }
+-keep class AdsHelper$* { *; }
+-keep class com.ads.qtonz.** { *; }
+-dontwarn AdsHelper**
+-dontwarn com.ads.qtonz.**
+
+# ------------------------------------------------------------------------------
+# 2. Attribution & Mediation SDK Reflection / Install Referrer Bridges
+# ------------------------------------------------------------------------------
+-keep class com.google.android.finsky.externalreferrer.IGetInstallReferrerService { *; }
+
+-dontwarn com.adjust.sdk.**
+-dontwarn com.appsflyer.**
+-dontwarn com.facebook.**
+-dontwarn com.bytedance.**
+-dontwarn com.tiktok.**
+-dontwarn com.mbridge.**
+-dontwarn com.ironsource.**
+-dontwarn com.tapjoy.**
+-dontwarn com.chartboost.**
+-dontwarn com.appnext.**
+-dontwarn org.apache.http.**
+-dontwarn android.net.http.**
+
+# Keep DataStore NativeSharedCounter JNI methods from R8 obfuscation
+-keep class androidx.datastore.core.NativeSharedCounter {
+    native <methods>;
+}
