@@ -83,9 +83,15 @@ class LauncherApplication : Application() {
         registerPackageMonitorReceiver()
         registerLauncherAppsCallback()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {
+                a.window?.decorView?.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                a.window?.decorView?.textDirection = android.view.View.TEXT_DIRECTION_LTR
+            }
             override fun onActivityStarted(a: android.app.Activity) {}
             override fun onActivityResumed(a: android.app.Activity) {
+                a.window?.decorView?.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                a.window?.decorView?.textDirection = android.view.View.TEXT_DIRECTION_LTR
+                (a as? com.example.launcherai.base.BaseActivity<*>)?.forceLtrViewHierarchy(a.window?.decorView)
                 com.example.launcherai.ui.LauncherSettingsThemeApplier.applyIfSettingsActivity(a)
             }
             override fun onActivityPaused(a: android.app.Activity) {}

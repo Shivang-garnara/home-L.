@@ -265,6 +265,8 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
                 binding.tvSearchCornerRadiusValue.text = "${progress}dp"
                 updatePreviewCardRadius(progress)
                 if (fromUser) {
+                    val homeCfg = SearchBarConfig.load(prefs, SearchBarConfig.MODE_DESKTOP).copy(cornerRadius = progress)
+                    SearchBarConfig.save(prefs, homeCfg)
                     prefs.edit().putInt(KEY_HOME_BAR_RADIUS, progress).apply()
                 }
             }
@@ -278,6 +280,8 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         binding.btnSearchCornerRadiusMinus.setOnClickListener {
             val next = (binding.sbSearchCornerRadius.progress - 1).coerceIn(0, 32)
             binding.sbSearchCornerRadius.progress = next
+            val homeCfg = SearchBarConfig.load(prefs, SearchBarConfig.MODE_DESKTOP).copy(cornerRadius = next)
+            SearchBarConfig.save(prefs, homeCfg)
             prefs.edit().putInt(KEY_HOME_BAR_RADIUS, next).apply()
             refreshUi()
         }
@@ -285,6 +289,8 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         binding.btnSearchCornerRadiusPlus.setOnClickListener {
             val next = (binding.sbSearchCornerRadius.progress + 1).coerceIn(0, 32)
             binding.sbSearchCornerRadius.progress = next
+            val homeCfg = SearchBarConfig.load(prefs, SearchBarConfig.MODE_DESKTOP).copy(cornerRadius = next)
+            SearchBarConfig.save(prefs, homeCfg)
             prefs.edit().putInt(KEY_HOME_BAR_RADIUS, next).apply()
             refreshUi()
         }

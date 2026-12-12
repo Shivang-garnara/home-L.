@@ -1,36 +1,37 @@
 package com.example.launcherai.gestures
 
-import com.example.launcherai.data.appdata.NamedAction
-
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.provider.Settings
+import androidx.annotation.StringRes
+import com.example.launcherai.R
+import com.example.launcherai.data.appdata.NamedAction
 
-/**
- * Built-in Nova Launcher actions matching Nova 8.9.9 (kx.g0).
- */
-enum class NovaAction(val title: String) {
-    NONE("None"),
-    APP_DRAWER("App drawer"),
-    DEFAULT_SCREEN("Default page"),
-    GOTO_SCREEN("Jump to page"),
-    EXPAND_STATUS_BAR("Expand notifications"),
-    EXPAND_STATUS_SETTINGS_BAR("Expand quick settings"),
-    TOGGLE_STATUS_BAR("Toggle notification bar"),
-    TOGGLE_DOCK("Toggle dock"),
-    SHOW_PREVIEWS("Desktop previews"),
-    RECENT_APPS("Recent apps"),
-    APP_SEARCH("Nova Search"),
-    TEXT_SEARCH("Search"),
-    VOICE_SEARCH("Voice search"),
-    ASSIST("Assistant"),
-    GOOGLE_LENS("Google Lens"),
-    GOOGLE_NOW("Google Discover"),
-    NOVA_SETTINGS("Nova Settings"),
-    SCREEN_OFF("Screen lock"),
-    FIRST_ITEM_IN_FOLDER("First item in folder"),
-    OPEN_FOLDER("Open folder");
+
+enum class NovaAction(val title: String, @StringRes val titleResId: Int) {
+    NONE("None", R.string.hs_placement_none),
+    APP_DRAWER("App drawer", R.string.setup_app_drawer),
+    DEFAULT_SCREEN("Default page", R.string.nova_action_default_screen),
+    GOTO_SCREEN("Jump to page", R.string.nova_action_goto_screen),
+    EXPAND_STATUS_BAR("Expand notifications", R.string.nova_action_expand_status_bar),
+    EXPAND_STATUS_SETTINGS_BAR("Expand quick settings", R.string.nova_action_expand_status_settings),
+    TOGGLE_STATUS_BAR("Toggle notification bar", R.string.nova_action_toggle_status_bar),
+    TOGGLE_DOCK("Toggle dock", R.string.nova_action_toggle_dock),
+    SHOW_PREVIEWS("Desktop previews", R.string.nova_action_show_previews),
+    RECENT_APPS("Recent apps", R.string.nova_action_recent_apps),
+    APP_SEARCH("Nova Search", R.string.nova_action_app_search),
+    TEXT_SEARCH("Search", R.string.nova_action_text_search),
+    VOICE_SEARCH("Voice search", R.string.nova_action_voice_search),
+    ASSIST("Assistant", R.string.nova_action_assist),
+    GOOGLE_LENS("Google Lens", R.string.nova_action_google_lens),
+    GOOGLE_NOW("Google Discover", R.string.nova_action_google_now),
+    NOVA_SETTINGS("Nova Settings", R.string.nova_action_settings),
+    SCREEN_OFF("Screen lock", R.string.nova_action_screen_off),
+    FIRST_ITEM_IN_FOLDER("First item in folder", R.string.nova_action_first_item_in_folder),
+    OPEN_FOLDER("Open folder", R.string.nova_action_open_folder);
+
+    fun getTitle(context: Context): String = context.getString(titleResId)
 
     companion object {
         val PICKER_ACTIONS: List<NovaAction> = listOf(
@@ -78,39 +79,56 @@ enum class NovaAction(val title: String) {
 enum class GestureSlot(
     val prefKey: String,
     val title: String,
+    @StringRes val titleResId: Int,
     val isButtonInput: Boolean = false
 ) {
-    HOME_BUTTON("key_gesture_home_button_action", "Home button", isButtonInput = true),
-    LONG_PRESS_MENU("key_gesture_long_menu_action", "Long-press Menu", isButtonInput = true),
-    SWIPE_UP("key_gesture_v2_swipe_up", "Swipe up"),
-    SWIPE_DOWN("key_gesture_v2_swipe_down", "Swipe down"),
-    SWIPE_LEFT("key_gesture_v2_swipe_left", "Swipe left"),
-    SWIPE_RIGHT("key_gesture_v2_swipe_right", "Swipe right"),
-    DOUBLE_TAP("key_gesture_v2_double_tap", "Double tap"),
-    DOUBLE_TAP_SWIPE_UP("key_gesture_v2_double_tap_swipe_up", "Double tap + swipe up"),
-    DOUBLE_TAP_SWIPE_DOWN("key_gesture_v2_double_tap_swipe_down", "Double tap + swipe down"),
-    PINCH_IN("key_gesture_v2_pinch_in", "Pinch in"),
-    PINCH_OUT("key_gesture_v2_pinch_out", "Pinch out"),
-    TWO_FINGER_SWIPE_UP("key_gesture_v2_two_finger_swipe_up", "Two finger swipe up"),
-    TWO_FINGER_SWIPE_DOWN("key_gesture_v2_two_finger_swipe_down", "Two finger swipe down"),
-    ROTATE_CW("key_gesture_v2_rotate_cw", "Two finger rotation (clockwise)"),
-    ROTATE_CCW("key_gesture_v2_rotate_ccw", "Two finger rotation (counterclockwise)")
+    HOME_BUTTON("key_gesture_home_button_action", "Home button", R.string.gesture_home_button, isButtonInput = true),
+    LONG_PRESS_MENU("key_gesture_long_menu_action", "Long-press Menu", R.string.gesture_long_press_menu, isButtonInput = true),
+    SWIPE_UP("key_gesture_v2_swipe_up", "Swipe up", R.string.gesture_swipe_up),
+    SWIPE_DOWN("key_gesture_v2_swipe_down", "Swipe down", R.string.gesture_swipe_down),
+    SWIPE_LEFT("key_gesture_v2_swipe_left", "Swipe left", R.string.gesture_swipe_left),
+    SWIPE_RIGHT("key_gesture_v2_swipe_right", "Swipe right", R.string.gesture_swipe_right),
+    DOUBLE_TAP("key_gesture_v2_double_tap", "Double tap", R.string.gesture_double_tap),
+    DOUBLE_TAP_SWIPE_UP("key_gesture_v2_double_tap_swipe_up", "Double tap + swipe up", R.string.gesture_double_tap_swipe_up),
+    DOUBLE_TAP_SWIPE_DOWN("key_gesture_v2_double_tap_swipe_down", "Double tap + swipe down", R.string.gesture_double_tap_swipe_down),
+    PINCH_IN("key_gesture_v2_pinch_in", "Pinch in", R.string.gesture_pinch_in),
+    PINCH_OUT("key_gesture_v2_pinch_out", "Pinch out", R.string.gesture_pinch_out),
+    TWO_FINGER_SWIPE_UP("key_gesture_v2_two_finger_swipe_up", "Two finger swipe up", R.string.gesture_two_finger_swipe_up),
+    TWO_FINGER_SWIPE_DOWN("key_gesture_v2_two_finger_swipe_down", "Two finger swipe down", R.string.gesture_two_finger_swipe_down),
+    ROTATE_CW("key_gesture_v2_rotate_cw", "Two finger rotation (clockwise)", R.string.gesture_rotate_cw),
+    ROTATE_CCW("key_gesture_v2_rotate_ccw", "Two finger rotation (counterclockwise)", R.string.gesture_rotate_ccw);
+
+    fun getTitle(context: Context): String = context.getString(titleResId)
 }
 
-enum class ScreenLockMethod(val title: String, val summary: String) {
-    AUTO("Automatic", "Uses Accessibility on Android 9+ or Device Admin if enabled"),
+enum class ScreenLockMethod(
+    val title: String,
+    val summary: String,
+    @StringRes val titleResId: Int,
+    @StringRes val summaryResId: Int
+) {
+    AUTO("Automatic", "Uses Accessibility on Android 9+ or Device Admin if enabled", R.string.screen_lock_auto_title, R.string.screen_lock_auto_summary),
     ACCESSIBILITY(
         "Accessibility",
-        "Uses Accessibility service to lock without breaking fingerprint/biometric unlock (Android 9+)"
+        "Uses Accessibility service to lock without breaking fingerprint/biometric unlock (Android 9+)",
+        R.string.screen_lock_accessibility_title,
+        R.string.screen_lock_accessibility_summary
     ),
     DEVICE_ADMIN(
         "Device Admin",
-        "Uses Device Admin force-lock API (may require PIN after lock on some devices)"
+        "Uses Device Admin force-lock API (may require PIN after lock on some devices)",
+        R.string.screen_lock_device_admin_title,
+        R.string.screen_lock_device_admin_summary
     ),
     TIMEOUT(
         "Timeout",
-        "Turns screen timeout to minimum and dims screen until display sleeps"
+        "Turns screen timeout to minimum and dims screen until display sleeps",
+        R.string.screen_lock_timeout_title,
+        R.string.screen_lock_timeout_summary
     );
+
+    fun getTitle(context: Context): String = context.getString(titleResId)
+    fun getSummary(context: Context): String = context.getString(summaryResId)
 
     companion object {
         fun fromName(name: String?): ScreenLockMethod {
@@ -119,10 +137,6 @@ enum class ScreenLockMethod(val title: String, val summary: String) {
     }
 }
 
-/**
- * Serializable target bound to any gesture, hardware button, or icon/folder swipe action.
- * Format mirrors Nova NamedIntent (`<label>$<uri/scheme>`), sanitizing `$` in labels to `_`.
- */
 
 
 object GesturePreferences {

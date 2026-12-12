@@ -283,10 +283,10 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
 
     private fun updatePaddingSubtitle() {
         fun stepLabel(step: Int): String = when (step) {
-            1 -> "Small"
-            2 -> "Medium"
-            3 -> "Large"
-            else -> "None"
+            1 -> getString(R.string.size_small)
+            2 -> getString(R.string.size_medium)
+            3 -> getString(R.string.size_large)
+            else -> getString(R.string.none)
         }
         val horizText = if (dockPaddingAuto) getString(R.string.dock_padding_auto) else stepLabel(paddingHorizontalStep)
         val vertText = stepLabel(paddingVerticalStep)
@@ -294,13 +294,21 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
     }
 
     private fun showLabelFontPopup() {
-        val fonts = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontKeys = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontDisplayLabels = arrayOf(
+            getString(R.string.font_normal),
+            getString(R.string.font_medium),
+            getString(R.string.font_condensed),
+            getString(R.string.font_light)
+        )
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDockLabelFontValue, fonts) { chosen ->
-            dockLabelFont = chosen
-            binding.tvDockLabelFontValue.text = chosen
+        activePopup = SetupDropdownPopup.show(this, binding.tvDockLabelFontValue, fontDisplayLabels) { chosenDisplay ->
+            val index = fontDisplayLabels.indexOf(chosenDisplay)
+            val chosenKey = if (index >= 0) fontKeys[index] else "Normal"
+            dockLabelFont = chosenKey
+            binding.tvDockLabelFontValue.text = chosenDisplay
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-                .edit().putString("key_dock_label_font", chosen).apply()
+                .edit().putString("key_dock_label_font", chosenKey).apply()
             updatePreview()
         }
     }
@@ -496,6 +504,21 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
             binding.ivDockPrev4,
             binding.ivDockPrev5
         )
+        binding.ivDockPrev1.setImageResource(R.drawable.bg_preview_app_name_placeholder)
+        binding.tvDockPrev1.text = getString(R.string.drawer_preview_app_name_single)
+
+        binding.ivDockPrev2.setImageResource(R.drawable.ic_messages)
+        binding.tvDockPrev2.text = getString(R.string.preview_app_messages)
+
+        binding.ivDockPrev3.setImageResource(R.drawable.ic_safari)
+        binding.tvDockPrev3.text = getString(R.string.drawer_preview_safari)
+
+        binding.ivDockPrev4.setImageResource(R.drawable.ic_preview_music)
+        binding.tvDockPrev4.text = getString(R.string.drawer_preview_music)
+
+        binding.ivDockPrev5.setImageResource(R.drawable.ic_camera)
+        binding.tvDockPrev5.text = getString(R.string.preview_app_camera)
+
         previewIcons.forEach { iv ->
             iv.layoutParams = iv.layoutParams.apply {
                 width = iconPx

@@ -26,7 +26,7 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
-                android:text="Set as Default Launcher?"
+                android:text="@string/set_as_default_launcher"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -168,7 +168,7 @@
             android:fontFamily="@font/poppins_medium"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Set As Default"
+            android:text="@string/set_as_default"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="16sp"

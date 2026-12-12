@@ -651,7 +651,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             }
 
             val tvLabel = android.widget.TextView(this).apply {
-                text = surfaceId.title
+                text = surfaceId.getTitle(this@LauncherSettingsActivity)
                 textSize = 16f
                 typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
                 setTextColor(resolved.textPrimary)
@@ -839,9 +839,14 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         }
 
         binding.rowShareLauncher.setSafeOnClickListener {
+            val appName = getString(R.string.app_name)
+            val playStoreUrl = "https://play.google.com/store/apps/details?id=$packageName"
+            val shareText = "$appName\n${getString(R.string.ls_share_message)}\n\n$playStoreUrl"
+
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, getString(R.string.ls_share_message))
+                putExtra(Intent.EXTRA_SUBJECT, appName)
+                putExtra(Intent.EXTRA_TEXT, shareText)
             }
             startActivity(Intent.createChooser(shareIntent, getString(R.string.ls_share_launcher)))
         }

@@ -78,7 +78,7 @@
                     android:layout_width="@dimen/_40sdp"
                     android:layout_height="@dimen/_40sdp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_phone" />
+                    android:src="@drawable/bg_preview_app_name_placeholder" />
 
                 <TextView
                     android:id="@+id/tvDockPrev1"
@@ -88,7 +88,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="@string/preview_app_phone"
+                    android:text="@string/drawer_preview_app_name_single"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp"
                     android:visibility="gone" />
@@ -136,7 +136,7 @@
                     android:layout_width="@dimen/_40sdp"
                     android:layout_height="@dimen/_40sdp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_browser" />
+                    android:src="@drawable/ic_safari" />
 
                 <TextView
                     android:id="@+id/tvDockPrev3"
@@ -146,7 +146,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="@string/preview_app_browser"
+                    android:text="@string/drawer_preview_safari"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp"
                     android:visibility="gone" />
@@ -165,7 +165,7 @@
                     android:layout_width="@dimen/_40sdp"
                     android:layout_height="@dimen/_40sdp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_camera" />
+                    android:src="@drawable/ic_preview_music" />
 
                 <TextView
                     android:id="@+id/tvDockPrev4"
@@ -175,7 +175,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="@string/preview_app_camera"
+                    android:text="@string/drawer_preview_music"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp"
                     android:visibility="gone" />

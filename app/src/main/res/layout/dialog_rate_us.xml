@@ -21,7 +21,7 @@
             android:layout_marginTop="12dp"
             android:layout_marginEnd="12dp"
             android:background="@drawable/bg_circle_outline_28"
-            android:contentDescription="Close"
+            android:contentDescription="@string/close"
             android:padding="6dp"
             android:src="@drawable/ic_close_x"
             app:tint="#FFFFFF" />
@@ -46,7 +46,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
                 android:paddingBottom="6dp"
-                android:text="Rate Us!"
+                android:text="@string/rate_us_exclamation"
                 android:textColor="#FFFFFF"
                 android:textSize="19sp" />
 
@@ -56,7 +56,7 @@
                 android:layout_marginTop="20dp"
                 android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
-                android:text="Enjoying Our App?"
+                android:text="@string/enjoying_our_app"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -67,7 +67,7 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
-                android:text="Enjoying the app? Leave us a rating and help us make it even better!"
+                android:text="@string/rate_us_desc"
                 android:textColor="#C8C8C8"
                 android:textSize="14sp" />
 
@@ -83,7 +83,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_marginHorizontal="6dp"
-                    android:contentDescription="1 star"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_star_selected" />
 
                 <ImageView
@@ -91,7 +91,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_marginHorizontal="6dp"
-                    android:contentDescription="2 stars"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_star_selected" />
 
                 <ImageView
@@ -99,7 +99,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_marginHorizontal="6dp"
-                    android:contentDescription="3 stars"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_star_unselected" />
 
                 <ImageView
@@ -107,7 +107,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_marginHorizontal="6dp"
-                    android:contentDescription="4 stars"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_star_unselected" />
 
                 <ImageView
@@ -115,7 +115,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_marginHorizontal="6dp"
-                    android:contentDescription="5 stars"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_star_unselected" />
             </LinearLayout>
 
@@ -127,7 +127,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Rate Us Now"
+                android:text="@string/rate_us_now"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"

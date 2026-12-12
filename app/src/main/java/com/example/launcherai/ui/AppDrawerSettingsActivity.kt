@@ -210,7 +210,7 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         searchBarPlacement = prefs.getString("key_search_bar_placement_drawer", searchBarPlacement)
             ?: searchBarPlacement
         if (searchBarPlacement.equals("Hidden", ignoreCase = true)) searchBarPlacement = "None"
-        binding.tvDrawerSearchBarPlacementValue.text = searchBarPlacement
+        binding.tvDrawerSearchBarPlacementValue.text = getPlacementDisplayLabel(searchBarPlacement)
         updatePullToSearchState()
         updatePlacementSettingsIcons()
         searchBarSurfaceColor = if (searchCfg.surfaceColor != 0) {
@@ -231,7 +231,7 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         binding.swDrawerLabelEnabled.isChecked = labelVisible
         binding.layoutDrawerLabelSubOptions.visibility =
             if (labelVisible) View.VISIBLE else View.GONE
-        binding.tvDrawerFontValue.text = labelFont
+        binding.tvDrawerFontValue.text = getFontDisplayLabel(labelFont)
         binding.cbDrawerShadow.isChecked = labelShadow
         binding.cbDrawerSingleLine.isChecked = labelSingleLine
 
@@ -239,8 +239,8 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         binding.tvDrawerGridSubtitle.text = "$gridRows x $gridCols"
         binding.tvDrawerStyleValue.text = drawerStyle
         binding.tvDrawerAnimationValue.text = animationLabel(drawerAnimation)
-        binding.tvDrawerSearchBarPlacementValue.text = searchBarPlacement
-        binding.tvDrawerTabBarPlacementValue.text = tabBarPlacement
+        binding.tvDrawerSearchBarPlacementValue.text = getPlacementDisplayLabel(searchBarPlacement)
+        binding.tvDrawerTabBarPlacementValue.text = getPlacementDisplayLabel(tabBarPlacement)
         updatePlacementSettingsIcons()
 
         // Smart & Behavior
@@ -248,7 +248,7 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         binding.swDrawerAppsFrequentApps.isChecked = frequentApps
         binding.swDrawerFrequentShortcuts.isChecked = frequentShortcuts
         binding.swDrawerSmartFolders.isChecked = smartFolders
-        binding.tvDrawerHelpImproveValue.text = helpImproveFolder
+        binding.tvDrawerHelpImproveValue.text = getHelpImproveDisplayLabel(helpImproveFolder)
         binding.tvOpenDrawerValue.text = openDrawerMode
         binding.swDrawerPullToSearch.isChecked = pullToSearch
         updatePullToSearchState()
@@ -530,15 +530,30 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         updatePreview()
     }
 
+    private fun getFontDisplayLabel(key: String): String = when (key) {
+        "Medium" -> getString(R.string.font_medium)
+        "Condensed" -> getString(R.string.font_condensed)
+        "Light" -> getString(R.string.font_light)
+        else -> getString(R.string.font_normal)
+    }
+
     private fun showFontDropdown() {
-        val fonts = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontKeys = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontDisplayLabels = arrayOf(
+            getString(R.string.font_normal),
+            getString(R.string.font_medium),
+            getString(R.string.font_condensed),
+            getString(R.string.font_light)
+        )
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerFontValue, fonts) { chosen ->
-            labelFont = chosen
-            binding.tvDrawerFontValue.text = labelFont
+        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerFontValue, fontDisplayLabels) { chosenDisplay ->
+            val index = fontDisplayLabels.indexOf(chosenDisplay)
+            val chosenKey = if (index >= 0) fontKeys[index] else "Normal"
+            labelFont = chosenKey
+            binding.tvDrawerFontValue.text = chosenDisplay
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 .edit()
-                .putString("key_drawer_label_font", labelFont)
+                .putString("key_drawer_label_font", chosenKey)
                 .apply()
             updatePreview()
         }
@@ -830,19 +845,32 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
             if (tabBarPlacement.equals("None", ignoreCase = true)) View.GONE else View.VISIBLE
     }
 
+    private fun getPlacementDisplayLabel(key: String): String = when (key.uppercase()) {
+        "TOP" -> getString(R.string.setup_placement_top)
+        "BOTTOM" -> getString(R.string.setup_placement_bottom)
+        else -> getString(R.string.setup_placement_hidden)
+    }
+
     private fun showSearchBarPlacementDropdown() {
-        val placements = arrayOf("Top", "Bottom", "None")
+        val placementKeys = arrayOf("Top", "Bottom", "None")
+        val placementLabels = arrayOf(
+            getString(R.string.setup_placement_top),
+            getString(R.string.setup_placement_bottom),
+            getString(R.string.setup_placement_hidden)
+        )
         activePopup?.dismiss()
         activePopup = SetupDropdownPopup.show(
             this,
             binding.tvDrawerSearchBarPlacementValue,
-            placements
-        ) { chosen ->
-            searchBarPlacement = chosen
-            binding.tvDrawerSearchBarPlacementValue.text = searchBarPlacement
+            placementLabels
+        ) { chosenDisplay ->
+            val idx = placementLabels.indexOf(chosenDisplay).coerceAtLeast(0)
+            val chosenKey = placementKeys[idx]
+            searchBarPlacement = chosenKey
+            binding.tvDrawerSearchBarPlacementValue.text = chosenDisplay
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 .edit()
-                .putString("key_search_bar_placement_drawer", searchBarPlacement)
+                .putString("key_search_bar_placement_drawer", chosenKey)
                 .apply()
             updatePullToSearchState()
             updatePlacementSettingsIcons()
@@ -851,18 +879,25 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     }
 
     private fun showTabBarPlacementDropdown() {
-        val placements = arrayOf("None", "Top", "Bottom")
+        val placementKeys = arrayOf("None", "Top", "Bottom")
+        val placementLabels = arrayOf(
+            getString(R.string.setup_placement_hidden),
+            getString(R.string.setup_placement_top),
+            getString(R.string.setup_placement_bottom)
+        )
         activePopup?.dismiss()
         activePopup = SetupDropdownPopup.show(
             this,
             binding.tvDrawerTabBarPlacementValue,
-            placements
-        ) { chosen ->
-            tabBarPlacement = chosen
-            binding.tvDrawerTabBarPlacementValue.text = tabBarPlacement
+            placementLabels
+        ) { chosenDisplay ->
+            val idx = placementLabels.indexOf(chosenDisplay).coerceAtLeast(0)
+            val chosenKey = placementKeys[idx]
+            tabBarPlacement = chosenKey
+            binding.tvDrawerTabBarPlacementValue.text = chosenDisplay
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 .edit()
-                .putString("key_drawer_tab_bar_placement", tabBarPlacement)
+                .putString("key_drawer_tab_bar_placement", chosenKey)
                 .apply()
             updatePlacementSettingsIcons()
             updatePreview()
@@ -1030,16 +1065,27 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         }
     }
 
+    private fun getHelpImproveDisplayLabel(key: String): String = when (key.uppercase()) {
+        "SEND" -> getString(R.string.drawer_help_improve_send)
+        else -> getString(R.string.drawer_help_improve_dont_send)
+    }
+
     private fun showHelpImproveDropdown() {
-        val options = arrayOf("Don't send", "Send")
+        val optionKeys = arrayOf("Don't send", "Send")
+        val optionLabels = arrayOf(
+            getString(R.string.drawer_help_improve_dont_send),
+            getString(R.string.drawer_help_improve_send)
+        )
         activePopup?.dismiss()
         activePopup =
-            SetupDropdownPopup.show(this, binding.tvDrawerHelpImproveValue, options) { chosen ->
-                helpImproveFolder = chosen
-                binding.tvDrawerHelpImproveValue.text = helpImproveFolder
+            SetupDropdownPopup.show(this, binding.tvDrawerHelpImproveValue, optionLabels) { chosenDisplay ->
+                val idx = optionLabels.indexOf(chosenDisplay).coerceAtLeast(0)
+                val chosenKey = optionKeys[idx]
+                helpImproveFolder = chosenKey
+                binding.tvDrawerHelpImproveValue.text = chosenDisplay
                 getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                     .edit()
-                    .putString("key_drawer_help_improve_folder", helpImproveFolder)
+                    .putString("key_drawer_help_improve_folder", chosenKey)
                     .apply()
             }
     }
@@ -1059,10 +1105,17 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     }
 
     private fun showTransitionEffectDropdown() {
-        val labels =
-            arrayOf("None", "Simple", "Cube", "Card stack", "Tablet", "Revolving door", "Flip")
-        val values =
-            arrayOf("NONE", "SIMPLE", "CUBE", "CARD_STACK", "TABLET", "REVOLVING_DOOR", "FLIP")
+        val effects = listOf(
+            WorkspacePageTransformer.Effect.NONE,
+            WorkspacePageTransformer.Effect.SIMPLE,
+            WorkspacePageTransformer.Effect.CUBE,
+            WorkspacePageTransformer.Effect.CARD_STACK,
+            WorkspacePageTransformer.Effect.TABLET,
+            WorkspacePageTransformer.Effect.REVOLVING_DOOR,
+            WorkspacePageTransformer.Effect.FLIP
+        )
+        val labels = effects.map { it.getDisplayName(this) }.toTypedArray()
+        val values = effects.map { it.name }.toTypedArray()
         activePopup?.dismiss()
         activePopup =
             SetupDropdownPopup.show(this, binding.rowDrawerTransitionEffect, labels) { chosen ->
@@ -1077,22 +1130,19 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
     }
 
     private fun updateTransitionEffectSubtitle() {
-        val label = when (transitionEffect.uppercase()) {
-            "SIMPLE" -> "Simple"
-            "CUBE" -> "Cube"
-            "CARD_STACK" -> "Card stack"
-            "TABLET" -> "Tablet"
-            "REVOLVING_DOOR" -> "Revolving door"
-            "FLIP" -> "Flip"
-            else -> "Apply smooth effects when navigating between pages."
+        val effect = WorkspacePageTransformer.Effect.fromString(transitionEffect)
+        val label = if (effect == WorkspacePageTransformer.Effect.NONE) {
+            getString(R.string.drawer_transition_effect_desc)
+        } else {
+            effect.getDisplayName(this)
         }
         binding.tvDrawerTransitionEffectSubtitle.text = label
     }
 
     private fun animationLabel(value: String): String = when (value.uppercase()) {
-        "ZOOM" -> "Zoom"
-        "FADE" -> "Fade"
-        else -> "Slide up"
+        "ZOOM" -> getString(R.string.drawer_anim_zoom)
+        "FADE" -> getString(R.string.drawer_anim_fade)
+        else -> getString(R.string.drawer_anim_slide_up)
     }
 
     private fun updateDrawerGroupsSubtitle() {

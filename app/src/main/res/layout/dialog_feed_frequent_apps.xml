@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/poppins_medium"
             android:gravity="center"
-            android:text="Frequently used apps"
+            android:text="@string/drawer_frequent_apps"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Increase"
+                    android:contentDescription="@string/increase"
                     android:padding="6dp"
                     android:src="@drawable/ic_plus"
                     app:tint="#80FFFFFF" />
@@ -83,7 +83,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Decrease"
+                    android:contentDescription="@string/decrease"
                     android:padding="6dp"
                     android:src="@drawable/ic_minus"
                     app:tint="#80FFFFFF" />
@@ -103,7 +103,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Increase"
+                android:contentDescription="@string/increase"
                 android:padding="6dp"
                 android:src="@drawable/ic_plus"
                 app:tint="#80FFFFFF" />
@@ -124,7 +124,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Decrease"
+                android:contentDescription="@string/decrease"
                 android:padding="6dp"
                 android:src="@drawable/ic_minus"
                 app:tint="#80FFFFFF" />
@@ -146,7 +146,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Cancel"
+                android:text="@string/cancel"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
@@ -164,7 +164,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Ok"
+                android:text="@string/ok"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"

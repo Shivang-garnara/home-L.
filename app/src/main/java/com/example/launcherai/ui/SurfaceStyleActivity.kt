@@ -43,14 +43,14 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
 
     override fun initView(savedInstanceState: Bundle?) {
         surfaceId = SurfaceStyleConfig.SurfaceId.fromKey(intent.getStringExtra(EXTRA_SURFACE_KEY))
-        binding.tvTitle.text = surfaceId.title
+        binding.tvTitle.text = surfaceId.getTitle(this)
 
         binding.btnBack.setOnClickListener { finish() }
 
         binding.btnResetSurface.setOnClickListener {
             SurfaceStyleConfig.resetSurfaceStyle(this, surfaceId)
             refreshEditor()
-            Toast.makeText(this, "${surfaceId.title} style reset", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.style_reset_toast, surfaceId.getTitle(this)), Toast.LENGTH_SHORT).show()
         }
 
         binding.rowColorPickerHeader.setOnClickListener {
@@ -87,9 +87,9 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
                 Tab.ACCENT -> style.accentColor
             }
             val title = when (activeTab) {
-                Tab.SURFACE -> "${surfaceId.title} • Surface"
-                Tab.TEXT -> "${surfaceId.title} • Text"
-                Tab.ACCENT -> "${surfaceId.title} • Accent"
+                Tab.SURFACE -> "${surfaceId.getTitle(this)} • ${getString(R.string.surface)}"
+                Tab.TEXT -> "${surfaceId.getTitle(this)} • ${getString(R.string.text)}"
+                Tab.ACCENT -> "${surfaceId.getTitle(this)} • ${getString(R.string.color_tab_accent)}"
             }
             NovaColorPickerBottomSheet.newInstance(
                 title = title,

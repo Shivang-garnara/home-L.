@@ -48,18 +48,23 @@ object SurfaceStyleConfig {
     enum class SurfaceId(
         val key: String,
         val title: String,
+        @androidx.annotation.StringRes val stringResId: Int,
         val showTextBadge: Boolean = true,
         val searchBarMode: String? = null
     ) {
-        LAUNCHER_SETTINGS("launcher_settings", "Launcher Settings"),
-        HOME_SCREEN("home_screen", "Home screen", showTextBadge = false),
-        APP_DRAWER("app_drawer", "App drawer"),
-        FOLDERS("folders", "Folders"),
-        POPUP_MENU("popup_menu", "Popup menu"),
-        LAUNCHER_AI("launcher_ai", "Launcher AI"),
-        DESKTOP_SEARCH_BAR("desktop_search_bar", "Desktop search bar", searchBarMode = SearchBarConfig.MODE_DESKTOP),
-        DRAWER_SEARCH_BAR("drawer_search_bar", "Drawer search bar", searchBarMode = SearchBarConfig.MODE_DRAWER),
-        SETTINGS_SEARCH_BAR("settings_search_bar", "Settings search bar", searchBarMode = SearchBarConfig.MODE_NOVA_NOW);
+        LAUNCHER_SETTINGS("launcher_settings", "Launcher Settings", R.string.app_name),
+        HOME_SCREEN("home_screen", "Home screen", R.string.setup_home_screen, showTextBadge = false),
+        APP_DRAWER("app_drawer", "App drawer", R.string.setup_app_drawer),
+        FOLDERS("folders", "Folders", R.string.ls_my_folders),
+        POPUP_MENU("popup_menu", "Popup menu", R.string.popup_menu_title),
+        LAUNCHER_AI("launcher_ai", "Launcher AI", R.string.launcher_ai_now),
+        DESKTOP_SEARCH_BAR("desktop_search_bar", "Desktop search bar", R.string.desktop_search_bar, searchBarMode = SearchBarConfig.MODE_DESKTOP),
+        DRAWER_SEARCH_BAR("drawer_search_bar", "Drawer search bar", R.string.search_drawer_bar_title, searchBarMode = SearchBarConfig.MODE_DRAWER),
+        SETTINGS_SEARCH_BAR("settings_search_bar", "Settings search bar", R.string.search_nova_bar_screen_title, searchBarMode = SearchBarConfig.MODE_NOVA_NOW);
+
+        fun getTitle(context: Context): String {
+            return context.getString(stringResId)
+        }
 
         companion object {
             fun fromKey(key: String?): SurfaceId =

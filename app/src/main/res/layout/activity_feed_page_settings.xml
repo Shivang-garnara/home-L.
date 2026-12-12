@@ -36,7 +36,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/poppins_bold"
             android:includeFontPadding="false"
-            android:text="Feed Page"
+            android:text="@string/feed_page"
             android:textColor="@color/white"
             android:textSize="@dimen/_16ssp" />
     </LinearLayout>
@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="LauncherAI Now"
+                    android:text="@string/launcher_ai_now"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -83,7 +83,7 @@
                     android:layout_marginTop="@dimen/_3sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Access relevant content faster with a personalized space for apps, shortcuts, and smart cards."
+                    android:text="@string/feed_now_description"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -96,7 +96,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Settings"
+                android:text="@string/ls_tab_settings"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -127,7 +127,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Show before first page"
+                        android:text="@string/show_before_first_page"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -138,7 +138,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Display LauncherAI as an additional page to the left of your main home screen."
+                        android:text="@string/show_before_first_page_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -187,7 +187,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Color"
+                    android:text="@string/color"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -208,7 +208,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Layout"
+                android:text="@string/layout"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -239,7 +239,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Frequently used apps"
+                        android:text="@string/drawer_frequent_apps"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -250,7 +250,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Show frequently used apps at the top for faster access."
+                        android:text="@string/show_frequent_apps_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -313,7 +313,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Frequently used shortcuts"
+                            android:text="@string/drawer_frequent_shortcuts"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -324,7 +324,7 @@
                             android:layout_marginTop="@dimen/_2sdp"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Display frequently used shortcuts at the top for faster access."
+                            android:text="@string/show_frequent_shortcuts_desc"
                             android:textColor="@color/setup_text_secondary"
                             android:textSize="@dimen/_10ssp" />
                     </LinearLayout>
@@ -364,7 +364,7 @@
                             android:layout_weight="1"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Suggested shortcuts rows"
+                            android:text="@string/suggested_shortcuts_rows"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -374,7 +374,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="3 rows"
+                            android:text="@string/rows_3"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_12ssp" />
                     </LinearLayout>
@@ -447,7 +447,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Show keyboard"
+                        android:text="@string/drawer_show_keyboard"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -458,7 +458,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Immediately show the keyboard when LauncherAI is opened"
+                        android:text="@string/immediately_show_keyboard_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -496,7 +496,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Search bar"
+                    android:text="@string/setup_app_drawer_style"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -507,7 +507,7 @@
                     android:layout_marginTop="@dimen/_2sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Adjust the search bar style to match your preference."
+                    android:text="@string/adjust_search_bar_desc"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -520,7 +520,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Additional feed"
+                android:text="@string/additional_feed"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -549,7 +549,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Additional feed"
+                        android:text="@string/additional_feed"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -560,7 +560,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Access another feed by swiping past LauncherAI."
+                        android:text="@string/access_another_feed_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -578,7 +578,7 @@
                     android:includeFontPadding="false"
                     android:paddingHorizontal="@dimen/_10sdp"
                     android:paddingVertical="@dimen/_6sdp"
-                    android:text="Google"
+                    android:text="@string/google"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -603,7 +603,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Transition animation"
+                    android:text="@string/transition_animation"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -614,7 +614,7 @@
                     android:layout_marginTop="@dimen/_2sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Page"
+                    android:text="@string/page"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -638,7 +638,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Theme"
+                    android:text="@string/theme"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -655,7 +655,7 @@
                     android:includeFontPadding="false"
                     android:paddingHorizontal="@dimen/_10sdp"
                     android:paddingVertical="@dimen/_6sdp"
-                    android:text="Follow Launcher mode"
+                    android:text="@string/follow_launcher_mode"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
@@ -678,7 +678,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Install google now companion"
+                    android:text="@string/install_google_companion"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -689,7 +689,7 @@
                     android:layout_marginTop="@dimen/_2sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="App not installed"
+                    android:text="@string/app_not_installed"
                     android:textColor="@color/setup_text_secondary"
                     android:textSize="@dimen/_10ssp" />
             </LinearLayout>
@@ -702,7 +702,7 @@
                 android:layout_marginTop="@dimen/_16sdp"
                 android:fontFamily="@font/poppins_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Advanced"
+                android:text="@string/advanced"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_11ssp" />
 
@@ -733,7 +733,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Edge swipe"
+                        android:text="@string/edge_swipe"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -744,7 +744,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Access your feed by swiping in from the left edge of any home page."
+                        android:text="@string/edge_swipe_desc"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>

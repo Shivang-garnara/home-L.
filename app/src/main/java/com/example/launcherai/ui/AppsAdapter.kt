@@ -50,6 +50,8 @@ class AppsAdapter(
         notifyDataSetChanged()
     }
 
+    fun getApps(): List<AppInfo> = apps
+
     override fun getItemViewType(position: Int): Int {
         return if (displayMode == DisplayMode.LIST) 1 else 0
     }

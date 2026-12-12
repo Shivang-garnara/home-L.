@@ -131,7 +131,7 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
         binding.tvLabelSizeValue.text = "$labelSizePercent%"
         binding.sbLabelSize.progress = labelSizePercent
 
-        binding.tvFontValue.text = labelFont
+        binding.tvFontValue.text = getFontDisplayLabel(labelFont)
         binding.swShadowEnabled.isChecked = labelShadow
         binding.swSingleLineEnabled.isChecked = labelSingleLine
 
@@ -303,19 +303,19 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
 
     private fun updateScrollSectionUI() {
         binding.tvWallpaperScrollingValue.text = when (wallpaperScroll) {
-            "OFF" -> "Off"
-            "REVERSE" -> "Reverse"
-            else -> "On"
+            "OFF" -> getString(R.string.off)
+            "REVERSE" -> getString(R.string.reverse)
+            else -> getString(R.string.on)
         }
         binding.tvWidgetCornerRadiusValue.text = "${widgetCornerRadius}dp"
         binding.sbWidgetCornerRadius.progress = widgetCornerRadius
-        binding.tvTransitionEffectValue.text = WorkspacePageTransformer.Effect.fromString(transitionEffect).displayName
+        binding.tvTransitionEffectValue.text = WorkspacePageTransformer.Effect.fromString(transitionEffect).getDisplayName(this)
         binding.swInfiniteScroll.isChecked = infiniteScroll
 
         binding.tvPageIndicatorValue.text = when (pageIndicatorStyle) {
             "LINE" -> "────"
             "SCALE_DOTS" -> "• ● •"
-            "NONE" -> "Off"
+            "NONE" -> getString(R.string.off)
             else -> "• • •"
         }
         binding.viewPageIndicatorColorSwatch.backgroundTintList = android.content.res.ColorStateList.valueOf(pageIndicatorColor)
@@ -327,11 +327,16 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
         val dockEnabled = prefs.getBoolean("key_dock_enabled", true)
         val repository = (application as LauncherApplication).repository
         val dockIcons = repository.getDockCapacity()
-        val dockBg = prefs.getString("key_dock_bg_style", "Transparent") ?: "Transparent"
+        val rawDockBg = prefs.getString("key_dock_bg_style", "Transparent") ?: "Transparent"
+        val dockBg = when (rawDockBg.lowercase()) {
+            "transparent" -> getString(R.string.transparent)
+            "custom" -> getString(R.string.custom_color)
+            else -> rawDockBg
+        }
         binding.tvDockSubtitle.text = if (dockEnabled) {
-            "$dockIcons icons • $dockBg"
+            getString(R.string.dock_subtitle_format, dockIcons, dockBg)
         } else {
-            "Disabled"
+            getString(R.string.disabled)
         }
     }
 
@@ -340,10 +345,10 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
     }
 
     private fun stepToLabel(step: Int): String = when (step) {
-        1 -> "Small"
-        2 -> "Medium"
-        3 -> "Large"
-        else -> "None"
+        1 -> getString(R.string.size_small)
+        2 -> getString(R.string.size_medium)
+        3 -> getString(R.string.size_large)
+        else -> getString(R.string.none)
     }
 
     private fun updatePaddingSubtitle() {
@@ -602,12 +607,27 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
         binding.tvWidgetCornerRadiusValue.text = "${widgetCornerRadius}dp"
     }
 
+    private fun getFontDisplayLabel(key: String): String = when (key) {
+        "Medium" -> getString(R.string.font_medium)
+        "Condensed" -> getString(R.string.font_condensed)
+        "Light" -> getString(R.string.font_light)
+        else -> getString(R.string.font_normal)
+    }
+
     private fun showFontDialog() {
-        val fonts = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontKeys = arrayOf("Normal", "Medium", "Condensed", "Light")
+        val fontDisplayLabels = arrayOf(
+            getString(R.string.font_normal),
+            getString(R.string.font_medium),
+            getString(R.string.font_condensed),
+            getString(R.string.font_light)
+        )
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvFontValue, fonts) { chosen ->
-            labelFont = chosen
-            binding.tvFontValue.text = labelFont
+        activePopup = SetupDropdownPopup.show(this, binding.tvFontValue, fontDisplayLabels) { chosenDisplay ->
+            val index = fontDisplayLabels.indexOf(chosenDisplay)
+            val chosenKey = if (index >= 0) fontKeys[index] else "Normal"
+            labelFont = chosenKey
+            binding.tvFontValue.text = chosenDisplay
             val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             prefs.edit().putString("key_label_font", labelFont).apply()
             updatePreview()
@@ -723,13 +743,15 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
     }
 
     private fun showWallpaperScrollingDialog() {
-        val options = arrayOf("On", "Off", "Reverse")
+        val keys = arrayOf("ON", "OFF", "REVERSE")
+        val options = arrayOf(
+            getString(R.string.on),
+            getString(R.string.off),
+            getString(R.string.reverse)
+        )
         SetupDropdownPopup.show(this, binding.tvWallpaperScrollingValue, options) { selected ->
-            wallpaperScroll = when (selected) {
-                "Off" -> "OFF"
-                "Reverse" -> "REVERSE"
-                else -> "ON"
-            }
+            val idx = options.indexOf(selected).coerceAtLeast(0)
+            wallpaperScroll = keys[idx]
             val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             prefs.edit().putString("key_wallpaper_scroll", wallpaperScroll).apply()
             updateScrollSectionUI()
@@ -978,7 +1000,7 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
             }
 
             val label = TextView(this).apply {
-                text = effect.displayName
+                text = effect.getDisplayName(this@HomeScreenSettingsActivity)
                 textSize = 15f
                 typeface = poppinsMedium
                 setTextColor(resolved.textPrimary)
@@ -1052,7 +1074,7 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
             createView = { index, textColor ->
                 when (index) {
                     0 -> TextView(this).apply {
-                        text = "Off"
+                        text = getString(R.string.off)
                         setTextColor(textColor)
                         textSize = 15f
                         typeface = poppinsMedium
@@ -1107,16 +1129,7 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
         }
     }
 
-    private fun showPageIndicatorColorDialog() {
-        val dialog = LabelColorDialogFragment.newInstance()
-        dialog.setOnColorSavedListener { color ->
-            pageIndicatorColor = color
-            val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putInt("key_page_indicator_color", color).apply()
-            updateScrollSectionUI()
-        }
-        dialog.show(supportFragmentManager, LabelColorDialogFragment.TAG)
-    }
+
 
     private fun showSearchBarPlacementDialog() {
         val noneLabel = getString(R.string.hs_placement_none)

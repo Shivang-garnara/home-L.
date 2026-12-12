@@ -6,6 +6,8 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:layoutDirection">ltr</item>
+        <item name="android:textDirection">ltr</item>
     </style>
 
     <style name="Theme.LauncherAI" parent="Base.Theme.LauncherAI" />
@@ -18,6 +20,8 @@
         <item name="android:navigationBarColor">@color/nova_light_surface</item>
         <item name="colorPrimary">@color/nova_accent_orange</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="android:layoutDirection">ltr</item>
+        <item name="android:textDirection">ltr</item>
     </style>
 
     <!-- Nova Dark Theme (Setup Wizard) -->
@@ -28,5 +32,7 @@
         <item name="android:navigationBarColor">@color/nova_setup_bg_bottom</item>
         <item name="colorPrimary">@color/nova_accent_orange</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="android:layoutDirection">ltr</item>
+        <item name="android:textDirection">ltr</item>
     </style>
 </resources>

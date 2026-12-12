@@ -58,6 +58,9 @@
     <string name="reward_ad_all" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
 
 
+    <string name="feedback_email" translatable="false">support@launcherai.app</string>
+
+
     <string name="search_hint">Search apps &amp; web…</string>
     <string name="desktop_shortcuts">Favorites</string>
     <string name="app_drawer_title">All Applications</string>
@@ -311,6 +314,7 @@
     <string name="drawer_help_improve_folder">Help improve folder</string>
     <string name="drawer_help_improve_folder_desc">Share app categorization data to make the product better.</string>
     <string name="drawer_help_improve_dont_send">Don\'t send</string>
+    <string name="drawer_help_improve_send">Send</string>
     <string name="drawer_open_app_drawer">Open app drawer</string>
     <string name="drawer_open_mode_swipe">Swipe</string>
     <string name="drawer_pull_to_search">Pull to search</string>
@@ -642,5 +646,266 @@
     <string name="accessibility">Accessibility</string>
     <string name="always_show_long_press_menu_option">Always show Long-press menu option</string>
     <string name="expose_long_press_menu_input_even_on_devices_without_hardware_menu_key">Expose long-press menu input even on devices without hardware menu key</string>
-    <string name="feedback_email" translatable="false">support@launcherai.app</string>
+
+    <!-- Additional missing UI strings -->
+    <string name="choose_action">Choose action</string>
+    <string name="search_actions_or_apps_hint">Search actions or apps…</string>
+    <string name="no_matching_items">No matching items</string>
+    <string name="activities">Activities</string>
+    <string name="apps">Apps</string>
+    <string name="shortcuts">Shortcuts</string>
+    <string name="shortcut_no_action_toast">Shortcut did not return an action</string>
+    <string name="cannot_configure_shortcut_toast">Cannot configure shortcut: %1$s</string>
+
+    <string name="server_data_sources_title">Server Data Sources (REA)</string>
+    <string name="decompiled_endpoints_count">10 Decompiled Endpoints Traced</string>
+    <string name="official_nova_data_flow">Official Nova Launcher &amp; Instabridge Data Flow</string>
+    <string name="discovered_via_rea">Discovered via reverse engineering with REA: telemetry ingestion, remote configuration, and endpoints.</string>
+    <string name="copied_endpoint_url_toast">Copied endpoint URL to clipboard</string>
+
+    <string name="feed_page">Feed page</string>
+    <string name="launcher_ai_now">LauncherAI Now</string>
+    <string name="feed_now_description">Access relevant content faster with a personalized space for apps, shortcuts, and smart category suggestions.</string>
+    <string name="show_before_first_page">Show before first page</string>
+    <string name="show_before_first_page_desc">Display LauncherAI as an additional page to the left of your main home screen.</string>
+    <string name="color">Color</string>
+    <string name="layout">Layout</string>
+    <string name="show_frequent_apps_desc">Show frequently used apps at the top for faster access.</string>
+    <string name="show_frequent_shortcuts_desc">Display frequently used shortcuts at the top for faster access.</string>
+    <string name="suggested_shortcuts_rows">Suggested shortcuts rows</string>
+    <string name="rows_3">3 rows</string>
+    <string name="immediately_show_keyboard_desc">Immediately show the keyboard when LauncherAI is opened.</string>
+    <string name="adjust_search_bar_desc">Adjust the search bar style to match your preference.</string>
+    <string name="additional_feed">Additional feed</string>
+    <string name="access_another_feed_desc">Access another feed by swiping past LauncherAI.</string>
+    <string name="google">Google</string>
+    <string name="transition_animation">Transition animation</string>
+    <string name="page">Page</string>
+    <string name="theme">Theme</string>
+    <string name="follow_launcher_mode">Follow Launcher mode</string>
+    <string name="install_google_companion">Install Google Now Companion</string>
+    <string name="app_not_installed">App not installed</string>
+    <string name="advanced">Advanced</string>
+    <string name="edge_swipe">Edge swipe</string>
+    <string name="edge_swipe_desc">Access your feed by swiping in from the left edge of any home page.</string>
+    <string name="google_feed_unavailable_toast">Google Feed unavailable</string>
+    <string name="google_lens_unavailable_toast">Google Lens unavailable</string>
+    <string name="google_discover_unavailable_toast">Google Discover unavailable</string>
+    <string name="voice_search_unavailable_toast">Voice search unavailable</string>
+
+    <string name="long_press_menu">Long-press Menu</string>
+    <string name="none">None</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="infinite_scroll_disabled_swipe_msg">Swipe left and Swipe right are disabled because Infinite scroll is enabled in Home Screen settings.</string>
+
+    <string name="palette">Palette</string>
+    <string name="system">System</string>
+    <string name="mode">Mode</string>
+    <string name="follow_system">Follow system</string>
+    <string name="location_enhancement">Location enhancement</string>
+    <string name="location_enhancement_desc">Get precise sunrise and sunset times based on your location.</string>
+    <string name="schedule">Schedule</string>
+    <string name="day_schedule_time">Day:  6:00 AM</string>
+    <string name="night_schedule_time">Night:  10:00 PM</string>
+    <string name="feature_title">Feature Title</string>
+    <string name="not_available_yet">Not available yet</string>
+    <string name="back_to_settings">Back to Settings</string>
+
+    <string name="folder">Folder</string>
+    <string name="no_frequent_apps">No Frequent Apps</string>
+    <string name="no_matching_apps_found">No matching applications found</string>
+    <string name="added_toast">Added %1$s</string>
+    <string name="unable_to_launch_toast">Unable to launch %1$s</string>
+    <string name="action_unavailable_toast">Action unavailable: %1$s</string>
+    <string name="cannot_create_shortcut_toast">Cannot create shortcut</string>
+    <string name="home_screen_locked_toast">Home screen layout is locked</string>
+    <string name="removed_widget_toast">Removed widget from home screen</string>
+    <string name="failed_launch_widget_config_toast">Failed to launch widget configuration</string>
+    <string name="all_apps_already_added_toast">All apps already added</string>
+    <string name="restored_toast">Restored %1$s</string>
+    <string name="saved_toast">Saved %1$s</string>
+    <string name="new_drawer_folder">New drawer folder</string>
+    <string name="manage_drawer_groups">Manage drawer groups</string>
+    <string name="drawer_folder_created_toast">Drawer folder created</string>
+    <string name="create_folder">Create Folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="add_to_home_screen">Add to home screen</string>
+    <string name="app_info">App info</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="edit">Edit</string>
+    <string name="remove">Remove</string>
+    <string name="desktop">Desktop</string>
+    <string name="my_folders">My Folders</string>
+
+    <string name="desktop_search_bar">Desktop Search Bar</string>
+    <string name="placement">Placement</string>
+    <string name="accent">Accent</string>
+    <string name="wireframe">Wireframe</string>
+    <string name="widget_corner_radius">Widget corner radius</string>
+    <string name="logo">Logo</string>
+    <string name="monochrome">Monochrome</string>
+    <string name="additional_actions">Additional Actions</string>
+    <string name="search_interface">Search interface</string>
+    <string name="launcher_ai_search">LauncherAI Search</string>
+    <string name="search_interface_desc">Choose how your search window looks and works.</string>
+    <string name="use_google_app_directly">Directly use Google App</string>
+    <string name="use_google_app_directly_desc">Use the Google App for searching. Search window customization won\'t be available, but results will open directly in Google.</string>
+    <string name="reset">Reset</string>
+    <string name="color_picker">Color picker</string>
+    <string name="text_color">Text color</string>
+    <string name="text_color_contrast_warning">These colors may change to maintain visibility across different background colors</string>
+    <string name="minimum_contrast">Minimum contrast</string>
+    <string name="system_palette">System palette</string>
+    <string name="fixed_colors">Fixed colors</string>
+    <string name="custom_color">Custom color</string>
+    <string name="surface">Surface</string>
+    <string name="text">Text</string>
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
+    <string name="disabled">Disabled</string>
+    <string name="transparent">Transparent</string>
+    <string name="dock_subtitle_format">%1$d icons • %2$s</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_light">Light</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="reverse">Reverse</string>
+
+    <string name="date_format_title">Date format</string>
+    <string name="date_format_long">January 31</string>
+    <string name="date_format_medium">Jan 31</string>
+    <string name="date_format_short">1/31</string>
+
+    <!-- Rate Us Dialog -->
+    <string name="rate_us_exclamation">Rate Us!</string>
+    <string name="enjoying_our_app">Enjoying Our App?</string>
+    <string name="rate_us_desc">Enjoying the app? Leave us a rating and help us make it even better!</string>
+    <string name="rate_us_now">Rate Us Now</string>
+
+    <!-- Feed Transition Animation Dialog -->
+    <string name="overlay">Overlay</string>
+    <string name="transition_anim_page_desc">Use a smooth page-snapping effect inspired by Pixel Launcher.</string>
+    <string name="transition_anim_overlay_desc">Use an overlay transition for smoother scrolling on slower devices.</string>
+
+    <!-- Nova Actions -->
+    <string name="nova_action_default_screen">Default page</string>
+    <string name="nova_action_goto_screen">Jump to page</string>
+    <string name="nova_action_expand_status_bar">Expand notifications</string>
+    <string name="nova_action_expand_status_settings">Expand quick settings</string>
+    <string name="nova_action_toggle_status_bar">Toggle notification bar</string>
+    <string name="nova_action_toggle_dock">Toggle dock</string>
+    <string name="nova_action_show_previews">Desktop previews</string>
+    <string name="nova_action_recent_apps">Recent apps</string>
+    <string name="nova_action_app_search">Nova Search</string>
+    <string name="nova_action_text_search">Search</string>
+    <string name="nova_action_voice_search">Voice search</string>
+    <string name="nova_action_assist">Assistant</string>
+    <string name="nova_action_google_lens">Google Lens</string>
+    <string name="nova_action_google_now">Google Discover</string>
+    <string name="nova_action_settings">Nova Settings</string>
+    <string name="nova_action_screen_off">Screen lock</string>
+    <string name="nova_action_first_item_in_folder">First item in folder</string>
+    <string name="nova_action_open_folder">Open folder</string>
+
+    <!-- Gestures & Hardware Buttons -->
+    <string name="gesture_home_button">Home button</string>
+    <string name="gesture_long_press_menu">Long-press Menu</string>
+    <string name="gesture_swipe_up">Swipe up</string>
+    <string name="gesture_swipe_down">Swipe down</string>
+    <string name="gesture_swipe_left">Swipe left</string>
+    <string name="gesture_swipe_right">Swipe right</string>
+    <string name="gesture_double_tap">Double tap</string>
+    <string name="gesture_double_tap_swipe_up">Double tap + swipe up</string>
+    <string name="gesture_double_tap_swipe_down">Double tap + swipe down</string>
+    <string name="gesture_pinch_in">Pinch in</string>
+    <string name="gesture_pinch_out">Pinch out</string>
+    <string name="gesture_two_finger_swipe_up">Two finger swipe up</string>
+    <string name="gesture_two_finger_swipe_down">Two finger swipe down</string>
+    <string name="gesture_rotate_cw">Two finger rotation (clockwise)</string>
+    <string name="gesture_rotate_ccw">Two finger rotation (counterclockwise)</string>
+
+    <!-- Screen Lock Methods -->
+    <string name="screen_lock_auto_title">Automatic</string>
+    <string name="screen_lock_auto_summary">Uses Accessibility on Android 9+ or Device Admin if enabled</string>
+    <string name="screen_lock_accessibility_title">Accessibility</string>
+    <string name="screen_lock_accessibility_summary">Uses Accessibility service to lock without breaking fingerprint/biometric unlock (Android 9+)</string>
+    <string name="screen_lock_device_admin_title">Device Admin</string>
+    <string name="screen_lock_device_admin_summary">Uses Device Admin force-lock API (may require PIN after lock on some devices)</string>
+    <string name="screen_lock_timeout_title">Timeout</string>
+    <string name="screen_lock_timeout_summary">Turns screen timeout to minimum and dims screen until display sleeps</string>
+
+    <!-- Transition Effects -->
+    <string name="effect_none">None</string>
+    <string name="effect_simple">Simple</string>
+    <string name="effect_cube">Cube</string>
+    <string name="effect_card_stack">Card stack</string>
+    <string name="effect_accordion">Accordion</string>
+    <string name="effect_flip">Flip</string>
+    <string name="effect_flip_vertical">Flip vertical</string>
+    <string name="effect_glass">Glass</string>
+    <string name="effect_in_and_out">In and out</string>
+    <string name="effect_revolving_door">Revolving door</string>
+    <string name="effect_tablet">Tablet</string>
+    <string name="effect_throw">Throw</string>
+    <string name="effect_wipe">Wipe</string>
+    <string name="effect_zoom_fade">Zoom fade</string>
+    <string name="apply">Apply</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="invalid_hex_color_toast">Invalid Hex Color</string>
+    <string name="choose_color">Choose Color</string>
+    <string name="app_drawer_grid">App drawer grid</string>
+    <string name="columns">Columns</string>
+    <string name="rows">Rows</string>
+    <string name="hide_applications">Hide Applications</string>
+    <string name="home_screen_options">Home Screen Options</string>
+    <string name="wallpapers">Wallpapers</string>
+    <string name="widgets">Widgets</string>
+    <string name="choose_desktop_icon_label_color">Choose desktop icon label color</string>
+    <string name="set">Set</string>
+    <string name="try_again">Try Again</string>
+    <string name="oops_try_again">Oops! Try Again</string>
+    <string name="something_went_wrong_msg">Something went wrong. Please try again in a moment.</string>
+
+    <string name="widgets_cannot_be_in_dock_toast">Widgets cannot be placed in the dock</string>
+    <string name="app_drawer_button_cannot_be_replaced_toast">App Drawer button cannot be replaced</string>
+    <string name="added_to_dock_folder_toast">Added to dock folder</string>
+    <string name="added_to_dock_toast">Added %1$s to dock</string>
+    <string name="positioned_in_dock_toast">Positioned in dock</string>
+    <string name="no_space_on_page_toast">No space on page</string>
+    <string name="no_space_on_page_for_toast">No space on page for %1$s</string>
+    <string name="added_to_folder_toast">Added to folder</string>
+    <string name="added_to_workspace_toast">Added %1$s to workspace</string>
+    <string name="cannot_place_space_occupied_toast">Cannot place here: space occupied</string>
+    <string name="cancelled_adding_toast">Cancelled adding %1$s</string>
+    <string name="removed_from_launcher_toast">Removed %1$s from launcher</string>
+    <string name="folder_created_in_dock_toast">Folder created in dock</string>
+    <string name="named_folder_created_in_dock_toast">\"%1$s\" folder created in dock</string>
+    <string name="folder_created_toast">Folder created</string>
+    <string name="named_folder_created_toast">\"%1$s\" folder created</string>
+    <string name="device_admin_enabled_toast">LauncherAI Screen Lock Device Admin enabled</string>
+    <string name="accessibility_requires_android_9_toast">Accessibility Screen Lock requires Android 9+</string>
+    <string name="unable_open_device_admin_toast">Unable to open Device Admin prompt</string>
+    <string name="select_launcher_ai_toast">Select LauncherAI</string>
+    <string name="unable_open_accessibility_settings_toast">Unable to open Accessibility settings</string>
+
+    <string name="default_home_page_updated_toast">Default home page updated</string>
+    <string name="cannot_delete_only_page_toast">Cannot delete the only page</string>
+    <string name="page_removed_toast">Page removed</string>
+    <string name="new_page_added_toast">New page added</string>
+    <string name="icon_style_updated_toast">Icon style updated</string>
+    <string name="touch_and_hold_move_widget_toast">Touch &amp; hold to move a widget.</string>
+    <string name="contacts_permission_denied_toast">Contacts permission denied</string>
+    <string name="style_reset_toast">%1$s style reset</string>
+    <string name="set_as_default_launcher">Set as Default Launcher?</string>
+    <string name="launcherai_search">LauncherAI Search</string>
+    <string name="choose_how_your_search_window_looks_and_works">Choose how your search window looks and works.</string>
+    <string name="directly_use_google_app">Directly use Google App</string>
+    <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">Use the Google App for searching. Search window customization won\'t be available, but app drawer search will still work.</string>
+    <string name="hex">Hex</string>
 </resources>

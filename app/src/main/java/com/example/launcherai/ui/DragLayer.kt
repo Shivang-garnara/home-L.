@@ -36,6 +36,7 @@ class DragLayer @JvmOverloads constructor(
     private var touchStartX = 0f
     private var touchStartY = 0f
     private var isDraggingDrawer = false
+    private var wasDrawerAtTopAtDown = false
     private var initialDrawerTransY = 0f
     private var velocityTracker: VelocityTracker? = null
 
@@ -89,6 +90,7 @@ class DragLayer @JvmOverloads constructor(
                 isDraggingDrawer = false
                 initialDrawerTransY = if (isAppDrawerOpen()) 0f else height
                 touchStartedOutsideGestureInsets = isInsideSafeGestureArea(ev)
+                wasDrawerAtTopAtDown = isDrawerAtTop()
                 setItemSwipeSuppression(0)
             }
             MotionEvent.ACTION_MOVE -> {
@@ -118,7 +120,7 @@ class DragLayer @JvmOverloads constructor(
                             cancelEvent.action = MotionEvent.ACTION_CANCEL
                             super.dispatchTouchEvent(cancelEvent)
                             cancelEvent.recycle()
-                        } else if (drawerOpen && dy > 18 * density && isDrawerAtTop()) {
+                        } else if (drawerOpen && dy > 24 * density && wasDrawerAtTopAtDown && isDrawerAtTop()) {
                             // Start dragging DOWN from open drawer to close drawer
                             isDraggingDrawer = true
                             initialDrawerTransY = 0f

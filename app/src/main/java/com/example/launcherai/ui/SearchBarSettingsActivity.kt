@@ -79,9 +79,9 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             finish() }
 
         binding.tvBarTitle.text = when (mode) {
-            SearchBarConfig.MODE_DRAWER -> "Drawer Search Bar"
+            SearchBarConfig.MODE_DRAWER -> getString(R.string.search_drawer_bar_title)
             SearchBarConfig.MODE_NOVA_NOW -> getString(R.string.search_nova_bar_screen_title)
-            else -> "Desktop Search Bar"
+            else -> getString(R.string.desktop_search_bar)
         }
 
         loadBanner()
@@ -301,11 +301,11 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             binding.btnPlacementDropdown.setOnClickListener {
                 if (mode == SearchBarConfig.MODE_DESKTOP) {
                     val labels = arrayOf(
-                        "None",
-                        "Widget",
-                        "Dock (Above icons)",
-                        "Dock (Below icons)",
-                        "Persistent"
+                        getString(R.string.hs_placement_none),
+                        getString(R.string.hs_placement_widget),
+                        getString(R.string.setup_placement_dock_above),
+                        getString(R.string.setup_placement_dock_below),
+                        getString(R.string.hs_placement_persistent)
                     )
                     val values = arrayOf("NONE", "WIDGET", "DOCK_ABOVE", "DOCK_BELOW", "PERSISTENT")
                     SetupDropdownPopup.show(this, binding.btnPlacementDropdown, labels) { chosen ->
@@ -315,9 +315,15 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
                         refreshPlacementLabel()
                     }
                 } else {
-                    val labels = arrayOf("None", "Top", "Bottom")
+                    val labels = arrayOf(
+                        getString(R.string.hs_placement_none),
+                        getString(R.string.setup_placement_top),
+                        getString(R.string.setup_placement_bottom)
+                    )
+                    val values = arrayOf("None", "Top", "Bottom")
                     SetupDropdownPopup.show(this, binding.btnPlacementDropdown, labels) { chosen ->
-                        config = config.copy(placement = chosen)
+                        val idx = labels.indexOf(chosen).coerceAtLeast(0)
+                        config = config.copy(placement = values[idx])
                         saveConfig()
                         refreshPlacementLabel()
                     }
@@ -926,13 +932,24 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     }
 
     private fun showDateGearDialog() {
-        val options = arrayOf("January 31", "Jan 31", "1/31")
+        val optionKeys = arrayOf("January 31", "Jan 31", "1/31")
+        val options = arrayOf(
+            getString(R.string.date_format_long),
+            getString(R.string.date_format_medium),
+            getString(R.string.date_format_short)
+        )
+        val currentLabel = when (config.dateFormat) {
+            "Jan 31" -> getString(R.string.date_format_medium)
+            "1/31" -> getString(R.string.date_format_short)
+            else -> getString(R.string.date_format_long)
+        }
         showSingleChoiceGearDialog(
-            title = "Date format",
+            title = getString(R.string.date_format_title),
             options = options,
-            current = config.dateFormat
+            current = currentLabel
         ) { chosen ->
-            config = config.copy(dateFormat = chosen)
+            val idx = options.indexOf(chosen).coerceAtLeast(0)
+            config = config.copy(dateFormat = optionKeys[idx])
             saveConfig()
         }
     }
@@ -1114,17 +1131,22 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     }
 
     private fun refreshPlacementLabel() {
-        val map = mapOf(
-            "NONE" to "None",
-            "WIDGET" to "Widget",
-            "DOCK_ABOVE" to "Dock (Above icons)",
-            "DOCK_BELOW" to "Dock (Below icons)",
-            "PERSISTENT" to "Persistent"
-        )
         binding.tvPlacementValue.text = if (mode == SearchBarConfig.MODE_DESKTOP) {
-            map[config.placement] ?: "Dock (Below icons)"
+            when (config.placement) {
+                "NONE" -> getString(R.string.hs_placement_none)
+                "WIDGET" -> getString(R.string.hs_placement_widget)
+                "DOCK_ABOVE" -> getString(R.string.setup_placement_dock_above)
+                "DOCK_BELOW" -> getString(R.string.setup_placement_dock_below)
+                "PERSISTENT" -> getString(R.string.hs_placement_persistent)
+                else -> getString(R.string.setup_placement_dock_below)
+            }
         } else {
-            config.placement
+            when (config.placement) {
+                "Top" -> getString(R.string.setup_placement_top)
+                "Bottom" -> getString(R.string.setup_placement_bottom)
+                "Hidden", "None" -> getString(R.string.setup_placement_hidden)
+                else -> config.placement
+            }
         }
     }
 

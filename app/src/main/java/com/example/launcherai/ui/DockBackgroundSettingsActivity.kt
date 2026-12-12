@@ -75,13 +75,13 @@ class DockBackgroundSettingsActivity : BaseActivity<ActivityDockBackgroundSettin
     }
 
     private fun updateCornerLabels() {
-        binding.tvTopLeftShape.text = config.topLeft.shape.label
+        binding.tvTopLeftShape.text = config.topLeft.shape.getLabel(this)
         binding.tvTopLeftPercent.text = "${config.topLeft.radiusPercent}%"
-        binding.tvTopRightShape.text = config.topRight.shape.label
+        binding.tvTopRightShape.text = config.topRight.shape.getLabel(this)
         binding.tvTopRightPercent.text = "${config.topRight.radiusPercent}%"
-        binding.tvBottomLeftShape.text = config.bottomLeft.shape.label
+        binding.tvBottomLeftShape.text = config.bottomLeft.shape.getLabel(this)
         binding.tvBottomLeftPercent.text = "${config.bottomLeft.radiusPercent}%"
-        binding.tvBottomRightShape.text = config.bottomRight.shape.label
+        binding.tvBottomRightShape.text = config.bottomRight.shape.getLabel(this)
         binding.tvBottomRightPercent.text = "${config.bottomRight.radiusPercent}%"
     }
 
@@ -152,10 +152,10 @@ class DockBackgroundSettingsActivity : BaseActivity<ActivityDockBackgroundSettin
     ) {
         shapeButton.setOnClickListener {
             val shapes = DockCornerShape.entries.toTypedArray()
-            val labels = shapes.map { it.label }.toTypedArray()
+            val labels = shapes.map { it.getLabel(this) }.toTypedArray()
             activePopup?.dismiss()
             activePopup = SetupDropdownPopup.show(this, shapeButton, labels) { chosen ->
-                val selected = shapes.firstOrNull { it.label == chosen } ?: return@show
+                val selected = shapes.firstOrNull { it.getLabel(this) == chosen } ?: return@show
                 setter(getter().copy(shape = selected))
                 updateCornerLabels()
                 saveAndRefreshPreview()

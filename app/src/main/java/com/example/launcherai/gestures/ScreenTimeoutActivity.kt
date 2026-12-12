@@ -14,6 +14,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
+import android.content.pm.ActivityInfo
+
 /**
  * Fallback Screen Lock Timeout strategy (matching Nova TimeOutActivity):
  * Briefly dims/blacks out screen and minimizes screen-off timeout so device sleeps cleanly
@@ -26,6 +28,7 @@ class ScreenTimeoutActivity : AppCompatActivity() {
     private var hasChangedTimeout = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         super.onCreate(savedInstanceState)
 
         if (!Settings.System.canWrite(this)) {

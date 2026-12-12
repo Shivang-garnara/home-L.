@@ -177,7 +177,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     android:background="@null"
-                    android:hint="Search apps"
+                    android:hint="@string/search_apps_hint"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:lines="1"
@@ -235,7 +235,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:fontFamily="sans-serif-medium"
-                        android:text="LauncherAI Settings"
+                        android:text="@string/ls_tab_settings"
                         android:textColor="@color/nova_text_brown_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -265,7 +265,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Folder"
+                        android:text="@string/folder"
                         android:textColor="@color/nova_text_brown_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -295,7 +295,7 @@
                 android:id="@+id/tvFrequentAppsEmpty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="No Frequent Apps"
+                android:text="@string/no_frequent_apps"
                 android:textColor="@color/nova_text_brown_secondary"
                 android:textSize="14sp"
                 android:visibility="gone"
@@ -355,7 +355,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="No matching applications found"
+                android:text="@string/no_matching_apps_found"
                 android:textColor="@color/nova_text_brown_secondary"
                 android:textSize="14sp"
                 android:visibility="gone" />

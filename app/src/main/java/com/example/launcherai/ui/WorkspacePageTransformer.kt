@@ -1,8 +1,11 @@
 package com.example.launcherai.ui
 
+import android.content.Context
 import android.graphics.Rect
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.viewpager2.widget.ViewPager2
+import com.example.launcherai.R
 import kotlin.math.abs
 
 /**
@@ -14,21 +17,25 @@ class WorkspacePageTransformer(
     var effect: Effect = Effect.SIMPLE
 ) : ViewPager2.PageTransformer {
 
-    enum class Effect(val displayName: String) {
-        NONE("None"),
-        SIMPLE("Simple"),
-        CUBE("Cube"),
-        CARD_STACK("Card stack"),
-        ACCORDION("Accordion"),
-        FLIP("Flip"),
-        FLIP_VERTICAL("Flip vertical"),
-        GLASS("Glass"),
-        IN_AND_OUT("In and out"),
-        REVOLVING_DOOR("Revolving door"),
-        TABLET("Tablet"),
-        THROW("Throw"),
-        WIPE("Wipe"),
-        ZOOM_FADE("Zoom fade");
+    enum class Effect(val displayName: String, @StringRes val stringResId: Int) {
+        NONE("None", R.string.effect_none),
+        SIMPLE("Simple", R.string.effect_simple),
+        CUBE("Cube", R.string.effect_cube),
+        CARD_STACK("Card stack", R.string.effect_card_stack),
+        ACCORDION("Accordion", R.string.effect_accordion),
+        FLIP("Flip", R.string.effect_flip),
+        FLIP_VERTICAL("Flip vertical", R.string.effect_flip_vertical),
+        GLASS("Glass", R.string.effect_glass),
+        IN_AND_OUT("In and out", R.string.effect_in_and_out),
+        REVOLVING_DOOR("Revolving door", R.string.effect_revolving_door),
+        TABLET("Tablet", R.string.effect_tablet),
+        THROW("Throw", R.string.effect_throw),
+        WIPE("Wipe", R.string.effect_wipe),
+        ZOOM_FADE("Zoom fade", R.string.effect_zoom_fade);
+
+        fun getDisplayName(context: Context): String {
+            return context.getString(stringResId)
+        }
 
         companion object {
             fun fromString(name: String?): Effect {

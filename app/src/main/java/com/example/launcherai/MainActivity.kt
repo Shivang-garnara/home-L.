@@ -104,6 +104,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         return ActivityMainBinding.inflate(inflater)
     }
 
+    override fun shouldLockPortrait(): Boolean = false
+
     override fun isLightThemeSystemBars(): Boolean = false
 
     private val viewModel: WorkspaceViewModel by viewModels {
@@ -267,6 +269,61 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             }
         }
 
+    private val voiceSearchLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val matches =
+                    result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+                if (!matches.isNullOrEmpty()) {
+                    val query = matches[0]
+                    val isDrawerOpen = ::layoutAppDrawerOverlay.isInitialized &&
+                            layoutAppDrawerOverlay.visibility == View.VISIBLE
+                    if (isDrawerOpen) {
+                        etDrawerSearch.setText(query)
+                        etDrawerSearch.setSelection(query.length)
+                    } else {
+                        openAppDrawer(slowAnimation = false)
+                        if (::etDrawerSearch.isInitialized) {
+                            etDrawerSearch.post {
+                                etDrawerSearch.setText(query)
+                                etDrawerSearch.setSelection(query.length)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+    private fun launchVoiceSearch() {
+        val voiceIntent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(
+                android.speech.RecognizerIntent.EXTRA_PROMPT,
+                getString(R.string.search_apps_hint)
+            )
+        }
+        try {
+            voiceSearchLauncher.launch(voiceIntent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH))
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.voice_search_unavailable_toast),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
     override fun initView(savedInstanceState: Bundle?) {
         if (checkFirstRunWizard()) return
 
@@ -392,7 +449,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             intentUri = intentUri
         )
         viewModel.addWorkspaceItem(item)
-        Toast.makeText(this, "Added $name", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.added_toast, name), Toast.LENGTH_SHORT).show()
     }
 
     private fun addShortcutFromNamedAction(action: NamedAction) {
@@ -442,7 +499,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             intentUri = intentUri
         )
         viewModel.addWorkspaceItem(item)
-        Toast.makeText(this, "Added $title", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.added_toast, title), Toast.LENGTH_SHORT).show()
     }
 
     private fun handleHomeButtonPressed() {
@@ -779,11 +836,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 }
 
                 SearchBarConfig.ACTION_VOICE_SEARCH -> {
-                    try {
-                        startActivity(Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH))
-                    } catch (_: Exception) {
-                        startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
-                    }
+                    launchVoiceSearch()
                 }
 
                 SearchBarConfig.ACTION_ASSISTANT -> {
@@ -824,7 +877,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 }
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Unable to launch $action", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.unable_to_launch_toast, action), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1247,11 +1300,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     try {
                         startActivity(launchIntent)
                     } catch (_: Exception) {
-                        Toast.makeText(this, "Unable to launch ${action.label}", Toast.LENGTH_SHORT)
+                        Toast.makeText(this, getString(R.string.unable_to_launch_toast, action.label), Toast.LENGTH_SHORT)
                             .show()
                     }
                 } else {
-                    Toast.makeText(this, "Action unavailable: ${action.label}", Toast.LENGTH_SHORT)
+                    Toast.makeText(this, getString(R.string.action_unavailable_toast, action.label), Toast.LENGTH_SHORT)
                         .show()
                 }
             }
@@ -1301,7 +1354,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 if (!NovaAccessibilityService.openRecentApps()) {
                     Toast.makeText(
                         this,
-                        "Enable LauncherAI Accessibility service to open Recent apps",
+                        getString(R.string.accessibility_service_description),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -1325,15 +1378,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             }
 
             NovaAction.VOICE_SEARCH -> {
-                try {
-                    startActivity(Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH))
-                } catch (_: Exception) {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VOICE_COMMAND))
-                    } catch (_: Exception) {
-                        Toast.makeText(this, "Voice search unavailable", Toast.LENGTH_SHORT).show()
-                    }
-                }
+                launchVoiceSearch()
             }
 
             NovaAction.ASSIST -> {
@@ -1353,7 +1398,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 try {
                     startActivity(lens)
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Google Lens unavailable", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.google_lens_unavailable_toast), Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -1363,7 +1408,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 try {
                     startActivity(googleApp ?: Intent(Intent.ACTION_WEB_SEARCH))
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Google Discover unavailable", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.google_discover_unavailable_toast), Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -1561,6 +1606,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         // App Drawer Grid (5 columns - Ref 11)
         rvDrawerApps.layoutManager = GridLayoutManager(this, 5)
         drawerAdapter = AppsAdapter(apps = emptyList(), onAppClick = { app, view ->
+            hideDrawerKeyboard()
             if (app.isFolder && app.folderId != null) {
                 openDrawerFolderById(app.folderId)
             } else {
@@ -1572,6 +1618,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 }
             }
         }, onAppLongClick = { view, app, touchX, touchY ->
+            hideDrawerKeyboard()
             if (app.isFolder && app.folderId != null) {
                 showDrawerFolderPopupMenu(view, app)
                 true
@@ -1601,6 +1648,20 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         })
         rvDrawerApps.adapter = drawerAdapter
 
+        rvDrawerApps.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    hideDrawerKeyboard()
+                }
+            }
+        })
+
+        findViewById<androidx.core.widget.NestedScrollView>(R.id.nsvDrawerApps)?.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+            if (kotlin.math.abs(scrollY - oldScrollY) > 8) {
+                hideDrawerKeyboard()
+            }
+        }
+
         // Frequently Used Apps Row (Nova drawer_predictive_apps)
         rvFrequentApps = findViewById(R.id.rvFrequentApps)
         tvFrequentAppsEmpty = findViewById(R.id.tvFrequentAppsEmpty)
@@ -1609,6 +1670,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             initialDrawerPrefs.getInt("key_drawer_grid_cols", 5).coerceAtLeast(1)
         rvFrequentApps.layoutManager = GridLayoutManager(this, initialDrawerCols)
         frequentAppsAdapter = AppsAdapter(apps = emptyList(), onAppClick = { app, view ->
+            hideDrawerKeyboard()
             AppManager.launchApp(this, app, view)
             val p = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             val autoClose = p.getBoolean("key_drawer_autoclose", true)
@@ -1616,6 +1678,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 closeAppDrawer()
             }
         }, onAppLongClick = { view, app, touchX, touchY ->
+            hideDrawerKeyboard()
             closeAppDrawer()
             val curPage = workspace.getCurrentPage()
             val cellLayout = workspace.getActiveCellLayout()
@@ -1645,6 +1708,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         var pullStartY = 0f
         rvDrawerApps.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                if (e.actionMasked == MotionEvent.ACTION_DOWN && ::etDrawerSearch.isInitialized && etDrawerSearch.hasFocus()) {
+                    hideDrawerKeyboard()
+                }
+
                 val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 if (!prefs.getBoolean("key_drawer_pull_to_search", true)) return false
                 if (etDrawerSearch.hasFocus()) return false
@@ -1676,6 +1743,20 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 return false
             }
         })
+    }
+
+    private fun hideDrawerKeyboard() {
+        if (::etDrawerSearch.isInitialized) {
+            etDrawerSearch.clearFocus()
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(etDrawerSearch.windowToken, 0)
+        }
+        val currentFocusView = currentFocus
+        if (currentFocusView != null) {
+            currentFocusView.clearFocus()
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(currentFocusView.windowToken, 0)
+        }
     }
 
     private fun applyScrollAndTransitionSettings() {
@@ -1864,25 +1945,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
 
         findViewById<View>(R.id.btnHomeSearchMic)?.setOnClickListener {
-            try {
-                val voiceIntent =
-                    Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                        putExtra(
-                            android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                            android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                        )
-                    }
-                startActivity(voiceIntent)
-            } catch (e: Exception) {
-                try {
-                    val webSearchIntent = Intent(Intent.ACTION_WEB_SEARCH)
-                    startActivity(webSearchIntent)
-                } catch (e2: Exception) {
-                    Toast.makeText(
-                        this, "Voice search not available on this device", Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
+            launchVoiceSearch()
         }
 
         findViewById<View>(R.id.barHomeSearch)?.apply {
@@ -1926,8 +1989,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         findViewById<View>(R.id.chipNewDrawerFolder)?.setOnClickListener { anchor ->
             val popup = PopupMenu(this, anchor)
-            popup.menu.add(0, 1, 0, "New drawer folder")
-            popup.menu.add(0, 3, 1, "Manage drawer groups")
+            popup.menu.add(0, 1, 0, getString(R.string.new_drawer_folder))
+            popup.menu.add(0, 3, 1, getString(R.string.manage_drawer_groups))
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     1 -> {
@@ -1947,6 +2010,29 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
 
         // Drawer Controls
+        etDrawerSearch.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_ACTION_DONE ||
+                actionId == EditorInfo.IME_ACTION_GO ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            ) {
+                hideDrawerKeyboard()
+                if (::drawerAdapter.isInitialized) {
+                    val firstApp = drawerAdapter.getApps().firstOrNull()
+                    if (firstApp != null && !firstApp.isFolder && etDrawerSearch.text.isNotBlank()) {
+                        AppManager.launchApp(this, firstApp, etDrawerSearch)
+                        val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+                        if (prefs.getBoolean("key_drawer_autoclose", true)) {
+                            closeAppDrawer()
+                        }
+                    }
+                }
+                true
+            } else {
+                false
+            }
+        }
+
         etDrawerSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -1967,6 +2053,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 } else if (findViewById<View>(R.id.layoutFeedPageOverlay)?.visibility == View.VISIBLE) {
                     closeFeedPage()
                 } else if (layoutAppDrawerOverlay.visibility == View.VISIBLE) {
+                    hideDrawerKeyboard()
                     closeAppDrawer()
                 } else if (dragController.isDragging) {
                     dragController.cancelDrag()
@@ -3132,15 +3219,30 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     fun isDrawerTopScrolled(): Boolean {
-        if (!::rvDrawerApps.isInitialized) return true
-        val lm = rvDrawerApps.layoutManager as? GridLayoutManager
-            ?: (rvDrawerApps.layoutManager as? LinearLayoutManager) ?: return true
-        val firstVisible = lm.findFirstVisibleItemPosition()
-        if (firstVisible <= 0) {
-            val firstView = lm.findViewByPosition(0)
-            return (firstView?.top ?: 0) >= 0
+        if (!::layoutAppDrawerOverlay.isInitialized || layoutAppDrawerOverlay.visibility != View.VISIBLE) {
+            return true
         }
-        return false
+
+        val nsv = findViewById<androidx.core.widget.NestedScrollView>(R.id.nsvDrawerApps)
+        if (nsv != null && (nsv.canScrollVertically(-1) || nsv.scrollY > 2)) {
+            return false
+        }
+
+        if (::rvDrawerApps.isInitialized) {
+            if (rvDrawerApps.canScrollVertically(-1)) {
+                return false
+            }
+            val lm = rvDrawerApps.layoutManager as? GridLayoutManager
+                ?: (rvDrawerApps.layoutManager as? LinearLayoutManager)
+            if (lm != null) {
+                val firstVisible = lm.findFirstVisibleItemPosition()
+                if (firstVisible > 0) return false
+                val firstView = lm.findViewByPosition(0)
+                if (firstView != null && firstView.top < 0) return false
+            }
+        }
+
+        return true
     }
 
     fun setDrawerTranslationY(transY: Float) {
@@ -3196,6 +3298,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 }
             }
         } else {
+            hideDrawerKeyboard()
             val remainingDist = height - currentY
             val duration = if (kotlin.math.abs(velocityY) > 1000f) {
                 ((remainingDist / kotlin.math.abs(velocityY)) * 1000f).toLong().coerceIn(120L, 400L)
@@ -3862,6 +3965,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     private fun closeAppDrawer() {
+        hideDrawerKeyboard()
         val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         val animMode = prefs.getString("key_drawer_animation", "SLIDE") ?: "SLIDE"
         val rememberPos = prefs.getBoolean("key_drawer_remember_position", false)

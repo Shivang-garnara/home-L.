@@ -38,7 +38,7 @@
             android:fontFamily="@font/poppins_bold"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="Choose action"
+            android:text="@string/choose_action"
             android:textColor="@color/white"
             android:textSize="@dimen/_16ssp" />
     </LinearLayout>
@@ -71,7 +71,7 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:background="@null"
-            android:hint="Search actions or apps..."
+            android:hint="@string/search_actions_or_apps_hint"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
@@ -84,7 +84,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Clear"
+            android:contentDescription="@string/ls_clear_search"
             android:padding="2dp"
             android:src="@drawable/ic_close"
             android:visibility="gone"
@@ -152,7 +152,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:includeFontPadding="false"
-                android:text="Apps"
+                android:text="@string/apps"
                 android:textColor="@color/setup_text_secondary"
                 android:textSize="@dimen/_12ssp" />
 
@@ -185,7 +185,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:includeFontPadding="false"
-                android:text="Shortcuts"
+                android:text="@string/shortcuts"
                 android:textColor="@color/setup_text_secondary"
                 android:textSize="@dimen/_12ssp" />
 
@@ -224,7 +224,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/poppins_medium"
-            android:text="No matching items"
+            android:text="@string/no_matching_items"
             android:textColor="@color/setup_text_secondary"
             android:textSize="@dimen/_12ssp"
             android:visibility="gone" />

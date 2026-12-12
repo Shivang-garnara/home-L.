@@ -84,7 +84,7 @@ class SetupSearchFragment : Fragment() {
         binding.tglContactSearch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-                    requestContactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                    showContactPermissionDialog()
                 } else {
                     prefs.edit().putBoolean("key_contact_search", true).apply()
                 }
@@ -143,6 +143,88 @@ class SetupSearchFragment : Fragment() {
         }
     }
 
+    private var contactPermissionDialog: androidx.appcompat.app.AlertDialog? = null
+
+    private fun showContactPermissionDialog() {
+        if (_binding == null) return
+        if (contactPermissionDialog?.isShowing == true) return
+        val ctx = requireContext()
+        val resolved = SettingsCardStyleHelper.resolve(ctx)
+        val permView = LayoutInflater.from(ctx).inflate(R.layout.dialog_contact_permission, null)
+
+        val card = permView.findViewById<android.widget.LinearLayout>(R.id.cardContactPermission)
+        val iconCircle = permView.findViewById<android.widget.FrameLayout>(R.id.containerContactPermIcon)
+        val ivIcon = permView.findViewById<android.widget.ImageView>(R.id.ivContactPermIcon)
+        val tvTitle = permView.findViewById<android.widget.TextView>(R.id.tvContactPermTitle)
+        val tvDesc = permView.findViewById<android.widget.TextView>(R.id.tvContactPermDesc)
+        val btnAllow = permView.findViewById<android.widget.TextView>(R.id.btnContactPermAllow)
+        val btnDeny = permView.findViewById<android.widget.TextView>(R.id.btnContactPermDeny)
+
+        val density = resources.displayMetrics.density
+        card.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 24f * density
+            setColor(resolved.cardFill)
+            setStroke((1 * density).toInt(), resolved.cardStroke)
+        }
+
+        val circleColor = androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, 28)
+        iconCircle.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(circleColor)
+        }
+        ivIcon.setColorFilter(resolved.accent)
+        tvTitle.setTextColor(resolved.textPrimary)
+        tvDesc.setTextColor(resolved.textSecondary)
+
+        val btnRadius = 12f * density
+        btnAllow.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = btnRadius
+            setColor(resolved.accent)
+        }
+        btnAllow.setTextColor(
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.65) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        )
+
+        val denyFill = androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, 28)
+        btnDeny.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = btnRadius
+            setColor(denyFill)
+        }
+        btnDeny.setTextColor(resolved.accent)
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(ctx)
+            .setView(permView)
+            .setCancelable(true)
+            .create()
+
+        dialog.setOnCancelListener {
+            if (_binding != null) {
+                binding.tglContactSearch.isChecked = false
+            }
+        }
+
+        btnAllow.setOnClickListener {
+            dialog.dismiss()
+            requestContactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
+
+        btnDeny.setOnClickListener {
+            dialog.dismiss()
+            if (_binding != null) {
+                binding.tglContactSearch.isChecked = false
+            }
+            val prefs = ctx.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putBoolean("key_contact_search", false).apply()
+        }
+
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        contactPermissionDialog = dialog
+        dialog.show()
+    }
+
     private fun showDropdownPopup(
         anchor: View,
         options: Array<String>,
@@ -153,6 +235,8 @@ class SetupSearchFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        contactPermissionDialog?.dismiss()
+        contactPermissionDialog = null
         activePopup?.dismiss()
         activePopup = null
         super.onDestroyView()

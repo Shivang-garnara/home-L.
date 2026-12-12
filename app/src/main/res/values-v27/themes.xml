@@ -9,6 +9,8 @@
         <item name="android:windowLightNavigationBar">true</item>
         <item name="colorPrimary">@color/nova_accent_orange</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="android:layoutDirection">ltr</item>
+        <item name="android:textDirection">ltr</item>
     </style>
 
     <!-- Nova Dark Theme for API 27+ with dark navigation bar icons -->
@@ -20,5 +22,7 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="colorPrimary">@color/nova_accent_orange</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="android:layoutDirection">ltr</item>
+        <item name="android:textDirection">ltr</item>
     </style>
 </resources>

@@ -860,7 +860,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="@font/poppins_medium"
-                        android:text="Palette"
+                        android:text="@string/palette"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -882,7 +882,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="@dimen/_8sdp"
                             android:fontFamily="@font/poppins_regular"
-                            android:text="System"
+                            android:text="@string/system"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_12ssp" />
 
@@ -925,7 +925,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="@font/poppins_medium"
-                            android:text="Mode"
+                            android:text="@string/mode"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -947,7 +947,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="@dimen/_6sdp"
                                 android:fontFamily="@font/poppins_regular"
-                                android:text="Follow system"
+                                android:text="@string/follow_system"
                                 android:textColor="@color/white"
                                 android:textSize="@dimen/_12ssp" />
 
@@ -991,7 +991,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/poppins_medium"
-                                    android:text="Location enhancement"
+                                    android:text="@string/location_enhancement"
                                     android:textColor="@color/white"
                                     android:textSize="16sp" />
 
@@ -1001,7 +1001,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:fontFamily="@font/poppins_medium"
-                                    android:text="Get precise sunrise and sunset times based on your location."
+                                    android:text="@string/location_enhancement_desc"
                                     android:textColor="#AEAEAE"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -1041,7 +1041,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_medium"
-                                android:text="Schedule"
+                                android:text="@string/schedule"
                                 android:textColor="@color/white"
                                 android:textSize="16sp" />
 
@@ -1051,7 +1051,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:fontFamily="@font/poppins_medium"
-                                android:text="Day:  6:00 AM"
+                                android:text="@string/day_schedule_time"
                                 android:textColor="#AEAEAE"
                                 android:textSize="12sp" />
 
@@ -1060,7 +1060,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_medium"
-                                android:text="Night:  10:00 PM"
+                                android:text="@string/night_schedule_time"
                                 android:textColor="#AEAEAE"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -1115,7 +1115,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_13sdp"
                 android:fontFamily="@font/poppins_semi_bold"
-                android:text="Feature Title"
+                android:text="@string/feature_title"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_16ssp" />
 
@@ -1125,7 +1125,7 @@
                 android:layout_marginTop="@dimen/_6sdp"
                 android:fontFamily="@font/poppins_regular"
                 android:gravity="center"
-                android:text="Not available yet"
+                android:text="@string/not_available_yet"
                 android:textColor="@color/setup_text_secondary"
                 android:textSize="@dimen/_12ssp" />
 
@@ -1142,7 +1142,7 @@
                 android:paddingTop="@dimen/_8sdp"
                 android:paddingEnd="@dimen/_20sdp"
                 android:paddingBottom="@dimen/_8sdp"
-                android:text="Back to Settings"
+                android:text="@string/back_to_settings"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 

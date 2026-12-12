@@ -153,8 +153,8 @@ data class SearchBarConfig(
                 prefs.getBoolean(key(mode, "shadow"), true)
             }
             val cornerRadius = when (mode) {
-                MODE_DESKTOP -> prefs.getInt(SearchSettingsActivity.KEY_HOME_BAR_RADIUS, 20).coerceIn(0, 22)
-                MODE_DRAWER -> prefs.getInt(SearchSettingsActivity.KEY_DRAWER_BAR_RADIUS, 22).coerceIn(0, 22)
+                MODE_DESKTOP -> prefs.getInt(SearchSettingsActivity.KEY_HOME_BAR_RADIUS, 20).coerceIn(0, 32)
+                MODE_DRAWER -> prefs.getInt(SearchSettingsActivity.KEY_DRAWER_BAR_RADIUS, 22).coerceIn(0, 32)
                 else -> prefs.getInt(SearchSettingsActivity.KEY_NOVA_NOW_BAR_RADIUS, 25).coerceIn(0, 100)
             }
 

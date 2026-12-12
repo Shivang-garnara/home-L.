@@ -132,7 +132,7 @@ class DragController(
     fun startDrag(v: View, item: WorkspaceResolvedItem, touchX: Float, touchY: Float) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         if (prefs.getBoolean("key_desktop_lock", false) && item.entity.id != 0L) {
-            Toast.makeText(context, "Home screen layout is locked", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(com.example.launcherai.R.string.home_screen_locked_toast), Toast.LENGTH_SHORT).show()
             return
         }
         if (isDragging) return
@@ -365,7 +365,7 @@ class DragController(
 
         if (hitTarget != null) {
             if (pending != null) {
-                Toast.makeText(context, "Cancelled adding ${pending.label}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.cancelled_adding_toast, pending.label), Toast.LENGTH_SHORT).show()
             } else if (item != null) {
                 when (hitTarget) {
                     DropTargetType.REMOVE -> {
@@ -378,7 +378,7 @@ class DragController(
                             viewModel?.evaluateAndCleanupFolder(sourceFolderId.toLong())
                         }
                         onItemRemovedListener?.invoke(item)
-                        Toast.makeText(context, "Removed ${item.appInfo.label} from launcher", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.removed_from_launcher_toast, item.appInfo.label), Toast.LENGTH_SHORT).show()
                     }
                     DropTargetType.APP_INFO -> {
                         AppManager.openAppDetails(context, item.appInfo.packageName)
@@ -390,7 +390,7 @@ class DragController(
             }
         } else if (isDropOverDock) {
             if (pending != null) {
-                Toast.makeText(context, "Widgets cannot be placed in the dock", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.widgets_cannot_be_in_dock_toast), Toast.LENGTH_SHORT).show()
             } else if (dock != null && item != null) {
                 val loc = IntArray(2)
                 dock.getLocationOnScreen(loc)
@@ -398,7 +398,7 @@ class DragController(
                 val targetSlot = dock.pointToSlot(localX)
 
                 if (targetSlot == dock.appDrawerSlot) {
-                    Toast.makeText(context, "App Drawer button cannot be replaced", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.app_drawer_button_cannot_be_replaced_toast), Toast.LENGTH_SHORT).show()
                 } else {
                     val targetChildView = dock.getChildAtSlot(targetSlot)
                     val targetEntity = targetChildView?.tag as? WorkspaceItemEntity
@@ -413,14 +413,14 @@ class DragController(
                                 draggedItem = item.entity,
                                 folderTitle = inferredTitle
                             )
-                            val msg = if (inferredTitle == "Folder") "Folder created in dock" else "\"$inferredTitle\" folder created in dock"
+                            val msg = if (inferredTitle == "Folder") context.getString(R.string.folder_created_in_dock_toast) else context.getString(R.string.named_folder_created_in_dock_toast, inferredTitle)
                             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         } else if (targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_FOLDER) {
                             viewModel?.addItemToFolder(
                                 folderId = targetEntity.id,
                                 item = item.entity
                             )
-                            Toast.makeText(context, "Added to dock folder", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.added_to_dock_folder_toast), Toast.LENGTH_SHORT).show()
                         }
                     } else {
                         if (item.entity.id == 0L) {
@@ -436,14 +436,14 @@ class DragController(
                                     rank = targetSlot
                                 )
                             )
-                            Toast.makeText(context, "Added ${item.appInfo.label} to dock", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.added_to_dock_toast, item.appInfo.label), Toast.LENGTH_SHORT).show()
                         } else {
                             val sourceFolderId = item.entity.container
                             viewModel?.updateDockItemPosition(item.entity.id, targetSlot)
                             if (sourceFolderId > 0) {
                                 viewModel?.evaluateAndCleanupFolder(sourceFolderId.toLong())
                             }
-                            Toast.makeText(context, "Positioned in dock", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.positioned_in_dock_toast), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -477,7 +477,7 @@ class DragController(
                         pending.spanY
                     )
                 } else {
-                    Toast.makeText(context, "No space on page for ${pending.label}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.no_space_on_page_for_toast, pending.label), Toast.LENGTH_SHORT).show()
                 }
             }
         } else if (pendingShortcut != null && ws != null) {
@@ -503,7 +503,7 @@ class DragController(
                 if (finalCell != null) {
                     onPendingShortcutDropped?.invoke(pending, curScreenId, finalCell[0], finalCell[1])
                 } else {
-                    Toast.makeText(context, "No space on page for ${pending.label}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.no_space_on_page_for_toast, pending.label), Toast.LENGTH_SHORT).show()
                 }
             }
         } else if (item != null && ws != null) {
@@ -542,7 +542,7 @@ class DragController(
                             draggedItem = item.entity,
                             folderTitle = inferredTitle
                         )
-                        val msg = if (inferredTitle == "Folder") "Folder created" else "\"$inferredTitle\" folder created"
+                        val msg = if (inferredTitle == "Folder") context.getString(R.string.folder_created_toast) else context.getString(R.string.named_folder_created_toast, inferredTitle)
                         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                     } else if (targetEntity.itemType == WorkspaceItemEntity.ITEM_TYPE_FOLDER) {
                         // Add dragged app to existing folder
@@ -550,13 +550,13 @@ class DragController(
                             folderId = targetEntity.id,
                             item = item.entity
                         )
-                        Toast.makeText(context, "Added to folder", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.added_to_folder_toast), Toast.LENGTH_SHORT).show()
                     }
                 } else {
                     // Target cell is empty or occupied by self or widget drop
                     val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                     if (prefs.getBoolean("key_desktop_lock", false)) {
-                        Toast.makeText(context, "Home screen layout is locked", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.home_screen_locked_toast), Toast.LENGTH_SHORT).show()
                         cancelDrag()
                         return
                     }
@@ -581,7 +581,7 @@ class DragController(
                                     targetCellY = vacant[1]
                                 )
                             } else {
-                                Toast.makeText(context, "No space on page", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.no_space_on_page_toast), Toast.LENGTH_SHORT).show()
                             }
                         }
                     } else if (item.entity.id == 0L) {
@@ -603,9 +603,9 @@ class DragController(
                                     spanY = 1
                                 )
                             )
-                            Toast.makeText(context, "Added ${item.appInfo.label} to workspace", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.added_to_workspace_toast, item.appInfo.label), Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "No space on page", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.no_space_on_page_toast), Toast.LENGTH_SHORT).show()
                         }
                     } else {
                         // Moving an existing workspace item (widget or app)
@@ -629,7 +629,7 @@ class DragController(
                                     sourceView!!, item.entity.cellX, item.entity.cellY, spanX, spanY
                                 )
                             }
-                            Toast.makeText(context, "Cannot place here: space occupied", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.cannot_place_space_occupied_toast), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

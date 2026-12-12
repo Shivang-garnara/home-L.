@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/poppins_medium"
             android:gravity="center"
-            android:text="Transition animation"
+            android:text="@string/transition_animation"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -52,7 +52,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
-                    android:text="Page"
+                    android:text="@string/page"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp" />
 
@@ -61,7 +61,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="@font/poppins_medium"
-                    android:text="Use a smooth page-snapping effect inspired by Pixel Launcher."
+                    android:text="@string/transition_anim_page_desc"
                     android:textColor="#AEAEAE"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -94,7 +94,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
-                    android:text="Overlay"
+                    android:text="@string/overlay"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp" />
 
@@ -103,7 +103,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="@font/poppins_medium"
-                    android:text="Use an overlay transition for smoother scrolling on slower devices."
+                    android:text="@string/transition_anim_overlay_desc"
                     android:textColor="#AEAEAE"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -125,7 +125,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Cancel"
+                android:text="@string/cancel"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
@@ -143,7 +143,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Ok"
+                android:text="@string/ok"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"

@@ -125,7 +125,7 @@
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
-                    android:text="Placement"
+                    android:text="@string/placement"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
@@ -760,7 +760,7 @@
                             android:layout_weight="1"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Wireframe"
+                            android:text="@string/wireframe"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -835,7 +835,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Widget corner radius"
+                            android:text="@string/widget_corner_radius"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -921,7 +921,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_semi_bold"
                     android:includeFontPadding="false"
-                    android:text="Logo"
+                    android:text="@string/logo"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_12ssp" />
 
@@ -1046,7 +1046,7 @@
                         android:gravity="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:text="Monochrome"
+                        android:text="@string/monochrome"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1075,7 +1075,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_semi_bold"
                     android:includeFontPadding="false"
-                    android:text="Additional Actions"
+                    android:text="@string/additional_actions"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_12ssp" />
 
@@ -1102,7 +1102,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_semi_bold"
                     android:includeFontPadding="false"
-                    android:text="Search interface"
+                    android:text="@string/search_interface"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_12ssp" />
 
@@ -1126,7 +1126,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="LauncherAI Search"
+                        android:text="@string/launcherai_search"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -1136,7 +1136,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Choose how your search window looks and works."
+                        android:text="@string/choose_how_your_search_window_looks_and_works"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -1168,7 +1168,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Directly use Google App"
+                            android:text="@string/directly_use_google_app"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_13ssp" />
 
@@ -1178,7 +1178,7 @@
                             android:layout_marginTop="@dimen/_2sdp"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
-                            android:text="Use the Google App for searching. Search window customization won't be available, but app drawer search will still work."
+                            android:text="@string/use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work"
                             android:textColor="@color/setup_text_secondary"
                             android:textSize="@dimen/_10ssp" />
                     </LinearLayout>
