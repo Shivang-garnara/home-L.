@@ -229,7 +229,6 @@ object DrawerFolderDialogHelper {
             .setView(dialogView)
             .create()
 
-        var suppressDismissClear = false
         val activityContent = (context as? Activity)?.window?.decorView?.findViewById<View>(android.R.id.content)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             activityContent?.setRenderEffect(
@@ -237,7 +236,7 @@ object DrawerFolderDialogHelper {
             )
         }
         dialog.setOnDismissListener {
-            if (!suppressDismissClear && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 activityContent?.setRenderEffect(null)
             }
         }
@@ -279,7 +278,6 @@ object DrawerFolderDialogHelper {
             btnSaveFull.visibility = View.VISIBLE
 
             btnDelete.setOnClickListener {
-                suppressDismissClear = true
                 dialog.dismiss()
                 onDelete()
             }

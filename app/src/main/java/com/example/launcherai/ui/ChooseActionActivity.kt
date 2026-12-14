@@ -554,7 +554,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
             fun bind(row: PickerRow) {
                 val resolved = SettingsCardStyleHelper.resolve(itemView.context)
                 itemView.background = SettingsCardStyleHelper.createCardBackground(itemView.context, resolved)
-                tvTitle.text = row.title
+                tvTitle.text = if (row is NovaRow) row.action.getTitle(itemView.context) else row.title
                 tvTitle.setTextColor(resolved.textPrimary)
                 tvSubtitle.setTextColor(resolved.textSecondary)
                 tvSubtitle.visibility = View.GONE

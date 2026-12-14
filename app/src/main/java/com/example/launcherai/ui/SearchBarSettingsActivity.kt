@@ -744,7 +744,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         }
 
         val tvTitle = TextView(this).apply {
-            text = "Weather"
+            text = getString(R.string.weather_dialog_title)
             textSize = 17f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(resolved.textPrimary)
@@ -767,13 +767,16 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             ).apply { bottomMargin = gap }
         }
         val tvUnitsLabel = TextView(this).apply {
-            text = "Units"
+            text = getString(R.string.weather_units_title)
             textSize = 14f
             setTextColor(resolved.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        fun formatUnits(units: String): String =
+            if (units == "Fahrenheit") getString(R.string.weather_unit_fahrenheit) else getString(R.string.weather_unit_celsius)
+
         val tvUnitsValue = TextView(this).apply {
-            text = config.weatherUnits
+            text = formatUnits(config.weatherUnits)
             textSize = 13f
             setTextColor(resolved.textPrimary)
             background = SettingsCardStyleHelper.createDropdownPillBackground(
@@ -792,7 +795,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         rowUnits.setOnClickListener {
             val next = if (config.weatherUnits == "Fahrenheit") "Celsius" else "Fahrenheit"
             config = config.copy(weatherUnits = next)
-            tvUnitsValue.text = next
+            tvUnitsValue.text = formatUnits(next)
             saveConfig()
         }
         container.addView(rowUnits)
@@ -812,7 +815,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             ).apply { bottomMargin = gap }
         }
         val tvCustomTabLabel = TextView(this).apply {
-            text = "Open in Custom Tab"
+            text = getString(R.string.weather_open_custom_tab)
             textSize = 14f
             setTextColor(resolved.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -852,13 +855,16 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             ).apply { bottomMargin = gap }
         }
         val tvLocationLabel = TextView(this).apply {
-            text = "Location"
+            text = getString(R.string.weather_location_title)
             textSize = 14f
             setTextColor(resolved.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        fun formatLocation(loc: String): String =
+            if (loc == "Auto") getString(R.string.weather_location_auto) else getString(R.string.weather_location_manual)
+
         val tvLocationValue = TextView(this).apply {
-            text = config.weatherLocation
+            text = formatLocation(config.weatherLocation)
             textSize = 13f
             setTextColor(resolved.textPrimary)
             background = SettingsCardStyleHelper.createDropdownPillBackground(
@@ -877,14 +883,13 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         rowLocation.setOnClickListener {
             val next = if (config.weatherLocation == "Auto") "Manual" else "Auto"
             config = config.copy(weatherLocation = next)
-            tvLocationValue.text = next
+            tvLocationValue.text = formatLocation(next)
             saveConfig()
         }
         container.addView(rowLocation)
 
         val tvNotice = TextView(this).apply {
-            text =
-                "AccuWeather\nLauncherAI and AccuWeather's partnership provides weather information that clicks through to https://accuweather.com."
+            text = getString(R.string.weather_accuweather_notice)
             textSize = 12f
             setTextColor(resolved.textSecondary)
             setPadding(0, (4 * density).toInt(), 0, (14 * density).toInt())
@@ -922,7 +927,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     private fun showAssistantGearDialog() {
         val options = arrayOf("Assistant", "Gemini")
         showSingleChoiceGearDialog(
-            title = "Assistant icon",
+            title = getString(R.string.assistant_icon_title),
             options = options,
             current = config.assistantIcon
         ) { chosen ->
@@ -1270,57 +1275,63 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             val key = items[position]
             val (title, subtitle, iconRes, hasGear) = when (key) {
                 SearchBarConfig.ACTION_WEATHER -> Quad(
-                    "Weather",
-                    "Powered by AccuWeather",
+                    getString(R.string.weather_dialog_title),
+                    getString(R.string.powered_by_accuweather),
                     R.drawable.ic_bar_weather,
                     true
                 )
 
                 SearchBarConfig.ACTION_VOICE_SEARCH -> Quad(
-                    "Voice search",
+                    getString(R.string.nova_action_voice_search),
                     null,
                     R.drawable.ic_bar_voice_search,
                     false
                 )
 
                 SearchBarConfig.ACTION_ASSISTANT -> Quad(
-                    "Assistant",
+                    getString(R.string.nova_action_assist),
                     null,
                     R.drawable.ic_bar_assistant,
                     true
                 )
 
                 SearchBarConfig.ACTION_PLAY_STORE -> Quad(
-                    "Play Store",
+                    getString(R.string.play_store_title),
                     null,
                     R.drawable.ic_bar_play_store,
                     false
                 )
 
                 SearchBarConfig.ACTION_GOOGLE_APP -> Quad(
-                    "Google App",
+                    getString(R.string.google_app_title),
                     null,
                     R.drawable.ic_bar_logo_google_g,
                     false
                 )
 
                 SearchBarConfig.ACTION_NOVA_SEARCH -> Quad(
-                    "Launcher Search",
+                    getString(R.string.launcher_search_title),
                     null,
                     R.drawable.ic_bar_logo_nova_dots,
                     false
                 )
 
                 SearchBarConfig.ACTION_APP_DRAWER -> Quad(
-                    "App drawer",
+                    getString(R.string.app_drawer_title),
                     null,
                     R.drawable.ic_bar_app_drawer,
                     false
                 )
 
-                SearchBarConfig.ACTION_DATE -> Quad("Date", null, R.drawable.ic_bar_date, true)
+                SearchBarConfig.ACTION_DATE -> Quad(
+                    getString(R.string.date_format_title),
+                    null,
+                    R.drawable.ic_bar_date,
+                    true
+                )
+
                 SearchBarConfig.ACTION_GOOGLE_LENS -> Quad(
-                    "Google Lens",
+                    getString(R.string.nova_action_google_lens),
                     null,
                     R.drawable.ic_bar_lens,
                     false

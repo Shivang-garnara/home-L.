@@ -252,6 +252,7 @@
     <string name="drawer_help_improve_folder">المساعدة في تحسين المجلدات</string>
     <string name="drawer_help_improve_folder_desc">مشاركة بيانات تصنيف التطبيقات لتحسين المنتج.</string>
     <string name="drawer_help_improve_dont_send">عدم الإرسال</string>
+    <string name="drawer_help_improve_send">إرسال</string>
     <string name="drawer_open_app_drawer">فتح درج التطبيقات</string>
     <string name="drawer_open_mode_swipe">تمرير</string>
     <string name="drawer_pull_to_search">السحب للبحث</string>
@@ -632,6 +633,9 @@
 
     <string name="long_press_menu">قائمة الضغط المطوّل</string>
     <string name="none">لا شيء</string>
+    <string name="size_small">صغير</string>
+    <string name="size_medium">متوسط</string>
+    <string name="size_large">كبير</string>
     <string name="infinite_scroll_disabled_swipe_msg">تم تعطيل التمرير لليسار واليمين لأن التمرير اللانهائي مفعّل في إعدادات الشاشة الرئيسية.</string>
 
     <string name="palette">لوحة الألوان</string>
@@ -699,6 +703,103 @@
     <string name="hue">الصبغة</string>
     <string name="saturation">التشبع</string>
     <string name="brightness">السطوع</string>
+    <string name="disabled">معطّل</string>
+    <string name="transparent">شفاف</string>
+    <string name="dock_subtitle_format">%1$d أيقونات • %2$s</string>
+    <string name="font_normal">عادي</string>
+    <string name="font_medium">متوسط</string>
+    <string name="font_condensed">مضغوط</string>
+    <string name="font_light">خفيف</string>
+    <string name="on">تشغيل</string>
+    <string name="off">إيقاف</string>
+    <string name="reverse">عكسي</string>
+
+    <string name="date_format_title">تنسيق التاريخ</string>
+    <string name="date_format_long">31 يناير</string>
+    <string name="date_format_medium">31 يناير</string>
+    <string name="date_format_short">1/31</string>
+
+    <!-- Rate Us Dialog -->
+    <string name="rate_us_exclamation">قيّمنا!</string>
+    <string name="enjoying_our_app">هل تستمتع بتطبيقنا؟</string>
+    <string name="rate_us_desc">هل تستمتع بالتطبيق؟ اترك لنا تقييمًا وساعدنا على جعله أفضل!</string>
+    <string name="rate_us_now">قيّمنا الآن</string>
+
+    <!-- Feed Transition Animation Dialog -->
+    <string name="overlay">طبقة علوية</string>
+    <string name="transition_anim_page_desc">استخدم تأثير التقاط الصفحة السلس المستوحى من Pixel Launcher.</string>
+    <string name="transition_anim_overlay_desc">استخدم انتقال الطبقة العلوية لتمرير أكثر سلاسة على الأجهزة الأبطأ.</string>
+
+    <!-- Nova Actions -->
+    <string name="nova_action_default_screen">الصفحة الافتراضية</string>
+    <string name="nova_action_goto_screen">الانتقال إلى الصفحة</string>
+    <string name="nova_action_expand_status_bar">توسيع الإشعارات</string>
+    <string name="nova_action_expand_status_settings">توسيع الإعدادات السريعة</string>
+    <string name="nova_action_toggle_status_bar">تبديل شريط الإشعارات</string>
+    <string name="nova_action_toggle_dock">تبديل الرصيف</string>
+    <string name="nova_action_show_previews">معاينات سطح المكتب</string>
+    <string name="nova_action_recent_apps">التطبيقات الحديثة</string>
+    <string name="nova_action_app_search">بحث Nova</string>
+    <string name="nova_action_text_search">بحث</string>
+    <string name="nova_action_voice_search">بحث صوتي</string>
+    <string name="nova_action_assist">المساعد</string>
+    <string name="nova_action_google_lens">عدسة جوجل</string>
+    <string name="nova_action_google_now">اكتشاف جوجل</string>
+    <string name="nova_action_settings">إعدادات Nova</string>
+    <string name="nova_action_screen_off">قفل الشاشة</string>
+    <string name="nova_action_first_item_in_folder">العنصر الأول في المجلد</string>
+    <string name="nova_action_open_folder">فتح المجلد</string>
+
+    <!-- Gestures & Hardware Buttons -->
+    <string name="gesture_home_button">زر الرئيسية</string>
+    <string name="gesture_long_press_menu">قائمة الضغط المطوّل</string>
+    <string name="gesture_swipe_up">تمرير لأعلى</string>
+    <string name="gesture_swipe_down">تمرير لأسفل</string>
+    <string name="gesture_swipe_left">تمرير لليسار</string>
+    <string name="gesture_swipe_right">تمرير لليمين</string>
+    <string name="gesture_double_tap">نقرة مزدوجة</string>
+    <string name="gesture_double_tap_swipe_up">نقرة مزدوجة + تمرير لأعلى</string>
+    <string name="gesture_double_tap_swipe_down">نقرة مزدوجة + تمرير لأسفل</string>
+    <string name="gesture_pinch_in">قرصة للداخل</string>
+    <string name="gesture_pinch_out">قرصة للخارج</string>
+    <string name="gesture_two_finger_swipe_up">تمرير بإصبعين لأعلى</string>
+    <string name="gesture_two_finger_swipe_down">تمرير بإصبعين لأسفل</string>
+    <string name="gesture_rotate_cw">تدوير بإصبعين (باتجاه عقارب الساعة)</string>
+    <string name="gesture_rotate_ccw">تدوير بإصبعين (عكس عقارب الساعة)</string>
+
+    <!-- Screen Lock Methods -->
+    <string name="screen_lock_auto_title">تلقائي</string>
+    <string name="screen_lock_auto_summary">يستخدم إمكانية الوصول على أندرويد 9+ أو مسؤول الجهاز إذا كان مفعّلاً</string>
+    <string name="screen_lock_accessibility_title">إمكانية الوصول</string>
+    <string name="screen_lock_accessibility_summary">يستخدم خدمة إمكانية الوصول للقفل دون تعطيل فتح البصمة/البيومترية (أندرويد 9+)</string>
+    <string name="screen_lock_device_admin_title">مسؤول الجهاز</string>
+    <string name="screen_lock_device_admin_summary">يستخدم واجهة برمجة تطبيقات فرض القفل لمسؤول الجهاز (قد يتطلب رقم PIN بعد القفل على بعض الأجهزة)</string>
+    <string name="screen_lock_timeout_title">المهلة</string>
+    <string name="screen_lock_timeout_summary">يضبط مهلة الشاشة إلى الحد الأدنى ويخفت الشاشة حتى تنام الشاشة</string>
+
+    <!-- Style Palette Types & Night Modes -->
+    <string name="palette_system">النظام</string>
+    <string name="palette_wallpaper">خلفية محلية</string>
+    <string name="palette_custom">مخصص</string>
+    <string name="night_mode_light">فاتح</string>
+    <string name="night_mode_dark">داكن</string>
+    <string name="night_mode_auto">تلقائي</string>
+
+    <!-- Transition Effects -->
+    <string name="effect_none">لا شيء</string>
+    <string name="effect_simple">بسيط</string>
+    <string name="effect_cube">مكعب</string>
+    <string name="effect_card_stack">كومة بطاقات</string>
+    <string name="effect_accordion">أكورديون</string>
+    <string name="effect_flip">قلب</string>
+    <string name="effect_flip_vertical">قلب عمودي</string>
+    <string name="effect_glass">زجاج</string>
+    <string name="effect_in_and_out">دخول وخروج</string>
+    <string name="effect_revolving_door">باب دوار</string>
+    <string name="effect_tablet">جهاز لوحي</string>
+    <string name="effect_throw">رمي</string>
+    <string name="effect_wipe">مسح</string>
+    <string name="effect_zoom_fade">تكبير وتلاشي</string>
     <string name="apply">تطبيق</string>
     <string name="cancel">إلغاء</string>
     <string name="ok">موافق</string>
@@ -747,4 +848,32 @@
     <string name="touch_and_hold_move_widget_toast">المس مع الاستمرار لتحريك أداة.</string>
     <string name="contacts_permission_denied_toast">تم رفض إذن جهات الاتصال</string>
     <string name="style_reset_toast">تمت إعادة تعيين نمط %1$s</string>
+    <string name="set_as_default_launcher">تعيين كمشغّل افتراضي؟</string>
+    <string name="launcherai_search">بحث LauncherAI</string>
+    <string name="choose_how_your_search_window_looks_and_works">اختر كيف تبدو نافذة البحث وتعمل.</string>
+    <string name="directly_use_google_app">استخدام تطبيق جوجل مباشرة</string>
+    <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">استخدم تطبيق جوجل للبحث. لن يتوفر تخصيص نافذة البحث، لكن بحث درج التطبيقات سيستمر في العمل.</string>
+    <string name="hex">سداسي عشري</string>
+
+    <!-- Weather Gear Dialog -->
+    <string name="weather_dialog_title">الطقس</string>
+    <string name="weather_units_title">الوحدات</string>
+    <string name="weather_unit_fahrenheit">فهرنهايت</string>
+    <string name="weather_unit_celsius">مئوية</string>
+    <string name="weather_open_custom_tab">الفتح في تبويب مخصص</string>
+    <string name="weather_location_title">الموقع</string>
+    <string name="weather_location_auto">تلقائي</string>
+    <string name="weather_location_manual">يدوي</string>
+    <string name="weather_accuweather_notice">AccuWeather\nتوقيع الشراكة بين LauncherAI وAccuWeather يوفر معلومات الطقس التي تنقلك إلى https://accuweather.com.</string>
+    <string name="powered_by_accuweather">مشغل بواسطة AccuWeather</string>
+    <string name="assistant_icon_title">أيقونة المساعد</string>
+    <string name="play_store_title">متجر متجر متجر بلاي</string>
+    <string name="google_app_title">تطبيق جوجل</string>
+    <string name="launcher_search_title">بحث المشغل</string>
+    <string name="app_installed">مثبت</string>
+    <string name="custom_shortcut">اختصار مخصص</string>
+    <string name="nova_action_goto_screen_page">الصفحة %1$d</string>
+    <string name="screen_lock_accessibility_active">إمكانية الوصول نشطة</string>
+    <string name="screen_lock_device_admin_active">مسؤول الجهاز نشط</string>
+    <string name="swipe_down_legacy_mode">وضع السحب القديم (انتظار تحرير السحب)</string>
 </resources>

@@ -504,8 +504,8 @@ class DockSettingsActivity : BaseActivity<ActivityDockSettingsBinding>() {
             binding.ivDockPrev4,
             binding.ivDockPrev5
         )
-        binding.ivDockPrev1.setImageResource(R.drawable.bg_preview_app_name_placeholder)
-        binding.tvDockPrev1.text = getString(R.string.drawer_preview_app_name_single)
+        binding.ivDockPrev1.setImageResource(R.mipmap.ic_launcher)
+        binding.tvDockPrev1.text = getString(R.string.app_name)
 
         binding.ivDockPrev2.setImageResource(R.drawable.ic_messages)
         binding.tvDockPrev2.text = getString(R.string.preview_app_messages)

@@ -92,7 +92,7 @@
                 android:textSize="@dimen/_10ssp" />
         </LinearLayout>
 
-        <Switch
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/swOpenDrawerSwipeIndicator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -23,6 +23,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.R
 import android.view.LayoutInflater
+import android.widget.PopupWindow
 import com.example.launcherai.ads.AdPresenter
 import com.example.launcherai.ads.interManager.InterManager
 import com.example.launcherai.base.BaseActivity
@@ -39,6 +40,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private val settingsRows = mutableListOf<Pair<View, String>>()
+    private var activePopup: PopupWindow? = null
 
     override fun initView(savedInstanceState: Bundle?) {
         SystemBarHelper.applyEdgeToEdgeInsets(
@@ -137,225 +139,49 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
 
     private fun setupStyleTab() {
         binding.btnStylePalette.setSafeOnClickListener { anchor ->
-            val density = resources.displayMetrics.density
-            val pad = (16 * density).toInt()
-            val widthPx = (201 * density).toInt()
-            val iconSize = (24 * density).toInt()
-            val gap = (10 * density).toInt()
-            val strokePx = (1 * density).toInt().coerceAtLeast(1)
-
-            val root = android.widget.LinearLayout(this).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                setPadding(pad, pad, pad, pad)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.parseColor("#1B1E27"))
-                    cornerRadius = 12 * density
-                    setStroke(strokePx, Color.parseColor("#2B2D36"))
-                }
-            }
-
-            val popupWindow = android.widget.PopupWindow(
-                root,
-                widthPx,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                true
-            ).apply {
-                elevation = 12 * density
-                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
-                isOutsideTouchable = true
-            }
-
-            val types = SurfaceStyleConfig.PaletteType.entries
-            types.forEachIndexed { idx, chosen ->
-                if (idx > 0) {
-                    val divider = View(this).apply {
-                        setBackgroundColor(Color.parseColor("#353A48"))
-                        layoutParams = android.widget.LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            (1.5f * density).toInt().coerceAtLeast(1)
-                        ).apply {
-                            topMargin = gap
-                            bottomMargin = gap
-                        }
+            val modes = SurfaceStyleConfig.PaletteType.entries
+            val options = modes.map { it.getLabel(this) }.toTypedArray()
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosenLabel ->
+                val chosen = modes.firstOrNull { it.getLabel(this) == chosenLabel } ?: SurfaceStyleConfig.PaletteType.SYSTEM
+                SurfaceStyleConfig.setPaletteType(this@LauncherSettingsActivity, chosen)
+                if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) {
+                    NovaColorPickerBottomSheet.newInstance(
+                        title = getString(R.string.color_custom_palette),
+                        initialColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity),
+                        defaultColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity)
+                    ) { seedColor ->
+                        SurfaceStyleConfig.setCustomSeedColor(this@LauncherSettingsActivity, seedColor)
+                        applyLauncherSettingsStyle()
+                        refreshStyleTabUi()
+                    }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
+                } else {
+                    if (chosen == SurfaceStyleConfig.PaletteType.SYSTEM) {
+                        SurfaceStyleConfig.resetSurfaceStyle(this@LauncherSettingsActivity, SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS)
+                        SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, SurfaceStyleConfig.NightMode.DARK)
+                        LauncherThemeManager.applyThemeMode(SurfaceStyleConfig.NightMode.DARK.key)
                     }
-                    root.addView(divider)
+                    applyLauncherSettingsStyle()
+                    refreshStyleTabUi()
                 }
-
-                val row = android.widget.LinearLayout(this).apply {
-                    orientation = android.widget.LinearLayout.HORIZONTAL
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                    layoutParams = android.widget.LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        (28 * density).toInt()
-                    )
-                    isClickable = true
-                    isFocusable = true
-                    setSafeOnClickListener {
-                        popupWindow.dismiss()
-                        SurfaceStyleConfig.setPaletteType(this@LauncherSettingsActivity, chosen)
-                        if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) {
-                            NovaColorPickerBottomSheet.newInstance(
-                                title = "Custom palette",
-                                initialColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity),
-                                defaultColor = SurfaceStyleConfig.getCustomSeedColor(this@LauncherSettingsActivity)
-                            ) { seedColor ->
-                                SurfaceStyleConfig.setCustomSeedColor(this@LauncherSettingsActivity, seedColor)
-                                applyLauncherSettingsStyle()
-                                refreshStyleTabUi()
-                            }.show(supportFragmentManager, NovaColorPickerBottomSheet.TAG)
-                        } else {
-                            if (chosen == SurfaceStyleConfig.PaletteType.SYSTEM) {
-                                SurfaceStyleConfig.resetSurfaceStyle(this@LauncherSettingsActivity, SurfaceStyleConfig.SurfaceId.LAUNCHER_SETTINGS)
-                                SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, SurfaceStyleConfig.NightMode.DARK)
-                                LauncherThemeManager.applyThemeMode(SurfaceStyleConfig.NightMode.DARK.key)
-                            }
-                            applyLauncherSettingsStyle()
-                            refreshStyleTabUi()
-                        }
-                    }
-                }
-
-                val tv = android.widget.TextView(this).apply {
-                    text = chosen.label
-                    textSize = 16f
-                    typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
-                    setTextColor(Color.WHITE)
-                    layoutParams = android.widget.LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        marginEnd = (8 * density).toInt()
-                    }
-                }
-
-                val iv = android.widget.ImageView(this).apply {
-                    setImageResource(R.drawable.ic_ls_look_feel)
-                    setColorFilter(
-                        Color.parseColor(
-                            if (chosen == SurfaceStyleConfig.PaletteType.CUSTOM) "#E87D7F" else "#9499A8"
-                        )
-                    )
-                    layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize)
-                }
-
-                row.addView(tv)
-                row.addView(iv)
-                root.addView(row)
             }
-
-            popupWindow.setOnDismissListener {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    binding.root.setRenderEffect(null)
-                }
-                binding.root.alpha = 1f
-            }
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                val blurPx = 4f * density
-                binding.root.setRenderEffect(
-                    android.graphics.RenderEffect.createBlurEffect(
-                        blurPx,
-                        blurPx,
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-                )
-            }
-            binding.root.alpha = 0.55f
-
-            popupWindow.showAsDropDown(anchor, anchor.width - widthPx, (6 * density).toInt())
         }
 
         binding.btnStyleMode.setSafeOnClickListener { anchor ->
-            val density = resources.displayMetrics.density
-            val pad = (16 * density).toInt()
-            val widthPx = (168 * density).toInt()
-            val gap = (10 * density).toInt()
-            val strokePx = (1 * density).toInt().coerceAtLeast(1)
-
-            val root = android.widget.LinearLayout(this).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                setPadding(pad, pad, pad, pad)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.parseColor("#1B1E27"))
-                    cornerRadius = 12 * density
-                    setStroke(strokePx, Color.parseColor("#2B2D36"))
-                }
-            }
-
-            val popupWindow = android.widget.PopupWindow(
-                root,
-                widthPx,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                true
-            ).apply {
-                elevation = 12 * density
-                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
-                isOutsideTouchable = true
-            }
-
             val modes = SurfaceStyleConfig.NightMode.entries
-            modes.forEachIndexed { idx, chosen ->
-                if (idx > 0) {
-                    val divider = View(this).apply {
-                        setBackgroundColor(Color.parseColor("#353A48"))
-                        layoutParams = android.widget.LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            (1.5f * density).toInt().coerceAtLeast(1)
-                        ).apply {
-                            topMargin = gap
-                            bottomMargin = gap
-                        }
-                    }
-                    root.addView(divider)
+            val options = modes.map { it.getLabel(this) }.toTypedArray()
+            activePopup?.dismiss()
+            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosenLabel ->
+                val chosen = modes.firstOrNull { it.getLabel(this) == chosenLabel } ?: SurfaceStyleConfig.NightMode.FOLLOW_SYSTEM
+                if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
+                    showSchedulePickerDialog()
+                } else {
+                    SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, chosen)
+                    LauncherThemeManager.applyThemeMode(chosen.key)
+                    applyLauncherSettingsStyle()
+                    refreshStyleTabUi()
                 }
-
-                val tv = android.widget.TextView(this).apply {
-                    text = chosen.label
-                    textSize = 16f
-                    typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
-                    setTextColor(Color.WHITE)
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                    layoutParams = android.widget.LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        (28 * density).toInt()
-                    )
-                    isClickable = true
-                    isFocusable = true
-                    setSafeOnClickListener {
-                        popupWindow.dismiss()
-                        if (chosen == SurfaceStyleConfig.NightMode.SCHEDULE) {
-                            showSchedulePickerDialog()
-                        } else {
-                            SurfaceStyleConfig.setNightMode(this@LauncherSettingsActivity, chosen)
-                            LauncherThemeManager.applyThemeMode(chosen.key)
-                            applyLauncherSettingsStyle()
-                            refreshStyleTabUi()
-                        }
-                    }
-                }
-                root.addView(tv)
             }
-
-            popupWindow.setOnDismissListener {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    binding.root.setRenderEffect(null)
-                }
-                binding.root.alpha = 1f
-            }
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                val blurPx = 4f * density
-                binding.root.setRenderEffect(
-                    android.graphics.RenderEffect.createBlurEffect(
-                        blurPx,
-                        blurPx,
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-                )
-            }
-            binding.root.alpha = 0.55f
-
-            popupWindow.showAsDropDown(anchor, anchor.width - widthPx, (6 * density).toInt())
         }
 
         refreshStyleTabUi()

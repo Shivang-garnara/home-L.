@@ -155,7 +155,7 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
             val btnGear = rowView.findViewById<ImageButton>(R.id.btnRowGear)
 
             ivIcon.setImageResource(iconForSlot(slot))
-            tvTitle.text = slot.title
+            tvTitle.text = slot.getTitle(this)
 
             rowView.setOnClickListener { openActionPickerFor(slot) }
 
@@ -192,7 +192,7 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
     private fun openActionPickerFor(slot: GestureSlot) {
         val intent = ChooseActionActivity.createIntent(
             context = this,
-            title = slot.title,
+            title = slot.getTitle(this),
             slotKey = slot.prefKey,
             folderMode = false
         )
@@ -204,7 +204,7 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
     private fun refreshAll() {
         // 1. Button Inputs
         val homeAction = GesturePreferences.getAction(prefs, GestureSlot.HOME_BUTTON)
-        binding.tvHomeButtonSummary.text = homeAction.displaySummary()
+        binding.tvHomeButtonSummary.text = homeAction.displaySummary(this)
         configureGearButton(binding.btnHomeButtonGear, GestureSlot.HOME_BUTTON, homeAction)
 
         val homeHasAction = !homeAction.isNone
@@ -234,7 +234,7 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         )
         binding.rowLongPressMenu.visibility = if (showLongMenu) View.VISIBLE else View.GONE
         val longMenuAction = GesturePreferences.getAction(prefs, GestureSlot.LONG_PRESS_MENU)
-        binding.tvLongMenuSummary.text = longMenuAction.displaySummary()
+        binding.tvLongMenuSummary.text = longMenuAction.displaySummary(this)
         configureGearButton(binding.btnLongMenuGear, GestureSlot.LONG_PRESS_MENU, longMenuAction)
 
         // 2. Infinite scroll conflict with Swipe left/right (Nova w00.b)
@@ -249,18 +249,18 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
             }
             holder.root.visibility = View.VISIBLE
             val action = GesturePreferences.getAction(prefs, slot)
-            holder.summary.text = action.displaySummary()
+            holder.summary.text = action.displaySummary(this)
             configureGearButton(holder.gear, slot, action)
         }
 
         // 3. Screen lock method summary
         val method = GesturePreferences.getScreenLockMethod(prefs)
         val statusSuffix = when {
-            ScreenLockHelper.isAccessibilityServiceRunning() -> " • Accessibility Active"
-            ScreenLockHelper.isDeviceAdminActive(this) -> " • Device Admin Active"
+            ScreenLockHelper.isAccessibilityServiceRunning() -> " • " + getString(R.string.screen_lock_accessibility_active)
+            ScreenLockHelper.isDeviceAdminActive(this) -> " • " + getString(R.string.screen_lock_device_admin_active)
             else -> ""
         }
-        binding.tvScreenLockMethodSummary.text = "${method.title}$statusSuffix"
+        binding.tvScreenLockMethodSummary.text = "${method.getTitle(this)}$statusSuffix"
     }
 
     private fun configureGearButton(gear: ImageButton, slot: GestureSlot, action: NamedAction) {
@@ -307,7 +307,7 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         }
 
         val tvTitle = TextView(this).apply {
-            text = "Expand notifications"
+            text = getString(R.string.nova_action_expand_status_bar)
             textSize = 18f
             setTextColor(resolved.textPrimary)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -315,8 +315,8 @@ class GesturesSettingsActivity : BaseActivity<ActivityGesturesSettingsBinding>()
         root.addView(tvTitle)
 
         val items = listOf(
-            "Haptic feedback" to GesturePreferences.isSwipeDownHaptic(prefs),
-            "Legacy fling mode (wait for swipe release)" to GesturePreferences.isSwipeDownLegacy(prefs)
+            getString(R.string.drawer_haptic_feedback) to GesturePreferences.isSwipeDownHaptic(prefs),
+            getString(R.string.swipe_down_legacy_mode) to GesturePreferences.isSwipeDownLegacy(prefs)
         )
         items.forEachIndexed { index, (label, initialChecked) ->
             val row = android.widget.LinearLayout(this).apply {

@@ -2,6 +2,7 @@ package com.example.launcherai.data.appdata
 
 import android.content.Context
 import android.content.Intent
+import com.example.launcherai.R
 import com.example.launcherai.gestures.GestureAction
 import com.example.launcherai.gestures.NovaAction
 
@@ -24,18 +25,30 @@ data class NamedAction(
     val isNone: Boolean
         get() = kind == Kind.NONE || (kind == Kind.NOVA_ACTION && novaAction == NovaAction.NONE)
 
-    fun displaySummary(): String {
-        if (isNone) return "None"
+    fun displaySummary(context: Context? = null): String {
+        if (isNone) {
+            return context?.getString(R.string.hs_placement_none) ?: "None"
+        }
         return when (kind) {
             Kind.NOVA_ACTION -> {
                 if (novaAction == NovaAction.GOTO_SCREEN) {
-                    "Jump to page (Page ${pageIndex + 1})"
+                    if (context != null) {
+                        "${context.getString(R.string.nova_action_goto_screen)} (${context.getString(R.string.nova_action_goto_screen_page, pageIndex + 1)})"
+                    } else {
+                        "Jump to page (Page ${pageIndex + 1})"
+                    }
                 } else {
-                    label.ifBlank { novaAction.title }
+                    if (context != null) {
+                        novaAction.getTitle(context)
+                    } else {
+                        label.ifBlank { novaAction.title }
+                    }
                 }
             }
-            Kind.APP, Kind.INTENT_URI -> label.ifBlank { "Custom shortcut" }
-            Kind.NONE -> "None"
+            Kind.APP, Kind.INTENT_URI -> label.ifBlank {
+                context?.getString(R.string.custom_shortcut) ?: "Custom shortcut"
+            }
+            Kind.NONE -> context?.getString(R.string.hs_placement_none) ?: "None"
         }
     }
 

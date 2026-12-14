@@ -252,6 +252,7 @@
     <string name="drawer_help_improve_folder">फ़ोल्डर सुधारने में मदद करें</string>
     <string name="drawer_help_improve_folder_desc">उत्पाद को बेहतर बनाने के लिए ऐप वर्गीकरण डेटा साझा करें।</string>
     <string name="drawer_help_improve_dont_send">न भेजें</string>
+    <string name="drawer_help_improve_send">भेजें</string>
     <string name="drawer_open_app_drawer">ऐप ड्रॉअर खोलें</string>
     <string name="drawer_open_mode_swipe">स्वाइप</string>
     <string name="drawer_pull_to_search">खोजने के लिए खींचें</string>
@@ -632,6 +633,9 @@
 
     <string name="long_press_menu">लॉन्ग-प्रेस मेनू</string>
     <string name="none">कोई नहीं</string>
+    <string name="size_small">छोटा</string>
+    <string name="size_medium">मध्यम</string>
+    <string name="size_large">बड़ा</string>
     <string name="infinite_scroll_disabled_swipe_msg">होम स्क्रीन सेटिंग्स में अनंत स्क्रॉल सक्षम होने के कारण बाएं और दाएं स्वाइप अक्षम हैं।</string>
 
     <string name="palette">पैलेट</string>
@@ -699,6 +703,103 @@
     <string name="hue">ह्यू</string>
     <string name="saturation">सैचुरेशन</string>
     <string name="brightness">ब्राइटनेस</string>
+    <string name="disabled">अक्षम</string>
+    <string name="transparent">पारदर्शी</string>
+    <string name="dock_subtitle_format">%1$d आइकन • %2$s</string>
+    <string name="font_normal">सामान्य</string>
+    <string name="font_medium">मध्यम</string>
+    <string name="font_condensed">संक्षिप्त</string>
+    <string name="font_light">हल्का</string>
+    <string name="on">चालू</string>
+    <string name="off">बंद</string>
+    <string name="reverse">रिवर्स</string>
+
+    <string name="date_format_title">दिनांक प्रारूप</string>
+    <string name="date_format_long">31 जनवरी</string>
+    <string name="date_format_medium">31 जन</string>
+    <string name="date_format_short">1/31</string>
+
+    <!-- Rate Us Dialog -->
+    <string name="rate_us_exclamation">हमें रेट करें!</string>
+    <string name="enjoying_our_app">हमारे ऐप का आनंद ले रहे हैं?</string>
+    <string name="rate_us_desc">ऐप का आनंद ले रहे हैं? हमें रेटिंग दें और इसे और बेहतर बनाने में मदद करें!</string>
+    <string name="rate_us_now">अभी रेट करें</string>
+
+    <!-- Feed Transition Animation Dialog -->
+    <string name="overlay">ओवरले</string>
+    <string name="transition_anim_page_desc">Pixel Launcher से प्रेरित सहज पेज-स्नैपिंग प्रभाव उपयोग करें।</string>
+    <string name="transition_anim_overlay_desc">धीमे डिवाइस पर सहज स्क्रॉलिंग के लिए ओवरले ट्रांज़िशन उपयोग करें।</string>
+
+    <!-- Nova Actions -->
+    <string name="nova_action_default_screen">डिफ़ॉल्ट पेज</string>
+    <string name="nova_action_goto_screen">पेज पर जाएं</string>
+    <string name="nova_action_expand_status_bar">नोटिफिकेशन विस्तारित करें</string>
+    <string name="nova_action_expand_status_settings">क्विक सेटिंग्स विस्तारित करें</string>
+    <string name="nova_action_toggle_status_bar">नोटिफिकेशन बार टॉगल करें</string>
+    <string name="nova_action_toggle_dock">डॉक टॉगल करें</string>
+    <string name="nova_action_show_previews">डेस्कटॉप प्रीव्यू</string>
+    <string name="nova_action_recent_apps">हाल के ऐप्स</string>
+    <string name="nova_action_app_search">Nova खोज</string>
+    <string name="nova_action_text_search">खोज</string>
+    <string name="nova_action_voice_search">वॉयस सर्च</string>
+    <string name="nova_action_assist">असिस्टेंट</string>
+    <string name="nova_action_google_lens">गूगल लेंस</string>
+    <string name="nova_action_google_now">गूगल डिस्कवर</string>
+    <string name="nova_action_settings">Nova सेटिंग्स</string>
+    <string name="nova_action_screen_off">स्क्रीन लॉक</string>
+    <string name="nova_action_first_item_in_folder">फ़ोल्डर में पहला आइटम</string>
+    <string name="nova_action_open_folder">फ़ोल्डर खोलें</string>
+
+    <!-- Gestures & Hardware Buttons -->
+    <string name="gesture_home_button">होम बटन</string>
+    <string name="gesture_long_press_menu">लॉन्ग-प्रेस मेनू</string>
+    <string name="gesture_swipe_up">ऊपर स्वाइप</string>
+    <string name="gesture_swipe_down">नीचे स्वाइप</string>
+    <string name="gesture_swipe_left">बाएं स्वाइप</string>
+    <string name="gesture_swipe_right">दाएं स्वाइप</string>
+    <string name="gesture_double_tap">डबल टैप</string>
+    <string name="gesture_double_tap_swipe_up">डबल टैप + ऊपर स्वाइप</string>
+    <string name="gesture_double_tap_swipe_down">डबल टैप + नीचे स्वाइप</string>
+    <string name="gesture_pinch_in">पिनच इन</string>
+    <string name="gesture_pinch_out">पिनच आउट</string>
+    <string name="gesture_two_finger_swipe_up">दो उंगली ऊपर स्वाइप</string>
+    <string name="gesture_two_finger_swipe_down">दो उंगली नीचे स्वाइप</string>
+    <string name="gesture_rotate_cw">दो उंगली रोटेशन (घड़ी की दिशा में)</string>
+    <string name="gesture_rotate_ccw">दो उंगली रोटेशन (घड़ी की विपरीत दिशा में)</string>
+
+    <!-- Screen Lock Methods -->
+    <string name="screen_lock_auto_title">स्वचालित</string>
+    <string name="screen_lock_auto_summary">Android 9+ पर एक्सेसिबिलिटी या सक्षम होने पर डिवाइस एडमिन उपयोग करता है</string>
+    <string name="screen_lock_accessibility_title">एक्सेसिबिलिटी</string>
+    <string name="screen_lock_accessibility_summary">फिंगरप्रिंट/बायोमेट्रिक अनलॉक को तोड़े बिना लॉक करने के लिए एक्सेसिबिलिटी सेवा उपयोग करता है (Android 9+)</string>
+    <string name="screen_lock_device_admin_title">डिवाइस एडमिन</string>
+    <string name="screen_lock_device_admin_summary">डिवाइस एडमिन फोर्स-लॉक API उपयोग करता है (कुछ डिवाइस पर लॉक के बाद PIN की आवश्यकता हो सकती है)</string>
+    <string name="screen_lock_timeout_title">टाइमआउट</string>
+    <string name="screen_lock_timeout_summary">स्क्रीन टाइमआउट को न्यूनतम करता है और डिस्प्ले सोने तक स्क्रीन को डिम करता है</string>
+
+    <!-- Style Palette Types & Night Modes -->
+    <string name="palette_system">सिस्टम</string>
+    <string name="palette_wallpaper">स्थानीय वॉलपेपर</string>
+    <string name="palette_custom">कस्टम</string>
+    <string name="night_mode_light">लाइट</string>
+    <string name="night_mode_dark">डार्क</string>
+    <string name="night_mode_auto">ऑटो</string>
+
+    <!-- Transition Effects -->
+    <string name="effect_none">कोई नहीं</string>
+    <string name="effect_simple">सरल</string>
+    <string name="effect_cube">क्यूब</string>
+    <string name="effect_card_stack">कार्ड स्टैक</string>
+    <string name="effect_accordion">अकॉर्डियन</string>
+    <string name="effect_flip">फ्लिप</string>
+    <string name="effect_flip_vertical">वर्टिकल फ्लिप</string>
+    <string name="effect_glass">ग्लास</string>
+    <string name="effect_in_and_out">इन एंड आउट</string>
+    <string name="effect_revolving_door">रिवॉल्विंग डोर</string>
+    <string name="effect_tablet">टैबलेट</string>
+    <string name="effect_throw">थ्रो</string>
+    <string name="effect_wipe">वाइप</string>
+    <string name="effect_zoom_fade">ज़ूम फ़ेड</string>
     <string name="apply">लागू करें</string>
     <string name="cancel">रद्द करें</string>
     <string name="ok">ठीक है</string>
@@ -747,4 +848,32 @@
     <string name="touch_and_hold_move_widget_toast">विजेट मूव करने के लिए टच एंड होल्ड करें।</string>
     <string name="contacts_permission_denied_toast">संपर्क अनुमति अस्वीकृत</string>
     <string name="style_reset_toast">%1$s स्टाइल रीसेट</string>
+    <string name="set_as_default_launcher">डिफ़ॉल्ट लॉन्चर के रूप में सेट करें?</string>
+    <string name="launcherai_search">LauncherAI खोज</string>
+    <string name="choose_how_your_search_window_looks_and_works">चुनें कि आपकी खोज विंडो कैसी दिखे और काम करे।</string>
+    <string name="directly_use_google_app">सीधे गूगल ऐप उपयोग करें</string>
+    <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">खोज के लिए गूगल ऐप उपयोग करें। खोज विंडो कस्टमाइज़ेशन उपलब्ध नहीं होगा, लेकिन ऐप ड्रॉअर खोज अभी भी काम करेगी।</string>
+    <string name="hex">हेक्स</string>
+
+    <!-- Weather Gear Dialog -->
+    <string name="weather_dialog_title">मौसम</string>
+    <string name="weather_units_title">इकाइयाँ</string>
+    <string name="weather_unit_fahrenheit">फ़ारेनहाइट</string>
+    <string name="weather_unit_celsius">सेल्सियस</string>
+    <string name="weather_open_custom_tab">कस्टम टैब में खोलें</string>
+    <string name="weather_location_title">स्थान</string>
+    <string name="weather_location_auto">स्वचालित</string>
+    <string name="weather_location_manual">मैन्युअल</string>
+    <string name="weather_accuweather_notice">AccuWeather\nLauncherAI और AccuWeather की साझेदारी मौसम की जानकारी प्रदान करती है जो https://accuweather.com पर क्लिक करती है।</string>
+    <string name="powered_by_accuweather">AccuWeather द्वारा संचालित</string>
+    <string name="assistant_icon_title">सहायक आइकन</string>
+    <string name="play_store_title">प्ले स्टोर</string>
+    <string name="google_app_title">गूगल ऐप</string>
+    <string name="launcher_search_title">लॉन्चर खोज</string>
+    <string name="app_installed">इंस्टॉल है</string>
+    <string name="custom_shortcut">कस्टम शॉर्टकट</string>
+    <string name="nova_action_goto_screen_page">पेज %1$d</string>
+    <string name="screen_lock_accessibility_active">एक्सेसिबिलिटी सक्रिय</string>
+    <string name="screen_lock_device_admin_active">डिवाइस एडमिन सक्रिय</string>
+    <string name="swipe_down_legacy_mode">लेगेसी फ्लिंग मोड (स्वाइप रीलीज का इंतजार करें)</string>
 </resources>

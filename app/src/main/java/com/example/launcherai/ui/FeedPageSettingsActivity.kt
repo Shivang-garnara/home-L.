@@ -78,7 +78,7 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
         // Suggested shortcuts rows (1..4)
         val rows = prefs.getInt(KEY_FEED_SHORTCUT_ROWS, 1).coerceIn(1, 4)
         binding.seekSuggestedRows.progress = rows - 1
-        binding.tvSuggestedRowsValue.text = "$rows rows"
+        binding.tvSuggestedRowsValue.text = "$rows ${getString(R.string.rows)}"
         binding.btnRowsMinus.setOnClickListener {
             val cur = prefs.getInt(KEY_FEED_SHORTCUT_ROWS, 1).coerceIn(1, 4)
             updateSuggestedRows((cur - 1).coerceIn(1, 4))
@@ -114,10 +114,15 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
 
         // Additional feed
         binding.tvAdditionalFeedValue.setOnClickListener { anchor ->
-            val options = arrayOf("None", "Google")
+            val providers = listOf(
+                "None" to getString(R.string.hs_placement_none),
+                "Google" to getString(R.string.google)
+            )
+            val displayOptions = providers.map { it.second }.toTypedArray()
             activePopup?.dismiss()
-            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosen ->
-                prefs.edit().putString(KEY_FEED_ADDITIONAL_PROVIDER, chosen).apply()
+            activePopup = SetupDropdownPopup.show(this, anchor, displayOptions) { chosen ->
+                val key = providers.firstOrNull { it.second == chosen }?.first ?: "Google"
+                prefs.edit().putString(KEY_FEED_ADDITIONAL_PROVIDER, key).apply()
                 binding.tvAdditionalFeedValue.text = chosen
             }
         }
@@ -129,11 +134,31 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
 
         // Theme
         binding.tvFeedThemeValue.setOnClickListener { anchor ->
-            val options = arrayOf("Follow Launcher mode", "Light", "Dark")
+            val themes = listOf(
+                "Follow Launcher mode" to getString(R.string.follow_launcher_mode),
+                "Light" to getString(R.string.night_mode_light),
+                "Dark" to getString(R.string.night_mode_dark)
+            )
+            val displayOptions = themes.map { it.second }.toTypedArray()
             activePopup?.dismiss()
-            activePopup = SetupDropdownPopup.show(this, anchor, options) { chosen ->
-                prefs.edit().putString(KEY_FEED_THEME, chosen).apply()
+            activePopup = SetupDropdownPopup.show(this, anchor, displayOptions) { chosen ->
+                val key = themes.firstOrNull { it.second == chosen }?.first ?: "Follow Launcher mode"
+                prefs.edit().putString(KEY_FEED_THEME, key).apply()
                 binding.tvFeedThemeValue.text = chosen
+            }
+        }
+
+        // Google Now Companion click
+        binding.rowGoogleNowCompanion.setOnClickListener {
+            if (isGoogleCompanionInstalled()) {
+                val launchIntent = packageManager.getLaunchIntentForPackage(GOOGLE_PACKAGE_NAME)
+                if (launchIntent != null) {
+                    startActivity(launchIntent)
+                } else {
+                    openGoogleCompanionDownload()
+                }
+            } else {
+                openGoogleCompanionDownload()
             }
         }
 
@@ -235,16 +260,73 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
         binding.tvFeedThemeValue.setTextColor(resolved.textPrimary)
     }
 
+    private fun formatAdditionalProvider(key: String?): String {
+        return when (key) {
+            "None" -> getString(R.string.hs_placement_none)
+            "Google" -> getString(R.string.google)
+            else -> getString(R.string.google)
+        }
+    }
+
+    private fun formatFeedTheme(key: String?): String {
+        return when (key) {
+            "Follow Launcher mode" -> getString(R.string.follow_launcher_mode)
+            "Light" -> getString(R.string.night_mode_light)
+            "Dark" -> getString(R.string.night_mode_dark)
+            else -> getString(R.string.follow_launcher_mode)
+        }
+    }
+
+    private fun formatFeedTransition(key: String?): String {
+        return when (key) {
+            "Page" -> getString(R.string.page)
+            "Overlay" -> getString(R.string.overlay)
+            else -> getString(R.string.page)
+        }
+    }
+
     private fun updateSuggestedRows(rows: Int) {
         prefs.edit().putInt(KEY_FEED_SHORTCUT_ROWS, rows).apply()
         binding.seekSuggestedRows.progress = rows - 1
-        binding.tvSuggestedRowsValue.text = "$rows rows"
+        binding.tvSuggestedRowsValue.text = "$rows ${getString(R.string.rows)}"
+    }
+
+    private fun isGoogleCompanionInstalled(): Boolean {
+        return try {
+            packageManager.getPackageInfo(GOOGLE_PACKAGE_NAME, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openGoogleCompanionDownload() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$GOOGLE_PACKAGE_NAME")))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$GOOGLE_PACKAGE_NAME")))
+            } catch (_: Exception) {
+                showToast(getString(R.string.google_feed_unavailable_toast))
+            }
+        }
     }
 
     private fun refreshSummaries() {
-        binding.tvAdditionalFeedValue.text = prefs.getString(KEY_FEED_ADDITIONAL_PROVIDER, "Google") ?: "Google"
-        binding.tvTransitionAnimationValue.text = prefs.getString(KEY_FEED_TRANSITION, "Page") ?: "Page"
-        binding.tvFeedThemeValue.text = prefs.getString(KEY_FEED_THEME, "Follow Launcher mode") ?: "Follow Launcher mode"
+        val provider = prefs.getString(KEY_FEED_ADDITIONAL_PROVIDER, "Google") ?: "Google"
+        val transition = prefs.getString(KEY_FEED_TRANSITION, "Page") ?: "Page"
+        val theme = prefs.getString(KEY_FEED_THEME, "Follow Launcher mode") ?: "Follow Launcher mode"
+
+        binding.tvAdditionalFeedValue.text = formatAdditionalProvider(provider)
+        binding.tvTransitionAnimationValue.text = formatFeedTransition(transition)
+        binding.tvFeedThemeValue.text = formatFeedTheme(theme)
+
+        val isInstalled = isGoogleCompanionInstalled()
+        binding.tvGoogleNowCompanionStatus.text = if (isInstalled) {
+            getString(R.string.app_installed)
+        } else {
+            getString(R.string.app_not_installed)
+        }
     }
 
     private fun showFrequentAppsGridDialog() {
@@ -461,7 +543,7 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
         dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
         dialogBinding.btnOk.setOnClickListener {
             prefs.edit().putString(KEY_FEED_TRANSITION, selected).apply()
-            binding.tvTransitionAnimationValue.text = selected
+            binding.tvTransitionAnimationValue.text = formatFeedTransition(selected)
             dialog.dismiss()
         }
 
@@ -476,6 +558,7 @@ class FeedPageSettingsActivity : BaseActivity<ActivityFeedPageSettingsBinding>()
     }
 
     companion object {
+        private const val GOOGLE_PACKAGE_NAME = "com.google.android.googlequicksearchbox"
         const val KEY_FEED_SHOW_BEFORE_FIRST = "key_feed_show_before_first_page"
         const val KEY_FEED_FREQUENT_APPS = "key_feed_frequent_apps"
         const val KEY_FEED_FREQUENT_APPS_ROWS = "key_feed_frequent_apps_rows"

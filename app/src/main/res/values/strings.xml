@@ -839,6 +839,14 @@
     <string name="screen_lock_timeout_title">Timeout</string>
     <string name="screen_lock_timeout_summary">Turns screen timeout to minimum and dims screen until display sleeps</string>
 
+    <!-- Style Palette Types & Night Modes -->
+    <string name="palette_system">System</string>
+    <string name="palette_wallpaper">Local Wallpaper</string>
+    <string name="palette_custom">Custom</string>
+    <string name="night_mode_light">Light</string>
+    <string name="night_mode_dark">Dark</string>
+    <string name="night_mode_auto">Auto</string>
+
     <!-- Transition Effects -->
     <string name="effect_none">None</string>
     <string name="effect_simple">Simple</string>
@@ -870,6 +878,28 @@
     <string name="set">Set</string>
     <string name="try_again">Try Again</string>
     <string name="oops_try_again">Oops! Try Again</string>
+
+    <!-- Weather Gear Dialog -->
+    <string name="weather_dialog_title">Weather</string>
+    <string name="weather_units_title">Units</string>
+    <string name="weather_unit_fahrenheit">Fahrenheit</string>
+    <string name="weather_unit_celsius">Celsius</string>
+    <string name="weather_open_custom_tab">Open in Custom Tab</string>
+    <string name="weather_location_title">Location</string>
+    <string name="weather_location_auto">Auto</string>
+    <string name="weather_location_manual">Manual</string>
+    <string name="weather_accuweather_notice">AccuWeather\nLauncherAI and AccuWeather\'s partnership provides weather information that clicks through to https://accuweather.com.</string>
+    <string name="powered_by_accuweather">Powered by AccuWeather</string>
+    <string name="assistant_icon_title">Assistant icon</string>
+    <string name="play_store_title">Play Store</string>
+    <string name="google_app_title">Google App</string>
+    <string name="launcher_search_title">Launcher Search</string>
+    <string name="app_installed">Installed</string>
+    <string name="custom_shortcut">Custom shortcut</string>
+    <string name="nova_action_goto_screen_page">Page %1$d</string>
+    <string name="screen_lock_accessibility_active">Accessibility Active</string>
+    <string name="screen_lock_device_admin_active">Device Admin Active</string>
+    <string name="swipe_down_legacy_mode">Legacy fling mode (wait for swipe release)</string>
     <string name="something_went_wrong_msg">Something went wrong. Please try again in a moment.</string>
 
     <string name="widgets_cannot_be_in_dock_toast">Widgets cannot be placed in the dock</string>

@@ -237,7 +237,7 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
 
         // Grid & Style & Placements
         binding.tvDrawerGridSubtitle.text = "$gridRows x $gridCols"
-        binding.tvDrawerStyleValue.text = drawerStyle
+        binding.tvDrawerStyleValue.text = getDrawerStyleDisplayLabel(drawerStyle)
         binding.tvDrawerAnimationValue.text = animationLabel(drawerAnimation)
         binding.tvDrawerSearchBarPlacementValue.text = getPlacementDisplayLabel(searchBarPlacement)
         binding.tvDrawerTabBarPlacementValue.text = getPlacementDisplayLabel(tabBarPlacement)
@@ -569,15 +569,28 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         dialog.show(supportFragmentManager, DrawerGridDialogFragment.TAG)
     }
 
+    private fun getDrawerStyleDisplayLabel(key: String): String = when (key.uppercase()) {
+        "LIST" -> getString(R.string.setup_drawer_style_list)
+        "HORIZONTAL" -> getString(R.string.setup_drawer_style_horizontal)
+        else -> getString(R.string.setup_drawer_style_vertical)
+    }
+
     private fun showDrawerStyleDropdown() {
-        val styles = arrayOf("Vertical", "List", "Horizontal")
+        val styleKeys = arrayOf("Vertical", "List", "Horizontal")
+        val styleDisplayLabels = arrayOf(
+            getString(R.string.setup_drawer_style_vertical),
+            getString(R.string.setup_drawer_style_list),
+            getString(R.string.setup_drawer_style_horizontal)
+        )
         activePopup?.dismiss()
-        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerStyleValue, styles) { chosen ->
-            drawerStyle = chosen
-            binding.tvDrawerStyleValue.text = drawerStyle
+        activePopup = SetupDropdownPopup.show(this, binding.tvDrawerStyleValue, styleDisplayLabels) { chosenDisplay ->
+            val index = styleDisplayLabels.indexOf(chosenDisplay).coerceAtLeast(0)
+            val chosenKey = styleKeys[index]
+            drawerStyle = chosenKey
+            binding.tvDrawerStyleValue.text = chosenDisplay
             getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
                 .edit()
-                .putString("key_app_drawer_style", drawerStyle)
+                .putString("key_app_drawer_style", chosenKey)
                 .apply()
             updatePreview()
         }

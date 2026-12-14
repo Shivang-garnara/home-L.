@@ -252,6 +252,7 @@
     <string name="drawer_help_improve_folder">Help improve folders</string>
     <string name="drawer_help_improve_folder_desc">Share app categorisation data to make the product better.</string>
     <string name="drawer_help_improve_dont_send">Don’t send</string>
+    <string name="drawer_help_improve_send">Send</string>
     <string name="drawer_open_app_drawer">Open app drawer</string>
     <string name="drawer_open_mode_swipe">Swipe</string>
     <string name="drawer_pull_to_search">Pull to search</string>
@@ -632,6 +633,9 @@
 
     <string name="long_press_menu">Long-press Menu</string>
     <string name="none">None</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
     <string name="infinite_scroll_disabled_swipe_msg">Swipe left and Swipe right are disabled because Infinite scroll is enabled in Home Screen settings.</string>
 
     <string name="palette">Palette</string>
@@ -699,6 +703,103 @@
     <string name="hue">Hue</string>
     <string name="saturation">Saturation</string>
     <string name="brightness">Brightness</string>
+    <string name="disabled">Disabled</string>
+    <string name="transparent">Transparent</string>
+    <string name="dock_subtitle_format">%1$d icons • %2$s</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_light">Light</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="reverse">Reverse</string>
+
+    <string name="date_format_title">Date format</string>
+    <string name="date_format_long">January 31</string>
+    <string name="date_format_medium">Jan 31</string>
+    <string name="date_format_short">1/31</string>
+
+    <!-- Rate Us Dialog -->
+    <string name="rate_us_exclamation">Rate Us!</string>
+    <string name="enjoying_our_app">Enjoying Our App?</string>
+    <string name="rate_us_desc">Enjoying the app? Leave us a rating and help us make it even better!</string>
+    <string name="rate_us_now">Rate Us Now</string>
+
+    <!-- Feed Transition Animation Dialog -->
+    <string name="overlay">Overlay</string>
+    <string name="transition_anim_page_desc">Use a smooth page-snapping effect inspired by Pixel Launcher.</string>
+    <string name="transition_anim_overlay_desc">Use an overlay transition for smoother scrolling on slower devices.</string>
+
+    <!-- Nova Actions -->
+    <string name="nova_action_default_screen">Default page</string>
+    <string name="nova_action_goto_screen">Jump to page</string>
+    <string name="nova_action_expand_status_bar">Expand notifications</string>
+    <string name="nova_action_expand_status_settings">Expand quick settings</string>
+    <string name="nova_action_toggle_status_bar">Toggle notification bar</string>
+    <string name="nova_action_toggle_dock">Toggle dock</string>
+    <string name="nova_action_show_previews">Desktop previews</string>
+    <string name="nova_action_recent_apps">Recent apps</string>
+    <string name="nova_action_app_search">Nova Search</string>
+    <string name="nova_action_text_search">Search</string>
+    <string name="nova_action_voice_search">Voice search</string>
+    <string name="nova_action_assist">Assistant</string>
+    <string name="nova_action_google_lens">Google Lens</string>
+    <string name="nova_action_google_now">Google Discover</string>
+    <string name="nova_action_settings">Nova Settings</string>
+    <string name="nova_action_screen_off">Screen lock</string>
+    <string name="nova_action_first_item_in_folder">First item in folder</string>
+    <string name="nova_action_open_folder">Open folder</string>
+
+    <!-- Gestures & Hardware Buttons -->
+    <string name="gesture_home_button">Home button</string>
+    <string name="gesture_long_press_menu">Long-press Menu</string>
+    <string name="gesture_swipe_up">Swipe up</string>
+    <string name="gesture_swipe_down">Swipe down</string>
+    <string name="gesture_swipe_left">Swipe left</string>
+    <string name="gesture_swipe_right">Swipe right</string>
+    <string name="gesture_double_tap">Double tap</string>
+    <string name="gesture_double_tap_swipe_up">Double tap + swipe up</string>
+    <string name="gesture_double_tap_swipe_down">Double tap + swipe down</string>
+    <string name="gesture_pinch_in">Pinch in</string>
+    <string name="gesture_pinch_out">Pinch out</string>
+    <string name="gesture_two_finger_swipe_up">Two finger swipe up</string>
+    <string name="gesture_two_finger_swipe_down">Two finger swipe down</string>
+    <string name="gesture_rotate_cw">Two finger rotation (clockwise)</string>
+    <string name="gesture_rotate_ccw">Two finger rotation (counterclockwise)</string>
+
+    <!-- Screen Lock Methods -->
+    <string name="screen_lock_auto_title">Automatic</string>
+    <string name="screen_lock_auto_summary">Uses Accessibility on Android 9+ or Device Admin if enabled</string>
+    <string name="screen_lock_accessibility_title">Accessibility</string>
+    <string name="screen_lock_accessibility_summary">Uses Accessibility service to lock without breaking fingerprint/biometric unlock (Android 9+)</string>
+    <string name="screen_lock_device_admin_title">Device Admin</string>
+    <string name="screen_lock_device_admin_summary">Uses Device Admin force-lock API (may require PIN after lock on some devices)</string>
+    <string name="screen_lock_timeout_title">Timeout</string>
+    <string name="screen_lock_timeout_summary">Turns screen timeout to minimum and dims screen until display sleeps</string>
+
+    <!-- Style Palette Types & Night Modes -->
+    <string name="palette_system">System</string>
+    <string name="palette_wallpaper">Local Wallpaper</string>
+    <string name="palette_custom">Custom</string>
+    <string name="night_mode_light">Light</string>
+    <string name="night_mode_dark">Dark</string>
+    <string name="night_mode_auto">Auto</string>
+
+    <!-- Transition Effects -->
+    <string name="effect_none">None</string>
+    <string name="effect_simple">Simple</string>
+    <string name="effect_cube">Cube</string>
+    <string name="effect_card_stack">Card stack</string>
+    <string name="effect_accordion">Accordion</string>
+    <string name="effect_flip">Flip</string>
+    <string name="effect_flip_vertical">Flip vertical</string>
+    <string name="effect_glass">Glass</string>
+    <string name="effect_in_and_out">In and out</string>
+    <string name="effect_revolving_door">Revolving door</string>
+    <string name="effect_tablet">Tablet</string>
+    <string name="effect_throw">Throw</string>
+    <string name="effect_wipe">Wipe</string>
+    <string name="effect_zoom_fade">Zoom fade</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
@@ -747,4 +848,32 @@
     <string name="touch_and_hold_move_widget_toast">Touch &amp; hold to move a widget.</string>
     <string name="contacts_permission_denied_toast">Contacts permission denied</string>
     <string name="style_reset_toast">%1$s style reset</string>
+    <string name="set_as_default_launcher">Set as Default Launcher?</string>
+    <string name="launcherai_search">LauncherAI Search</string>
+    <string name="choose_how_your_search_window_looks_and_works">Choose how your search window looks and works.</string>
+    <string name="directly_use_google_app">Directly use Google App</string>
+    <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">Use the Google App for searching. Search window customisation won’t be available, but app drawer search will still work.</string>
+    <string name="hex">Hex</string>
+
+    <!-- Weather Gear Dialog -->
+    <string name="weather_dialog_title">Weather</string>
+    <string name="weather_units_title">Units</string>
+    <string name="weather_unit_fahrenheit">Fahrenheit</string>
+    <string name="weather_unit_celsius">Celsius</string>
+    <string name="weather_open_custom_tab">Open in Custom Tab</string>
+    <string name="weather_location_title">Location</string>
+    <string name="weather_location_auto">Auto</string>
+    <string name="weather_location_manual">Manual</string>
+    <string name="weather_accuweather_notice">AccuWeather\nLauncherAI and AccuWeather\'s partnership provides weather information that clicks through to https://accuweather.com.</string>
+    <string name="powered_by_accuweather">Powered by AccuWeather</string>
+    <string name="assistant_icon_title">Assistant icon</string>
+    <string name="play_store_title">Play Store</string>
+    <string name="google_app_title">Google App</string>
+    <string name="launcher_search_title">Launcher Search</string>
+    <string name="app_installed">Installed</string>
+    <string name="custom_shortcut">Custom shortcut</string>
+    <string name="nova_action_goto_screen_page">Page %1$d</string>
+    <string name="screen_lock_accessibility_active">Accessibility Active</string>
+    <string name="screen_lock_device_admin_active">Device Admin Active</string>
+    <string name="swipe_down_legacy_mode">Legacy fling mode (wait for swipe release)</string>
 </resources>

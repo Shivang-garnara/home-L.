@@ -3725,8 +3725,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         drawerAdapter.updateApps(sorted)
         fastScroller.updateApps(sorted)
         val query = viewModel.searchQuery.value
+        refreshDrawerSuggestionChips()
+        val hasContacts = findViewById<LinearLayout>(R.id.llDrawerContactCards)?.visibility == View.VISIBLE
         tvDrawerEmpty.visibility =
-            if (sorted.isEmpty() && query.isNotBlank()) View.VISIBLE else View.GONE
+            if (sorted.isEmpty() && query.isNotBlank() && !hasContacts) View.VISIBLE else View.GONE
 
         val rememberPos = prefs.getBoolean("key_drawer_remember_position", false)
         if (query.isBlank() && selectedCategory == "All" && rememberPos && (savedDrawerPosition > 0 || savedDrawerOffset != 0)) {
@@ -3736,8 +3738,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 )
             }
         }
-
-        refreshDrawerSuggestionChips()
     }
 
     private var isRefreshingDrawerChips = false

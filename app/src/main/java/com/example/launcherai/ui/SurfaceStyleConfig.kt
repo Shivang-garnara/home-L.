@@ -12,19 +12,18 @@ import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.data.appdata.SurfaceStyle
 import java.util.Calendar
 
-/**
- * Nova Launcher-parity Style configuration:
- * - Global Palette (System, Local Wallpaper, Custom)
- * - Global Mode (Follow system, Light, Dark, Auto, Schedule)
- * - Per-Surface Style (Surface, Text + min contrast, Accent + min contrast)
- *   across all 10 launcher surfaces.
- */
 object SurfaceStyleConfig {
 
-    enum class PaletteType(val key: String, val label: String) {
-        SYSTEM("SYSTEM", "System"),
-        WALLPAPER("WALLPAPER", "Local Wallpaper"),
-        CUSTOM("CUSTOM", "Custom");
+    enum class PaletteType(
+        val key: String,
+        val label: String,
+        @androidx.annotation.StringRes val stringResId: Int
+    ) {
+        SYSTEM("SYSTEM", "System", R.string.palette_system),
+        WALLPAPER("WALLPAPER", "Local Wallpaper", R.string.palette_wallpaper),
+        CUSTOM("CUSTOM", "Custom", R.string.palette_custom);
+
+        fun getLabel(context: Context): String = context.getString(stringResId)
 
         companion object {
             fun fromKey(key: String?): PaletteType =
@@ -32,12 +31,18 @@ object SurfaceStyleConfig {
         }
     }
 
-    enum class NightMode(val key: String, val label: String) {
-        FOLLOW_SYSTEM("SYSTEM", "Follow system"),
-        LIGHT("LIGHT", "Light"),
-        DARK("DARK", "Dark"),
-        AUTO("AUTO", "Auto"),
-        SCHEDULE("SCHEDULE", "Schedule");
+    enum class NightMode(
+        val key: String,
+        val label: String,
+        @androidx.annotation.StringRes val stringResId: Int
+    ) {
+        FOLLOW_SYSTEM("SYSTEM", "Follow system", R.string.follow_system),
+        LIGHT("LIGHT", "Light", R.string.night_mode_light),
+        DARK("DARK", "Dark", R.string.night_mode_dark),
+        AUTO("AUTO", "Auto", R.string.night_mode_auto),
+        SCHEDULE("SCHEDULE", "Schedule", R.string.schedule);
+
+        fun getLabel(context: Context): String = context.getString(stringResId)
 
         companion object {
             fun fromKey(key: String?): NightMode =
