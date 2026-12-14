@@ -647,6 +647,8 @@
     <string name="schedule">الجدول</string>
     <string name="day_schedule_time">النهار:  6:00 ص</string>
     <string name="night_schedule_time">الليل:  10:00 م</string>
+    <string name="schedule_day_format">النهار:  %1$s</string>
+    <string name="schedule_night_format">الليل:  %1$s</string>
     <string name="feature_title">عنوان الميزة</string>
     <string name="not_available_yet">غير متاح بعد</string>
     <string name="back_to_settings">العودة إلى الإعدادات</string>

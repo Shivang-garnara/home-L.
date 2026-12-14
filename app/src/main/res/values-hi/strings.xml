@@ -647,6 +647,8 @@
     <string name="schedule">शेड्यूल</string>
     <string name="day_schedule_time">दिन:  6:00 AM</string>
     <string name="night_schedule_time">रात:  10:00 PM</string>
+    <string name="schedule_day_format">दिन:  %1$s</string>
+    <string name="schedule_night_format">रात:  %1$s</string>
     <string name="feature_title">फ़ीचर शीर्षक</string>
     <string name="not_available_yet">अभी उपलब्ध नहीं</string>
     <string name="back_to_settings">सेटिंग्स पर वापस जाएं</string>

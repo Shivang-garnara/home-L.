@@ -647,6 +647,8 @@
     <string name="schedule">Schedule</string>
     <string name="day_schedule_time">Day:  6:00 AM</string>
     <string name="night_schedule_time">Night:  10:00 PM</string>
+    <string name="schedule_day_format">Day:  %1$s</string>
+    <string name="schedule_night_format">Night:  %1$s</string>
     <string name="feature_title">Feature Title</string>
     <string name="not_available_yet">Not available yet</string>
     <string name="back_to_settings">Back to Settings</string>
