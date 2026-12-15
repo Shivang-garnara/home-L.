@@ -293,7 +293,7 @@
                     android:id="@+id/previewFolderHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_8sdp"
+                    android:layout_marginTop="@dimen/_4sdp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -420,7 +420,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_8sdp"
+                    android:layout_marginTop="@dimen/_4sdp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -1152,7 +1152,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_8sdp"
+                    android:layout_marginTop="@dimen/_4sdp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 

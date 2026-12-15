@@ -963,7 +963,7 @@ class FolderSettingsActivity : BaseActivity<ActivityFolderSettingsBinding>() {
         } else {
             folderIconSizePercent
         }
-        val iconPx = (36f * density * (effectiveIconPct / 100f)).toInt().coerceIn((24 * density).toInt(), (48 * density).toInt())
+        val iconPx = (30f * density * (effectiveIconPct / 100f)).toInt().coerceIn((22 * density).toInt(), (38 * density).toInt())
         val iconShape = prefs.getString("key_icon_shape", "Round") ?: "Round"
         val iconViews = arrayOf(binding.ivSampleApp1, binding.ivSampleApp2, binding.ivSampleApp3, binding.ivSampleApp4)
         val labelViews = arrayOf(binding.tvSampleApp1, binding.tvSampleApp2, binding.tvSampleApp3, binding.tvSampleApp4)

@@ -1,26 +1,28 @@
 package com.example.launcherai.ui
 
+import android.content.DialogInterface
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-/**
- * Nova Launcher-parity Custom Color Picker BottomSheet (ColorPickerBottomSheet).
- * Provides Hue, Saturation, and Brightness gradient sliders, live preview swatch,
- * editable Hex input, quick palette swatches, and Default/Cancel/Apply actions.
- */
-class NovaColorPickerBottomSheet : BottomSheetDialogFragment() {
+
+class NovaColorPickerBottomSheet : DialogFragment() {
 
     private var titleText: String = "Custom color"
     private var initialColor: Int = 0xFF202534.toInt()
@@ -38,8 +40,50 @@ class NovaColorPickerBottomSheet : BottomSheetDialogFragment() {
         return inflater.inflate(R.layout.bottom_sheet_color_picker, container, false)
     }
 
+    override fun onStart() {
+        super.onStart()
+        val density = resources.displayMetrics.density
+        val activityContent = activity?.window?.decorView?.findViewById<View>(android.R.id.content)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            activityContent?.setRenderEffect(
+                RenderEffect.createBlurEffect(10f, 10f, Shader.TileMode.CLAMP)
+            )
+        }
+        dialog?.window?.let { w ->
+            w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setDimAmount(0.5f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    w.setBackgroundBlurRadius(12)
+                } catch (_: Throwable) {
+                }
+            }
+            w.setLayout(
+                resources.displayMetrics.widthPixels - (32f * density).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            activity?.window?.decorView?.findViewById<View>(android.R.id.content)?.setRenderEffect(null)
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val resolved = SettingsCardStyleHelper.resolve(requireContext())
+        val dialogDensity = resources.displayMetrics.density
+        view.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 20f * dialogDensity
+            setColor(resolved.surface)
+            setStroke((1f * dialogDensity).toInt().coerceAtLeast(1), if (resolved.isLight) 0x22000000 else 0x33FFFFFF)
+        }
 
         Color.colorToHSV(initialColor or 0xFF000000.toInt(), hsv)
 
@@ -62,6 +106,32 @@ class NovaColorPickerBottomSheet : BottomSheetDialogFragment() {
         val btnApply = view.findViewById<TextView>(R.id.btnColorApply)
 
         tvTitle.text = titleText
+        tvTitle.setTextColor(resolved.textPrimary)
+        tvHexLabel.setTextColor(resolved.textSecondary)
+        etHex.setTextColor(resolved.textPrimary)
+        etHex.setHintTextColor(resolved.textSecondary)
+        etHex.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 16f * dialogDensity
+            setColor(if (resolved.isLight) 0x14000000 else 0x1AFFFFFF)
+        }
+        btnReset.setTextColor(resolved.textSecondary)
+        btnCancel.setTextColor(resolved.textSecondary)
+        btnApply.setTextColor(resolved.accent)
+
+        fun applyLabelColors(vg: ViewGroup) {
+            for (i in 0 until vg.childCount) {
+                val child = vg.getChildAt(i)
+                if (child is TextView && child !== tvTitle && child !== tvHexLabel && child !== etHex &&
+                    child !== btnReset && child !== btnCancel && child !== btnApply
+                ) {
+                    child.setTextColor(resolved.textSecondary)
+                } else if (child is ViewGroup) {
+                    applyLabelColors(child)
+                }
+            }
+        }
+        (view as? ViewGroup)?.let { applyLabelColors(it) }
         val density = resources.displayMetrics.density
         val trackRadius = 7f * density
 
