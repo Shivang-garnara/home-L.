@@ -269,6 +269,12 @@ class NovaColorPickerBottomSheet : DialogFragment() {
         btnCancel.setOnClickListener { dismiss() }
 
         btnApply.setOnClickListener {
+            val hexText = etHex.text.toString().trim().removePrefix("#")
+            if (!hexText.matches(Regex("^[0-9A-Fa-f]{6}$"))) {
+                etHex.error = getString(R.string.color_picker_invalid_hex)
+                etHex.requestFocus()
+                return@setOnClickListener
+            }
             onColorSelected?.invoke(currentColor())
             dismiss()
         }

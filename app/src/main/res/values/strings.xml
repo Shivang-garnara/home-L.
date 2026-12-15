@@ -940,4 +940,5 @@
     <string name="directly_use_google_app">Directly use Google App</string>
     <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">Use the Google App for searching. Search window customization won\'t be available, but app drawer search will still work.</string>
     <string name="hex">Hex</string>
+    <string name="color_picker_invalid_hex">Enter valid hex color</string>
 </resources>

@@ -156,14 +156,21 @@ object DrawerFolderDialogHelper {
         }
 
         fun refreshChipStyles() {
+            val unselectedFill = if (resolved.isLight) {
+                ColorUtils.setAlphaComponent(resolved.textPrimary, 20)
+            } else {
+                ColorUtils.setAlphaComponent(Color.WHITE, 28)
+            }
+            val unselectedStroke = ColorUtils.setAlphaComponent(resolved.textSecondary, 70)
             chipViews.forEach { (catId, chip) ->
                 val isSelected = (catId == selectedCategoryId)
                 chip.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 500f * density
-                    setColor(if (isSelected) resolved.accent else inactiveChipFill)
+                    setColor(if (isSelected) resolved.accent else unselectedFill)
+                    setStroke((1f * density).toInt().coerceAtLeast(1), if (isSelected) resolved.accent else unselectedStroke)
                 }
-                chip.setTextColor(if (isSelected) onAccentColor else resolved.textSecondary)
+                chip.setTextColor(if (isSelected) onAccentColor else resolved.textPrimary)
             }
         }
 

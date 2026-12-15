@@ -2807,6 +2807,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         container.removeAllViews()
         val density = resources.displayMetrics.density
+        val resolved = com.example.launcherai.ui.SettingsCardStyleHelper.resolve(this)
+        val onAccent = if (androidx.core.graphics.ColorUtils.calculateLuminance(resolved.accent) > 0.55) Color.BLACK else Color.WHITE
+        val inactiveFill = if (resolved.isLight) {
+            androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.textPrimary, 20)
+        } else {
+            androidx.core.graphics.ColorUtils.setAlphaComponent(Color.WHITE, 28)
+        }
+        val inactiveStroke = androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.textSecondary, 80)
         for (catTitle in suggestions) {
             val isCurrent = currentTitle.equals(catTitle, ignoreCase = true)
             val chip = TextView(this).apply {
@@ -2814,16 +2822,18 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setPadding(
-                    (10 * density).toInt(),
+                    (12 * density).toInt(),
                     (4 * density).toInt(),
-                    (10 * density).toInt(),
+                    (12 * density).toInt(),
                     (4 * density).toInt()
                 )
-                setBackgroundResource(if (isCurrent) R.drawable.bg_nova_chip_active else R.drawable.bg_nova_chip_inactive)
-                setTextColor(
-                    if (isCurrent) Color.WHITE
-                    else ContextCompat.getColor(this@MainActivity, R.color.nova_text_brown_primary)
-                )
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = 500f * density
+                    setColor(if (isCurrent) resolved.accent else inactiveFill)
+                    setStroke((1f * density).toInt().coerceAtLeast(1), if (isCurrent) resolved.accent else inactiveStroke)
+                }
+                setTextColor(if (isCurrent) onAccent else Color.WHITE)
                 isClickable = true
                 isFocusable = true
                 val lp = LinearLayout.LayoutParams(

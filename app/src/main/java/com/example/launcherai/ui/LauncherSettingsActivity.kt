@@ -93,7 +93,9 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             Pair(binding.rowRateUs, "rate us on play store"),
             Pair(binding.rowUserReviews, "user reviews feedback rate"),
             Pair(binding.rowShareLauncher, "share launcher"),
-            Pair(binding.rowPrivacyPolicy, "privacy policy")
+            Pair(binding.rowPrivacyPolicy, "privacy policy"),
+            Pair(binding.btnStylePalette.parent as View, "palette color custom system"),
+            Pair(binding.btnStyleMode.parent.parent as View, "mode dark light auto")
         )
 
         rows.forEach { (view, keywords) ->
@@ -115,7 +117,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         val gap = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._11sdp)
         val availableWidth = (screenWidth - outerPadding - gap * 2).coerceAtLeast(3)
         val cardWidth = availableWidth / 3
-        val cardHeight = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._90sdp)
+        val cardHeight = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._98sdp)
 
         applyGridCardDimensions(cardWidth, cardHeight, gap)
     }
@@ -125,9 +127,12 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         for (i in 0 until binding.gridSettingsCards.childCount) {
             val child = binding.gridSettingsCards.getChildAt(i)
             if (child.visibility == View.GONE) continue
+            val row = visibleIndex / 3
             val col = visibleIndex % 3
             val lp = (child.layoutParams as? GridLayout.LayoutParams)
                 ?: GridLayout.LayoutParams()
+            lp.rowSpec = GridLayout.spec(row)
+            lp.columnSpec = GridLayout.spec(col)
             lp.width = cardWidth
             lp.height = cardHeight
             lp.rightMargin = if (col < 2) gap else 0
@@ -559,6 +564,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         binding.layoutFeatureUnavailable.visibility = View.GONE
         binding.scrollViewSettingsMain.visibility = View.VISIBLE
         updateTabUI()
+        filterSettingsRows(binding.etSettingsSearch.text?.toString()?.trim()?.lowercase() ?: "")
     }
 
     private fun switchToStyleTab() {
@@ -566,6 +572,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         binding.layoutFeatureUnavailable.visibility = View.GONE
         binding.layoutStyleTabContent.visibility = View.VISIBLE
         updateTabUI()
+        filterSettingsRows(binding.etSettingsSearch.text?.toString()?.trim()?.lowercase() ?: "")
     }
 
     private fun setupSearchFiltering() {
@@ -593,11 +600,9 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private fun filterSettingsRows(query: String) {
-        var visibleCount = 0
         settingsRows.forEach { (view, keywords) ->
             if (SettingsFilterUtils.matchesQuery(query, keywords)) {
                 view.visibility = View.VISIBLE
-                visibleCount++
             } else {
                 view.visibility = View.GONE
             }
@@ -609,7 +614,36 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         } else {
             checkDefaultLauncherStatus()
         }
-        binding.tvSettingsEmptySearch.visibility = if (visibleCount == 0 && query.isNotEmpty()) View.VISIBLE else View.GONE
+
+        val isStyleTab = binding.layoutStyleTabContent.visibility == View.VISIBLE
+        val activeTabVisibleCount = if (isStyleTab) {
+            val styleContainer = binding.layoutStyleTabContent.getChildAt(0) as? ViewGroup
+            var count = 0
+            if (styleContainer != null) {
+                for (i in 0 until styleContainer.childCount) {
+                    val child = styleContainer.getChildAt(i)
+                    if (child.id == R.id.containerSurfaceStyles && child is ViewGroup) {
+                        for (j in 0 until child.childCount) {
+                            if (child.getChildAt(j).visibility == View.VISIBLE) count++
+                        }
+                    } else if (child is ViewGroup && child.visibility == View.VISIBLE) {
+                        count++
+                    }
+                }
+            }
+            count
+        } else {
+            var count = 0
+            for (i in 0 until binding.gridSettingsCards.childCount) {
+                if (binding.gridSettingsCards.getChildAt(i).visibility == View.VISIBLE) count++
+            }
+            count
+        }
+        val showEmpty = activeTabVisibleCount == 0 && query.isNotEmpty()
+        binding.tvSettingsEmptySearch.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        if (showEmpty) {
+            binding.tvSettingsEmptySearch.bringToFront()
+        }
     }
 
     private fun openActivityWithInter(intent: Intent) {
@@ -769,24 +803,29 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         dialogBinding.btnClose.setSafeOnClickListener { dialog.dismiss() }
         dialogBinding.btnRateUsNow.setSafeOnClickListener {
             dialog.dismiss()
-            if (!isInternetAvailable()) {
-                showNoInternetDialog {
-                    if (isInternetAvailable()) {
-                        openPlayStoreRating()
+            if (rating <= 3) {
+                sendRatingFeedbackEmail(rating)
+            } else {
+                if (!isInternetAvailable()) {
+                    showNoInternetDialog {
+                        if (isInternetAvailable()) {
+                            openPlayStoreRating()
+                        }
                     }
+                    return@setSafeOnClickListener
                 }
-                return@setSafeOnClickListener
+                openPlayStoreRating()
             }
-            openPlayStoreRating()
         }
         dialog.show()
     }
 
-    private fun sendRatingFeedbackEmail() {
+    private fun sendRatingFeedbackEmail(selectedStarRating: Int? = null) {
         val applicationName = getString(R.string.app_name)
         val feedbackEmail = getString(R.string.feedback_email)
         val feedbackEmailSubject = "Feedback for $applicationName"
-        val feedbackEmailBody = "App: $applicationName\nDevice: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\nOS: ${android.os.Build.VERSION.RELEASE}\nFeedback:\n\n"
+        val starsLine = if (selectedStarRating != null) "Stars: $selectedStarRating\n" else ""
+        val feedbackEmailBody = "App: $applicationName\n${starsLine}Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\nOS: ${android.os.Build.VERSION.RELEASE}\nFeedback:\n\n"
 
         val feedbackMailtoUriString = "mailto:$feedbackEmail" +
                 "?subject=" + android.net.Uri.encode(feedbackEmailSubject) +

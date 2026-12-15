@@ -283,7 +283,7 @@
                     <LinearLayout
                         android:id="@+id/rowHomeScreen"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -324,7 +324,7 @@
                     <LinearLayout
                         android:id="@+id/rowAppDrawer"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -365,7 +365,7 @@
                     <LinearLayout
                         android:id="@+id/rowFolders"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -406,7 +406,7 @@
                     <LinearLayout
                         android:id="@+id/rowSearch"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -447,7 +447,7 @@
                     <LinearLayout
                         android:id="@+id/rowLookFeel"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -488,7 +488,7 @@
                     <LinearLayout
                         android:id="@+id/rowGesturesInputs"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -529,7 +529,7 @@
                     <LinearLayout
                         android:id="@+id/rowFeedPage"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -570,7 +570,7 @@
                     <LinearLayout
                         android:id="@+id/rowSelectDefaultLauncher"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -611,7 +611,7 @@
                     <LinearLayout
                         android:id="@+id/rowLanguage"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -652,7 +652,7 @@
                     <LinearLayout
                         android:id="@+id/rowRateUs"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -693,7 +693,7 @@
                     <LinearLayout
                         android:id="@+id/rowUserReviews"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -734,7 +734,7 @@
                     <LinearLayout
                         android:id="@+id/rowShareLauncher"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -775,7 +775,7 @@
                     <LinearLayout
                         android:id="@+id/rowPrivacyPolicy"
                         android:layout_width="@dimen/_86sdp"
-                        android:layout_height="@dimen/_90sdp"
+                        android:layout_height="@dimen/_98sdp"
                         android:background="@drawable/bg_ls_card"
                         android:clickable="true"
                         android:focusable="true"
@@ -814,21 +814,21 @@
 
                 </GridLayout>
 
-                <!-- Empty Search State -->
-                <TextView
-                    android:id="@+id/tvSettingsEmptySearch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_40sdp"
-                    android:fontFamily="@font/poppins_medium"
-                    android:gravity="center"
-                    android:text="@string/ls_empty_search"
-                    android:textColor="@color/setup_text_secondary"
-                    android:textSize="@dimen/_13ssp"
-                    android:visibility="gone" />
-
             </LinearLayout>
         </ScrollView>
+
+        <!-- Empty Search State (shared across Settings and Style tabs) -->
+        <TextView
+            android:id="@+id/tvSettingsEmptySearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_40sdp"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:text="@string/ls_empty_search"
+            android:textColor="@color/setup_text_secondary"
+            android:textSize="@dimen/_13ssp"
+            android:visibility="gone" />
 
         <!-- Style Tab Content (Hidden by Default) -->
         <ScrollView
