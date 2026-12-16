@@ -16,11 +16,6 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * Custom Icon Masking & Scaling engine (Phase 9.3R).
- * Applies icon size scale % and adaptive path masks (Rounded square, Round, Squircle, Flower, Teardrop, Hexagon, etc.)
- * across workspace icons, dock icons, and app drawer items.
- */
 object IconShapeMasker {
 
     fun createMaskedIcon(

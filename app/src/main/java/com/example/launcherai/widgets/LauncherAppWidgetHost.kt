@@ -5,10 +5,6 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 
-/**
- * Custom AppWidgetHost for LauncherAI using stable host ID 1024.
- * Manages widget lifecycle, view creation, and widget listening state.
- */
 class LauncherAppWidgetHost(
     context: Context,
     hostId: Int = APPWIDGET_HOST_ID

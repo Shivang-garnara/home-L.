@@ -25,11 +25,7 @@ import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.data.model.SmartCategoryHelper
 import com.example.launcherai.data.model.SmartFolderCategory
 
-/**
- * Shared Nova-style Create / Edit Drawer Folder dialog (DialogAddDrawerGroupFragment + Smart Category presets).
- * Styled to match the dark Figma New drawer folder modal with category chips, outlined name input,
- * category auto-add / keep-in-main checkboxes, and Cancel / Add buttons.
- */
+
 object DrawerFolderDialogHelper {
 
     fun showFolderEditorDialog(

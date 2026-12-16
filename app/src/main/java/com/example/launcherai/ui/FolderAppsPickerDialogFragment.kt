@@ -37,10 +37,6 @@ import com.example.launcherai.util.AppManager
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * Multi-select app picker dialog for App Drawer Folders (Nova GroupAppListActivity parity).
- * Styled to match the dark Figma folder app picker modal with search pill, card rows, and Save/Cancel.
- */
 class FolderAppsPickerDialogFragment : DialogFragment() {
 
     private var folderTitle: String = "Folder"

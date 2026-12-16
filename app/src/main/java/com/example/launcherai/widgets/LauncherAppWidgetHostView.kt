@@ -21,15 +21,7 @@ import com.example.launcherai.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/**
- * Enhanced Nova-style AppWidgetHostView for LauncherAI.
- * Features:
- *  - Responsive RemoteViews size options calculations (Android 12+ AppWidget size options).
- *  - Rounded corner outline clipping matching Nova Launcher aesthetic.
- *  - Nova CheckLongPressHelper pattern: reliably intercepts and dispatches long press
- *    even when inner RemoteViews (buttons, search inputs, list views) consume touch events.
- *  - High-fidelity crash and error view fallback.
- */
+
 class LauncherAppWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -133,19 +125,10 @@ class LauncherAppWidgetHostView(context: Context) : AppWidgetHostView(context) {
         return newState
     }
 
-    /**
-     * Updates widget size options for responsive layouts (clocks, weather, lists)
-     * from a cell span and cell dimensions in pixels.
-     */
     fun updateSizeOptions(spanX: Int, spanY: Int, cellWidthPx: Int, cellHeightPx: Int) {
         updateSizeOptionsForPixels(cellWidthPx * spanX, cellHeightPx * spanY)
     }
 
-    /**
-     * Updates widget size options using the exact laid-out pixel width and height,
-     * subtracting hostView padding and deduplicating against existing AppWidgetOptions
-     * (matching Nova Launcher's hb.b.f / bb.k.updateAppWidgetSize).
-     */
     fun updateSizeOptionsForPixels(widthPx: Int, heightPx: Int) {
         val density = resources.displayMetrics.density
         if (density <= 0f || widthPx <= 0 || heightPx <= 0) return

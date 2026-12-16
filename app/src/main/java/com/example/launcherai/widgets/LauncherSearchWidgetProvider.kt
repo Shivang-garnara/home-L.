@@ -9,9 +9,6 @@ import android.widget.RemoteViews
 import com.example.launcherai.MainActivity
 import com.example.launcherai.R
 
-/**
- * Built-in LauncherAI Search Bar AppWidget (matching Nova Launcher's Search widget).
- */
 class LauncherSearchWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(

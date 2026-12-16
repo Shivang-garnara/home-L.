@@ -40,18 +40,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Nova Launcher-style Categorized & Searchable AppWidget Picker (WidgetsFullSheet equivalent).
- * Features:
- *  - Dynamically discovers all installed widget providers across user profiles.
- *  - Groups installed widgets by owning Application with App Icon, Label, and widget count badge.
- *  - Collapsible / expandable accordion sections.
- *  - Real-time search filtering across application names and widget labels with automatic expansion.
- *  - Real preview imagery, dimensions, configurable indicator, and description.
- *  - Graceful empty states and non-blocking asynchronous loading indicator.
- *  - Standard mode (bb.b): tap plays reference scale bounce animation (k0) and displays instructional Toast; long-press drags to workspace.
- *  - Tap-select mode (TapSelectWidgetsBottomSheet): tap directly selects and places widget.
- */
+
 class WidgetPickerDialog(
     context: Context,
     private val initialProviders: List<AppWidgetProviderInfo>? = null,
@@ -247,9 +236,6 @@ class WidgetPickerDialog(
         imm?.hideSoftInputFromWindow(target.windowToken, 0)
     }
 
-    /**
-     * Loads and discovers widget providers asynchronously on Dispatchers.IO.
-     */
     private fun loadWidgets(
         layoutLoading: View?,
         layoutNoWidgets: View?,

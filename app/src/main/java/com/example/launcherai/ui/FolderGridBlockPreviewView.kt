@@ -9,10 +9,6 @@ import android.util.AttributeSet
 import android.view.View
 import com.example.launcherai.data.appdata.ResolvedStyle
 
-/**
- * Miniature and interactive dialog block-grid preview matching Nova Launcher's FancyPrefGridView
- * for Folder Immersive Grid selection (rows x cols of rounded app icon slots inside a card frame).
- */
 class FolderGridBlockPreviewView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

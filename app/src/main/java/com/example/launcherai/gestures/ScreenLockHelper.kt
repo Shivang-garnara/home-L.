@@ -12,10 +12,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.example.launcherai.R
 
-/**
- * Nova-style 3-strategy Screen Lock engine (Accessibility, Device Admin, Timeout)
- * with Accessibility battery-optimization recovery dialog and Screen Lock Method chooser.
- */
 object ScreenLockHelper {
 
     fun getDeviceAdminComponent(context: Context): ComponentName =

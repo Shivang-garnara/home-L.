@@ -26,18 +26,12 @@ abstract class LauncherDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: LauncherDatabase? = null
 
-        /**
-         * Migration from Database v1 -> v2 adding appWidgetId column for native widget hosting.
-         */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE workspace_items ADD COLUMN appWidgetId INTEGER NOT NULL DEFAULT -1")
             }
         }
 
-        /**
-         * Migration from Database v2 -> v3 adding chat_messages table for conversation history persistence.
-         */
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -59,9 +53,6 @@ abstract class LauncherDatabase : RoomDatabase() {
             }
         }
 
-        /**
-         * Migration from Database v3 -> v4 adding per-icon swipe-up and swipe-down gesture columns.
-         */
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE workspace_items ADD COLUMN swipeUpAction TEXT")
@@ -69,18 +60,12 @@ abstract class LauncherDatabase : RoomDatabase() {
             }
         }
 
-        /**
-         * Migration from Database v4 -> v5 dropping unused chat_messages table after schema changes.
-         */
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS chat_messages")
             }
         }
 
-        /**
-         * Migration from Database v5 -> v6 adding intentUri and iconResource columns for shortcuts.
-         */
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE workspace_items ADD COLUMN intentUri TEXT")

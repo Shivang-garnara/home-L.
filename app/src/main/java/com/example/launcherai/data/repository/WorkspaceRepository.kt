@@ -36,10 +36,6 @@ class WorkspaceRepository(
         const val KEY_EXCLUDED_SMART_FOLDER_KEYS = "key_excluded_smart_folder_keys"
         const val KEY_HIDDEN_PACKAGES = "key_hidden_packages"
 
-        /**
-         * Identifies redundant duplicate APP items sharing the exact same slot and component,
-         * keeping the earliest inserted row (lowest id).
-         */
         fun findDuplicateWorkspaceItemIds(items: List<WorkspaceItemEntity>): List<Long> {
             val seen = HashSet<String>()
             val dupIds = mutableListOf<Long>()
@@ -95,13 +91,6 @@ class WorkspaceRepository(
 
     fun getDockCapacity(): Int = _dockCapacityFlow.value
 
-    /**
-     * Authoritative dock capacity update.
-     * Evaluates dock items against new capacity (3, 5, 7 slots).
-     * Accounts for reserved App Drawer slot (newCapacity / 2).
-     * Reflows overflow items safely to vacant desktop cells, persists updated layout to Room DB,
-     * and updates SharedPreferences & dockCapacityFlow.
-     */
     suspend fun setDockCapacity(newCapacity: Int): GridChangeResult = withContext(Dispatchers.IO) {
         val validCapacity = newCapacity.coerceIn(1, 12)
 
@@ -208,11 +197,6 @@ class WorkspaceRepository(
         GridChangeResult.Success
     }
 
-    /**
-     * Authoritative grid configuration update.
-     * Evaluates placements against new dimensions, reflows out-of-bounds/colliding items,
-     * persists updated item positions to Room DB, and updates SharedPreferences & gridConfigFlow.
-     */
     suspend fun setGridConfig(newCols: Int, newRows: Int): GridChangeResult = withContext(Dispatchers.IO) {
         if (newCols < WorkspaceGridConfig.MIN_COLS || newCols > WorkspaceGridConfig.MAX_COLS ||
             newRows < WorkspaceGridConfig.MIN_ROWS || newRows > WorkspaceGridConfig.MAX_ROWS) {
@@ -383,17 +367,11 @@ class WorkspaceRepository(
         }
     }
 
-    /**
-     * Refreshes the list of installed applications from PackageManager off the main thread.
-     */
     suspend fun refreshInstalledApps() = withContext(Dispatchers.IO) {
         val apps = AppManager.getInstalledApps(context)
         _installedApps.value = apps
     }
 
-    /**
-     * Ensures at least screenId 0 and 1 exist in workspace_pages if DB has pages missing.
-     */
     private suspend fun ensurePagesExist() = withContext(Dispatchers.IO) {
         val pages = workspaceDao.getAllPagesSync()
         if (pages.isEmpty()) {
@@ -406,9 +384,6 @@ class WorkspaceRepository(
         }
     }
 
-    /**
-     * Appends a new blank workspace page and returns the created WorkspacePageEntity.
-     */
     suspend fun addNewPage(): WorkspacePageEntity = withContext(Dispatchers.IO) {
         val pages = workspaceDao.getAllPagesSync()
         val maxScreenId = workspaceDao.getMaxScreenId() ?: (pages.maxOfOrNull { it.screenId } ?: -1)
@@ -419,10 +394,7 @@ class WorkspaceRepository(
         newPage
     }
 
-    /**
-     * Safely deletes a workspace page, migrating items to the nearest valid page.
-     * Prevents deletion if only 1 page remains.
-     */
+
     suspend fun deletePage(screenId: Int): Boolean = withContext(Dispatchers.IO) {
         val pages = workspaceDao.getAllPagesSync()
         if (pages.size <= 1) return@withContext false
@@ -497,26 +469,18 @@ class WorkspaceRepository(
         true
     }
 
-    /**
-     * Reorders pages according to the provided list of screenIds, updating pageOrder column only.
-     */
     suspend fun reorderPages(screenIdOrder: List<Int>) = withContext(Dispatchers.IO) {
         screenIdOrder.forEachIndexed { index, screenId ->
             workspaceDao.updatePageOrder(screenId, index)
         }
     }
 
-    /**
-     * Persists the default home screenId in SharedPreferences.
-     */
     fun setDefaultPage(screenId: Int) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         prefs.edit().putInt("key_default_screen_id", screenId).apply()
     }
 
-    /**
-     * Returns the persisted default home screenId.
-     */
+
     fun getDefaultPage(): Int {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         return prefs.getInt("key_default_screen_id", 0)
@@ -555,10 +519,6 @@ class WorkspaceRepository(
         null
     }
 
-    /**
-     * Populates initial workspace default entries only on first installation.
-     * Never resets or overwrites an existing user's workspace.
-     */
     suspend fun initializeDefaultWorkspaceIfEmpty() = withContext(Dispatchers.IO) {
         seedMutex.withLock {
             val existingCount = workspaceDao.getItemCount()
@@ -656,10 +616,6 @@ class WorkspaceRepository(
         }
     }
 
-    /**
-     * Resolves the 4 default dock apps in order: Caller, Message, Browser, Camera.
-     * Falls back to matching installed apps by package/label if a default intent has no handler.
-     */
     private fun resolveDefaultDockApps(installedApps: List<AppInfo>): List<AppInfo> {
         val pm = context.packageManager
         val result = mutableListOf<AppInfo>()

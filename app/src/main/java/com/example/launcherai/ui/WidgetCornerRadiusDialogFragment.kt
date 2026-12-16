@@ -14,9 +14,6 @@ import android.widget.SeekBar
 import androidx.fragment.app.DialogFragment
 import com.example.launcherai.databinding.DialogWidgetCornerRadiusBinding
 
-/**
- * Dialog for configuring Widget Corner Radius (0dp to 24dp) with live visual card preview.
- */
 class WidgetCornerRadiusDialogFragment : DialogFragment() {
 
     private var _binding: DialogWidgetCornerRadiusBinding? = null

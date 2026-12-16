@@ -17,12 +17,7 @@ import com.example.launcherai.ui.CellLayout
 import com.example.launcherai.ui.DragLayer
 import kotlin.math.roundToInt
 
-/**
- * Interactive AppWidget resizing frame modeled after Nova Launcher (com.android.launcher3.AppWidgetResizeFrame).
- * Displays a glowing bounding box over the target widget with 4 directional handles (Left, Top, Right, Bottom),
- * real-time cell span indicator badge ("3 × 2"), collision checking with CellLayout,
- * and quick reconfigure button if the provider provides a configuration activity.
- */
+
 @SuppressLint("ClickableViewAccessibility")
 class AppWidgetResizeFrame(
     context: Context,

@@ -12,36 +12,24 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 
-/**
- * Pure, testable gesture geometry and threshold calculations matching Nova Launcher 8.9.9
- * (fz.h double-tap, fz.j multi-touch + anchored scale, fz.c incremental pull, fz.i edge overscroll).
- */
 object GestureMath {
 
-    /** Nova 8.9.9 rotation threshold: 0.261799 rad (~15 degrees). */
     const val ROTATION_THRESHOLD_RAD = 0.261799f
 
-    /** Nova 8.9.9 pinch-in normalized scale threshold (< 0.8f). */
     const val PINCH_IN_THRESHOLD = 0.8f
 
-    /** Nova 8.9.9 pinch-out normalized scale threshold (> 1.2f). */
     const val PINCH_OUT_THRESHOLD = 1.2f
 
-    /** Nova 8.9.9 anchored double-tap + swipe up/down thresholds (<= 0.7f / >= 1.3f). */
     const val ANCHORED_SWIPE_UP_SCALE = 0.7f
     const val ANCHORED_SWIPE_DOWN_SCALE = 1.3f
 
-    /** Nova 8.9.9 double-tap completion max duration (< 180ms down->up). */
     const val DOUBLE_TAP_MAX_HOLD_MS = 180L
 
-    /** Nova 8.9.9 incremental notification pull thresholds (24dp immediate, 12dp on release). */
     const val SWIPE_DOWN_IMMEDIATE_DP = 24f
     const val SWIPE_DOWN_RELEASE_DP = 12f
 
-    /** Nova 8.9.9 two-finger translation threshold (dimen/gesture_translate_threshold = 50dp). */
     const val TWO_FINGER_TRANSLATE_DP = 50f
 
-    /** Nova 8.9.9 Workspace edge pull release threshold (fz.i d >= 0.3f). */
     const val WORKSPACE_EDGE_PULL_THRESHOLD = 0.3f
 
     enum class MultiTouchResult {
@@ -60,7 +48,6 @@ object GestureMath {
         DOWN
     }
 
-    /** Wraps radian difference into [-PI, PI] (mirrors Nova fz.j angle normalization). */
     fun wrapAnglePi(radians: Float): Float {
         var r = radians
         val twoPi = (2.0 * PI).toFloat()
@@ -70,10 +57,7 @@ object GestureMath {
         return r
     }
 
-    /**
-     * Evaluates Nova double-tap + vertical drag in anchored scale mode:
-     * Dragging upward shrinks normalized ratio <= 0.7f -> UP; downward grows >= 1.3f -> DOWN.
-     */
+
     fun evaluateAnchoredDoubleTapSwipe(
         anchorSpanPx: Float,
         anchorDownY: Float,
@@ -88,9 +72,7 @@ object GestureMath {
         }
     }
 
-    /**
-     * Evaluates simultaneous 2-finger pinch, clockwise/counterclockwise rotation, and 2-finger vertical swipe.
-     */
+
     fun evaluateTwoFingerGesture(
         initialDx: Float,
         initialDy: Float,
@@ -143,10 +125,7 @@ object GestureMath {
         pullFraction >= WORKSPACE_EDGE_PULL_THRESHOLD
 }
 
-/**
- * Full Nova-parity multi-touch, double-tap, double-tap+swipe, two-finger rotate/pinch/swipe,
- * and incremental swipe-down recognizer backed by DragLayer coordinates.
- */
+
 class NovaGestureRecognizer(
     private val context: Context,
     private val hostViewProvider: () -> View?,

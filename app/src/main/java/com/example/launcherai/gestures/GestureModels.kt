@@ -73,9 +73,6 @@ enum class NovaAction(val title: String, @StringRes val titleResId: Int) {
     }
 }
 
-/**
- * All configurable gesture and hardware input slots in Nova Gestures & inputs.
- */
 enum class GestureSlot(
     val prefKey: String,
     val title: String,

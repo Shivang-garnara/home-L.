@@ -16,11 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 import android.content.pm.ActivityInfo
 
-/**
- * Fallback Screen Lock Timeout strategy (matching Nova TimeOutActivity):
- * Briefly dims/blacks out screen and minimizes screen-off timeout so device sleeps cleanly
- * without invalidating biometrics, then restores the user's previous timeout.
- */
+
 class ScreenTimeoutActivity : AppCompatActivity() {
 
     private val handler = Handler(Looper.getMainLooper())

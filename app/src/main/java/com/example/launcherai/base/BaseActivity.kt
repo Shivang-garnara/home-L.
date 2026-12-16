@@ -152,19 +152,12 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
         }
     }
 
-    /**
-     * Called after binding inflation and setContentView in [onCreate].
-     */
     open fun initView(savedInstanceState: Bundle?) {}
 
-    /**
-     * Called after [initView] in [onCreate].
-     */
+
     open fun initData() {}
 
-    /**
-     * Called after [initData] in [onCreate].
-     */
+
     open fun initListener() {}
 
     fun showToast(message: String, duration: Int = Toast.LENGTH_SHORT) {

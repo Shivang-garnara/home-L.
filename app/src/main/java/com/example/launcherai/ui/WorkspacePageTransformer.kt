@@ -8,11 +8,6 @@ import androidx.viewpager2.widget.ViewPager2
 import com.example.launcherai.R
 import kotlin.math.abs
 
-/**
- * Custom ViewPager2 PageTransformer implementing all 13 Nova Launcher scroll transitions:
- * Simple, Cube, Card stack, Accordion, Flip, Flip vertical, Glass, In and out,
- * Revolving door, Tablet, Throw, Wipe, and Zoom fade.
- */
 class WorkspacePageTransformer(
     var effect: Effect = Effect.SIMPLE
 ) : ViewPager2.PageTransformer {

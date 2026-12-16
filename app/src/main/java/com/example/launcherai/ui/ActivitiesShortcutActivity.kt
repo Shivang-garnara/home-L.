@@ -30,10 +30,6 @@ import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.data.appdata.ActivityItem
 import com.example.launcherai.databinding.ActivityShortcutPickerBinding
 
-/**
- * Modern built-in ACTION_CREATE_SHORTCUT activity matching Nova Launcher's "Activities" shortcut creator.
- * Lets the user search & pick any launchable app activity and place it as a 1x1 shortcut on the home screen.
- */
 class ActivitiesShortcutActivity : BaseActivity<ActivityShortcutPickerBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark

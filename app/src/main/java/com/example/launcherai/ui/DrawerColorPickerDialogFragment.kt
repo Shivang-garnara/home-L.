@@ -19,10 +19,7 @@ import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.Swatch
 
-/**
- * Universal color picker dialog for App Drawer Background and Fast Scroll Accent Color
- * matching Nova Launcher's FancyPrefColorView.
- */
+
 class DrawerColorPickerDialogFragment : DialogFragment() {
 
     private var dialogTitle: String = "Choose Color"

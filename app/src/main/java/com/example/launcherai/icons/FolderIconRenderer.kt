@@ -11,15 +11,7 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
 import kotlin.math.min
 
-/**
- * High-performance folder icon rendering engine matching Nova Launcher 8.9.9 (FolderIcon / SettingsFolderIcon).
- *
- * Implements Nova's 4-pass rendering pipeline:
- *  1. Background Plate fill (custom shape, color, and alpha transparency).
- *  2. Canvas Clipping to shape path (when clipToBounds is enabled).
- *  3. Preview Sub-Icons layout (Grid 2x2, Grid 3x3, Stack, Fan, Line).
- *  4. Outline Stroke around shape perimeter (when outline is enabled).
- */
+
 object FolderIconRenderer {
 
     const val PREVIEW_GRID = "GRID"
@@ -40,9 +32,6 @@ object FolderIconRenderer {
     const val SHAPE_FLOWER = "Flower"
     const val SHAPE_PLATFORM = "Platform"
 
-    /**
-     * Renders a folder icon based on the user's stored preferences.
-     */
     fun renderFolderIconFromPrefs(
         context: Context,
         childrenDrawables: List<Drawable>,
@@ -79,9 +68,6 @@ object FolderIconRenderer {
         )
     }
 
-    /**
-     * Direct canvas rendering of a folder icon with explicit styling arguments.
-     */
     fun renderFolderIcon(
         context: Context,
         children: List<Drawable>,
@@ -177,9 +163,6 @@ object FolderIconRenderer {
         return BitmapDrawable(context.resources, bitmap)
     }
 
-    /**
-     * GRID 2x2 (4 Icons): 2 columns by 2 rows with proportional spacing.
-     */
     private fun drawGrid4Preview(canvas: Canvas, children: List<Drawable>, size: Int) {
         val count = min(4, children.size)
         if (count == 0) return
@@ -200,9 +183,6 @@ object FolderIconRenderer {
         }
     }
 
-    /**
-     * GRID 3x3 (9 Icons): 3 columns by 3 rows miniature grid.
-     */
     private fun drawGrid9Preview(canvas: Canvas, children: List<Drawable>, size: Int) {
         val count = min(9, children.size)
         if (count == 0) return
@@ -223,9 +203,6 @@ object FolderIconRenderer {
         }
     }
 
-    /**
-     * RADIAL (5-icon outer ring) & RADIAL_9 (clustered center + outer ring) using Nova's Laa/a math.
-     */
     private fun drawRadialPreview(canvas: Canvas, children: List<Drawable>, size: Int, maxRingSlots: Int) {
         val slots = FolderGeometry.computeRadialSlots(children.size, size.toFloat(), maxRingSlots)
         for (i in slots.indices) {
@@ -241,9 +218,6 @@ object FolderIconRenderer {
         }
     }
 
-    /**
-     * STACK (3 Icons): Diagonally layered cards (Nova rz.e math).
-     */
     private fun drawStackPreview(canvas: Canvas, children: List<Drawable>, size: Int) {
         val count = min(3, children.size)
         if (count == 0) return
@@ -265,9 +239,6 @@ object FolderIconRenderer {
         }
     }
 
-    /**
-     * FAN (3 Icons): Angled spread fan deck (Nova rz.b math).
-     */
     private fun drawFanPreview(canvas: Canvas, children: List<Drawable>, size: Int) {
         val count = min(3, children.size)
         if (count == 0) return
@@ -320,9 +291,6 @@ object FolderIconRenderer {
         children[0].draw(canvas)
     }
 
-    /**
-     * LINE (3 Icons): Horizontal centered row of miniature icons.
-     */
     private fun drawLinePreview(canvas: Canvas, children: List<Drawable>, size: Int) {
         val count = min(3, children.size)
         if (count == 0) return
@@ -340,9 +308,6 @@ object FolderIconRenderer {
         }
     }
 
-    /**
-     * FIRST_APP (1 Icon): Single first app icon preview (Nova Launcher signature style).
-     */
     private fun drawFirstAppPreview(canvas: Canvas, children: List<Drawable>, size: Int) {
         if (children.isEmpty()) return
         val itemSize = (size * 0.80f).toInt()

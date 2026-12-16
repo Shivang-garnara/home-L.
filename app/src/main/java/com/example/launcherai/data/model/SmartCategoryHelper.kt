@@ -5,10 +5,7 @@ import com.example.launcherai.data.appdata.SmartFolderSyncPlan
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import java.util.Locale
 
-/**
- * Built-in default categories matching Nova Launcher 8.9.9 (e40.b Smart Folders + presets),
- * offline package/engine classification, and pure planning helpers for auto-organizing folders.
- */
+
 enum class SmartFolderCategory(
     val id: String,
     val defaultTitle: String,
@@ -50,16 +47,13 @@ object SmartCategoryHelper {
 
     const val CATEGORY_PACKAGE_PREFIX = "smart_category:"
 
-    // Bitmask stored in WorkspaceItemEntity.cellY for CONTAINER_DRAWER folders (mirroring Nova xy/s flags)
     const val FLAG_SMART_DISABLED = 128
     const val FLAG_SMART_USER_DISMISSED = 256
     const val FLAG_AUTO_ADD_NEW_APPS = 512
     const val FLAG_SMART_AUTO_CREATED = 1024
 
-    // Nova initial Smart Folder auto-enable & suggestion chip threshold (ha.a0.b & ShortcutChipsRowView.j)
     const val SMART_AUTO_ENABLE_MIN_APPS = 3
 
-    // Standard Android ApplicationInfo.category integer constants (API 26+)
     private const val ANDROID_CATEGORY_UNDEFINED = -1
     private const val ANDROID_CATEGORY_GAME = 0
     private const val ANDROID_CATEGORY_AUDIO = 1
@@ -100,13 +94,6 @@ object SmartCategoryHelper {
     fun excludedAppKey(categoryId: String, packageName: String, activityName: String?): String =
         "${categoryId.uppercase(Locale.ROOT)}|${DrawerFolderHelper.componentKey(packageName, activityName)}"
 
-    /**
-     * Classifies an application using:
-     * 1) Curated high-confidence package overrides (Finance, Food, Shopping, Travel, Games)
-     * 2) Android ApplicationInfo.category (API 26+)
-     * 3) Nova's game-engine heuristics (Unity, Unreal, Cocos2d-x, RenPy, Corona, Gameloft, NativeActivity)
-     * 4) Broad offline package/label keyword rules across all 10 built-in categories
-     */
     fun classifySmartCategory(
         appCategoryInt: Int,
         packageName: String,
@@ -117,7 +104,6 @@ object SmartCategoryHelper {
         val actLower = activityName.lowercase(Locale.ROOT)
         val lblLower = label.lowercase(Locale.ROOT)
 
-        // Avoid misclassifying launchers or Play Store itself as generic "shop"/"play games"
         if (pkgLower == "com.android.vending") {
             return SmartFolderCategory.TOOLS
         }
@@ -125,8 +111,6 @@ object SmartCategoryHelper {
             return null
         }
 
-        // 1. High-precision vertical package matching (covers categories Android ApplicationInfo doesn't split
-        //    or bundles under CATEGORY_SOCIAL such as browsers and email clients)
         when {
             matchesFinanceKeywords(pkgLower, lblLower) -> return SmartFolderCategory.FINANCE
             matchesFoodKeywords(pkgLower, lblLower) -> return SmartFolderCategory.FOOD
@@ -136,12 +120,10 @@ object SmartCategoryHelper {
             matchesProductivityOverride(pkgLower) -> return SmartFolderCategory.PRODUCTIVITY
         }
 
-        // 2. Nova e40/d.java game-engine fallback checked early so Unity/Unreal engines always classify as Games
         if (matchesNovaGameEngineHeuristics(packageName, activityName)) {
             return SmartFolderCategory.GAMES
         }
 
-        // 3. Official Android API 26+ ApplicationInfo.category mapping
         if (appCategoryInt != ANDROID_CATEGORY_UNDEFINED) {
             when (appCategoryInt) {
                 ANDROID_CATEGORY_GAME -> return SmartFolderCategory.GAMES
@@ -156,7 +138,6 @@ object SmartCategoryHelper {
             }
         }
 
-        // 4. Broad offline keyword rules
         return when {
             matchesGamesKeywords(pkgLower, actLower, lblLower) -> SmartFolderCategory.GAMES
             matchesEntertainmentKeywords(pkgLower, lblLower) -> SmartFolderCategory.ENTERTAINMENT
@@ -176,10 +157,6 @@ object SmartCategoryHelper {
     ): String = classifySmartCategory(appCategoryInt, packageName, activityName, label)?.defaultTitle
         ?: AppInfo.CATEGORY_OTHER
 
-    /**
-     * Checks whether [app] belongs to [categoryIdOrName], honoring AppInfo.category, aliases,
-     * and offline keyword fallback so filters and preset pickers never disagree.
-     */
     fun matchesCategory(app: AppInfo, categoryIdOrName: String): Boolean {
         if (categoryIdOrName.equals(AppInfo.CATEGORY_ALL, ignoreCase = true)) return true
         val targetCat = SmartFolderCategory.fromIdOrName(categoryIdOrName)
@@ -193,10 +170,6 @@ object SmartCategoryHelper {
         return inferred == targetCat
     }
 
-    /**
-     * Picks a sensible default folder name when two Home Screen / Dock items are merged into a folder.
-     * Uses their shared category name (e.g., "Games", "Entertainment", "Social") if both match, or "Folder".
-     */
     fun inferFolderTitleForApps(first: AppInfo?, second: AppInfo?): String {
         if (first == null && second == null) return "Folder"
         val catA = first?.let {
@@ -210,10 +183,6 @@ object SmartCategoryHelper {
         return if (catA != null && catA == catB) catA.defaultTitle else "Folder"
     }
 
-    /**
-     * Ranks default category suggestions for an open folder based on the apps inside it first,
-     * followed by the remaining built-in default presets.
-     */
     fun getQuickRenameSuggestions(folderApps: List<AppInfo>, maxSuggestions: Int = 8): List<String> {
         val counts = LinkedHashMap<SmartFolderCategory, Int>()
         for (app in folderApps) {
@@ -232,9 +201,6 @@ object SmartCategoryHelper {
         return (ranked + remaining).take(maxSuggestions)
     }
 
-    /**
-     * Computes what Smart Folders should be created, enabled, disabled, or incrementally updated.
-     */
     fun planSmartFolderSync(
         installedApps: List<AppInfo>,
         allWorkspaceItems: List<WorkspaceItemEntity>,
@@ -273,7 +239,6 @@ object SmartCategoryHelper {
         }
         val effectiveActiveIds = effectiveActiveFolders.map { it.id.toInt() }.toHashSet()
 
-        // ALREADY_PROCESSED: every app currently assigned inside any active drawer folder
         val alreadyPlacedKeys = HashSet<String>()
         val folderExistingKeys = HashMap<Long, MutableSet<String>>()
         for (item in allWorkspaceItems) {
@@ -288,7 +253,6 @@ object SmartCategoryHelper {
         val activeCategoryIds = effectiveActiveFolders.mapNotNull { decodeCategory(it.packageName)?.id }.toHashSet()
         val appsToAddByFolderId = LinkedHashMap<Long, MutableList<AppInfo>>()
 
-        // 1. Incrementally route ungrouped matching apps into active category-bound folders
         for (folder in effectiveActiveFolders) {
             if (!isAutoAddEnabled(folder) && folder.id !in folderIdsToEnable) continue
             val cat = decodeCategory(folder.packageName) ?: continue
@@ -304,7 +268,6 @@ object SmartCategoryHelper {
             }
         }
 
-        // 2. Auto-create smart category folders automatically every time for any unorganized category apps
         val foldersToCreate = mutableListOf<Pair<SmartFolderCategory, List<AppInfo>>>()
         for (cat in SmartFolderCategory.PRESET_CATEGORIES) {
             if (cat.id in activeCategoryIds || cat.id in dismissedCategoryIds) continue

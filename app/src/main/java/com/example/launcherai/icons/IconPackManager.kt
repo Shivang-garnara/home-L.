@@ -9,10 +9,6 @@ import org.xmlpull.v1.XmlPullParser
 
 
 
-/**
- * Manages discovery, parsing, and drawable lookup for third-party Android icon packs
- * (compatible with Nova, ADW, Go, and Atom icon pack standards).
- */
 object IconPackManager {
 
     private val ICON_PACK_INTENTS = arrayOf(

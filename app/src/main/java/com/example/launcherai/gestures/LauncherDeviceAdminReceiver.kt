@@ -7,9 +7,6 @@ import android.widget.Toast
 
 import com.example.launcherai.R
 
-/**
- * Device Administrator Receiver providing force-lock capability for Screen Lock gesture fallback.
- */
 class LauncherDeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {
         super.onEnabled(context, intent)

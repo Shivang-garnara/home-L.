@@ -9,12 +9,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * Pure-Kotlin geometry and state helpers mirroring Nova Launcher's folder runtime behavior:
- * - `Laa/a;.k` & `Laa/a;.l` radial multi-ring slot coordinates for 5-icon and 9-icon previews
- * - `Li10/n0;` & `Li10/p0;` folder window mode locks (Grid AUTO, Shadow, Card background, Align Bottom)
- * - `Li10/i0;` & `Laa/b1;` folder icon background linking (`Match folder window color`)
- */
+
 object FolderGeometry {
 
     const val MODE_WINDOW = "WINDOW"
@@ -112,10 +107,6 @@ object FolderGeometry {
         return slots
     }
 
-    /**
-     * Resolves folder icon plate color + transparency according to Nova `Match folder window color` (`Li10/i0;.d == 262914`).
-     * Note `windowBgAlphaPercent` stores opacity (0..100, default 80), while icon bg alpha stores transparency (0..100, default 20).
-     */
     fun resolveFolderIconColor(
         matchWindowColor: Boolean,
         windowBgColor: Int,
@@ -131,9 +122,6 @@ object FolderGeometry {
         }
     }
 
-    /**
-     * Resolves conditional rules between `Window` and `Immersive` presentation modes (`FolderWindowSettings` + `Folder.m0`).
-     */
     fun resolveFolderWindowAppearance(
         style: String,
         shadowEnabled: Boolean,

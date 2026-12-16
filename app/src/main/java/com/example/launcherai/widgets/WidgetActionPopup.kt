@@ -19,17 +19,7 @@ import com.example.launcherai.R
 import com.example.launcherai.ui.PopupMenuSettingsActivity
 import com.example.launcherai.data.appdata.WorkspaceWidgetResolvedItem
 
-/**
- * Nova-style floating Widget context popup anchored to the long-pressed AppWidget
- * (matching PopupContainerWithArrow & i10.d/c widget shortcuts).
- * Provides:
- *  - Resize (opens AppWidgetResizeFrame)
- *  - Padding (toggles system default padding vs full-bleed 0 padding)
- *  - Widget settings (re-opens widget configuration intent when configurable)
- *  - Move (initiates drag-and-drop)
- *  - App info (opens system App Details)
- *  - Remove (removes from workspace and deallocates AppWidget ID)
- */
+
 class WidgetActionPopup(
     private val context: Context,
     private val anchorView: LauncherAppWidgetHostView,

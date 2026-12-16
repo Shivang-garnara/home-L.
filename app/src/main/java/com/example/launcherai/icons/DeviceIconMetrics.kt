@@ -3,22 +3,10 @@ package com.example.launcherai.icons
 import android.content.Context
 import kotlin.math.min
 
-/**
- * Device-Adaptive Icon Sizing Engine (Nova Launcher 8.9.9 DeviceProfile Architecture).
- *
- * Dynamically computes safe, device-proportioned icon dimensions based on screen smallest width (sw),
- * display density, active grid columns/rows, and dock capacity.
- * Clamps maximum allowable icon scale so that icons never overflow, clip, or collide with
- * neighboring grid cells or text labels, even when the user selects maximum size (150%).
- */
+
 object DeviceIconMetrics {
 
-    /**
-     * Base icon size in dp depending on device form factor (matching Nova Launcher dimen/app_icon_size):
-     * - Phones (< 600dp): 48dp
-     * - Foldables / small tablets (600dp - 720dp): 56dp
-     * - Large tablets (>= 720dp): 64dp
-     */
+
     fun getBaseIconSizeDp(context: Context): Float {
         val swDp = context.resources.configuration.smallestScreenWidthDp
         return when {
@@ -28,10 +16,7 @@ object DeviceIconMetrics {
         }
     }
 
-    /**
-     * Calculates the device-adaptive workspace icon size in pixels.
-     * Takes into account cell width, cell height, label height, and user's scale percentage.
-     */
+
     fun getWorkspaceIconSizePx(
         context: Context,
         cellWidthPx: Int,
@@ -54,10 +39,6 @@ object DeviceIconMetrics {
         return min(desiredPx, maxSafePx)
     }
 
-    /**
-     * Calculates the device-adaptive app drawer icon size in pixels.
-     * With numColumns (default 5), calculates column width and ensures icon fits cleanly without clipping labels.
-     */
     fun getDrawerIconSizePx(
         context: Context,
         numColumns: Int = 5,
@@ -75,9 +56,6 @@ object DeviceIconMetrics {
         return min(desiredPx, maxSafePx)
     }
 
-    /**
-     * Calculates the device-adaptive dock icon size in pixels.
-     */
     fun getDockIconSizePx(
         context: Context,
         capacity: Int,
@@ -99,9 +77,6 @@ object DeviceIconMetrics {
         return min(desiredPx, maxSafePx)
     }
 
-    /**
-     * Calculates the preview icon size in pixels for SetupActivity.
-     */
     fun getPreviewIconSizePx(
         context: Context,
         sizePercent: Int
@@ -113,9 +88,6 @@ object DeviceIconMetrics {
         return min(desiredPx, maxSafePx)
     }
 
-    /**
-     * Calculates the device-adaptive list-row icon size in pixels for List drawer style.
-     */
     fun getListIconSizePx(
         context: Context,
         sizePercent: Int

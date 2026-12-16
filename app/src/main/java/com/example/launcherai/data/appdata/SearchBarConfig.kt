@@ -5,15 +5,11 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import androidx.core.graphics.ColorUtils
 import com.example.launcherai.ui.SearchSettingsActivity
+import kotlin.math.abs
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 
-/**
- * Configuration store & renderer helper for Nova-style Desktop Search Bar, Drawer Search Bar,
- * and Nova Now Search Bar.
- */
 data class SearchBarConfig(
     val mode: String, // MODE_DESKTOP, MODE_DRAWER, MODE_NOVA_NOW
     val enabled: Boolean,

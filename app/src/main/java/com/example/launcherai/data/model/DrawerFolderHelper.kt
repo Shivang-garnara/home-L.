@@ -3,13 +3,7 @@ package com.example.launcherai.data.model
 import com.example.launcherai.data.db.WorkspaceItemEntity
 import java.util.Locale
 
-/**
- * Pure helper utilities for Nova Launcher-style App Drawer folders:
- * - Resolves drawer folder entries (CONTAINER_DRAWER = -102) from Room entities
- * - Filters out apps placed into folders when keepAppsInMainDrawer == false (Nova hideApps)
- * - Keeps folder contents searchable by folder name or app name
- * - Supports "Folders first" vs inline alphabetical sorting
- */
+
 object DrawerFolderHelper {
 
     const val FOLDER_PACKAGE_PREFIX = "drawer_folder:"
@@ -19,9 +13,6 @@ object DrawerFolderHelper {
         return if (cls.isEmpty()) packageName else "$packageName/$cls"
     }
 
-    /**
-     * Resolves drawer folder AppInfo entries and ungrouped/visible apps for the App Drawer.
-     */
     fun buildDrawerItems(
         installedApps: List<AppInfo>,
         allWorkspaceItems: List<WorkspaceItemEntity>,

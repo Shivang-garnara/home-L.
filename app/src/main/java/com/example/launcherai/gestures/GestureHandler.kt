@@ -25,10 +25,6 @@ enum class GestureAction(val label: String) {
     }
 }
 
-/**
- * Centralized gesture coordinator wrapping NovaGestureRecognizer and mapping GestureSlot triggers
- * to configured NamedAction targets. Keeps backwards-compatible GestureAction API intact.
- */
 class GestureHandler(
     private val context: Context,
     private val onExecuteAction: (GestureAction) -> Unit = {},

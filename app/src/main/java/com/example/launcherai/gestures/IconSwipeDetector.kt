@@ -7,13 +7,7 @@ import android.view.ViewConfiguration
 import com.example.launcherai.ui.DragLayer
 import kotlin.math.abs
 
-/**
- * Shared touch helper for desktop & dock icons/folders (mirrors Nova fz.e + NovaLauncher.p1):
- * - Captures raw touch coordinates for long-press drag positioning
- * - Announces DragLayer suppression bitmask (0x1 swipe-up / 0x2 swipe-down) so global gestures yield
- * - Detects vertical swipe up / swipe down cleanly across ViewPager2 / DockLayout
- * - Plays Nova's 125ms + 100ms bounce animation before executing swipe action
- */
+
 class IconSwipeDetector(
     context: Context,
     private val canSwipeUp: () -> Boolean,

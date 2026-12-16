@@ -4,11 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 
-/**
- * Minimal privacy-safe Accessibility Service mirroring Nova Launcher's NovaAccessibilityService.
- * Only used for performGlobalAction (Lock screen, Recent apps, Notifications, Quick settings)
- * and receives no window/content events.
- */
+
 class NovaAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {

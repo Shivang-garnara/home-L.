@@ -61,9 +61,6 @@ object WidgetDiscoveryHelper {
         }
     }
 
-    /**
-     * Calculates grid cell spans (columns and rows) from DP dimensions or target cell hints.
-     */
     fun calculateCellSpan(
         sizeDp: Int,
         targetCell: Int = 0,
@@ -78,11 +75,6 @@ object WidgetDiscoveryHelper {
         return span.coerceIn(1, maxOf(1, maxSpan))
     }
 
-    /**
-     * Computes initial widget spans matching Nova Launcher's LauncherAppWidgetProviderInfo.p():
-     * - Uses 80dp per cell + AppWidgetHostView.getDefaultPaddingForWidget
-     * - Validates Android 12+ targetCellWidth/targetCellHeight against minResizeSpanX/minResizeSpanY
-     */
     fun calculateWidgetSpans(
         provider: AppWidgetProviderInfo,
         gridCols: Int,
@@ -116,10 +108,6 @@ object WidgetDiscoveryHelper {
         )
     }
 
-    /**
-     * Computes minimum resizable spans matching Nova Launcher's LauncherAppWidgetProviderInfo.p():
-     * minSpanX = min(defaultSpanX, minResizeSpanX), clamped to [1, gridCols].
-     */
     fun calculateMinResizeSpans(
         context: Context?,
         provider: AppWidgetProviderInfo,
@@ -157,10 +145,7 @@ object WidgetDiscoveryHelper {
         return Pair(minSpanX, minSpanY)
     }
 
-    /**
-     * Packs widgets into rows according to Nova's multi-column TableLayout algorithm (hb.b.e).
-     * Widgets with spanX <= 2 are paired side-by-side; widgets with spanX >= 3 occupy a row alone.
-     */
+
     fun packWidgetsIntoRows(widgets: List<WidgetModel>): List<WidgetTableRow> {
         val rows = mutableListOf<WidgetTableRow>()
         var i = 0
@@ -177,10 +162,7 @@ object WidgetDiscoveryHelper {
         return rows
     }
 
-    /**
-     * Pure grouping and sorting function that transforms a raw list of AppWidgetProviderInfos
-     * into alphabetized application groups with sorted widgets.
-     */
+
     fun groupAndSortProviders(
         providers: List<AppWidgetProviderInfo>,
         appLabelProvider: (String) -> String,
@@ -272,9 +254,6 @@ object WidgetDiscoveryHelper {
         return resultGroups.sortedBy { it.appName.lowercase() }
     }
 
-    /**
-     * Resolves widget preview drawable with fallback to provider icon or app icon.
-     */
     fun loadWidgetPreview(
         context: Context,
         provider: AppWidgetProviderInfo,
@@ -293,9 +272,6 @@ object WidgetDiscoveryHelper {
         }
     }
 
-    /**
-     * Discovers and builds groups asynchronously using actual Context and PackageManager.
-     */
     fun loadGroupsFromSystem(
         context: Context,
         rawProviders: List<AppWidgetProviderInfo>?,

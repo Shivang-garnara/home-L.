@@ -6,10 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
 
-/**
- * Floating elevated view rendering a drag preview bitmap of the item being dragged across DragLayer.
- * Implements Nova Launcher 8.9.9 physics-based adaptive icon wiggle and dynamic drag tilt.
- */
 class DragView(
     context: Context,
     private val bitmap: Bitmap,
@@ -67,9 +63,6 @@ class DragView(
         }
     }
 
-    /**
-     * Resets the tilt when hovering stationary or ending drag.
-     */
     fun settle() {
         if (rotation != 0f) {
             animate().rotation(0f).scaleX(1.08f).scaleY(1.08f).setDuration(150).start()

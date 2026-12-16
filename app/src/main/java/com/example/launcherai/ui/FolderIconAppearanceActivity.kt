@@ -29,12 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Nova-parity Folder Icon Appearance Sub-Screen (mirroring SettingsFolderIcon).
- * Features live wallpaper preview, visual grids for 7 Icon layouts (including Radial-5 & Radial-9)
- * and 6 Background shapes + More shapes dialog, Clip/Outline/Match folder window color toggles,
- * and conditional custom Colors + Transparency controls when unmatched.
- */
 class FolderIconAppearanceActivity : BaseActivity<ActivityFolderIconAppearanceBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark

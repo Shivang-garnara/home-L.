@@ -274,10 +274,6 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
         }
     }
 
-    /**
-     * Nova's Accent tab: horizontal Palette row of teardrops + 6-column Fixed colors grid of teardrops,
-     * each displaying its contrast Δ against the surface below the swatch.
-     */
     private fun refreshAccentGrids() {
         val style = SurfaceStyleConfig.loadSurfaceStyle(this, surfaceId)
         val selectedNoAlpha = style.accentColor or 0xFF000000.toInt()

@@ -67,9 +67,7 @@ fun loadAndShowNativeAd(
     )
 }
 
-/**
- * Returns the matching shimmer skeleton layout resource for a given native ad layout.
- */
+
 fun getShimmerLayoutForAd(adLayout: Int): Int {
     return when (adLayout) {
         R.layout.native_small_splash -> R.layout.shimmer_native_small_splash
