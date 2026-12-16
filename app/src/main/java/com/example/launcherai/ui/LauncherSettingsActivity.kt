@@ -872,42 +872,6 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         }
     }
 
-    private fun isInternetAvailable(): Boolean {
-        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
-            ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
-
-    private fun showNoInternetDialog(onRetry: () -> Unit) {
-        val dialog = android.app.Dialog(this)
-        val dialogBinding = com.example.launcherai.databinding.DialogNoInternetBinding.inflate(layoutInflater)
-        dialog.setContentView(dialogBinding.root)
-        val density = resources.displayMetrics.density
-        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                dialogWidth,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setDimAmount(0.5f)
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                attributes = attributes.apply {
-                    blurBehindRadius = (8 * density).toInt()
-                }
-            }
-        }
-        dialogBinding.btnTryAgain.setSafeOnClickListener {
-            dialog.dismiss()
-            onRetry()
-        }
-        dialog.show()
-    }
-
     private fun showSetDefaultLauncherDialog() {
         val dialog = android.app.Dialog(this)
         val dialogBinding = com.example.launcherai.databinding.DialogLauncherSettingsDefaultBinding.inflate(layoutInflater)

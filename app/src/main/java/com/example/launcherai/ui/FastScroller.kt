@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.TextView
+import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.data.model.AppInfo
@@ -37,6 +38,14 @@ class FastScroller(
     }
 
     private var currentApps: List<AppInfo> = emptyList()
+    private val nestedScrollView: NestedScrollView? by lazy {
+        var p = recyclerView.parent
+        while (p != null) {
+            if (p is NestedScrollView) return@lazy p
+            p = p.parent
+        }
+        null
+    }
 
     init {
         // Setup Rail listener
@@ -68,6 +77,15 @@ class FastScroller(
                     showScrollSectionBubble(rv)
                 }
             }
+        })
+
+        // Setup NestedScrollView scroll listener when RecyclerView is wrapped in NestedScrollView
+        nestedScrollView?.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { v, _, scrollY, _, _ ->
+            if (!isEnabled || currentApps.isEmpty()) return@OnScrollChangeListener
+            val child = v.getChildAt(0) ?: return@OnScrollChangeListener
+            val maxScroll = (child.height - v.height).coerceAtLeast(1)
+            val ratio = (scrollY.toFloat() / maxScroll).coerceIn(0f, 1f)
+            railView?.setScrollProgress(ratio)
         })
     }
 
@@ -104,7 +122,16 @@ class FastScroller(
 
         if (targetIndex >= 0 && targetIndex < currentApps.size) {
             val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
-            layoutManager?.scrollToPositionWithOffset(targetIndex, 0)
+            val nsv = nestedScrollView
+            if (nsv != null) {
+                val targetChild = layoutManager?.findViewByPosition(targetIndex)
+                if (targetChild != null) {
+                    val scrollTargetY = (recyclerView.top + targetChild.top).coerceAtLeast(0)
+                    nsv.scrollTo(0, scrollTargetY)
+                }
+            } else {
+                layoutManager?.scrollToPositionWithOffset(targetIndex, 0)
+            }
 
             bubbleView.text = letter
             val density = bubbleView.resources.displayMetrics.density

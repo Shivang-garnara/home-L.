@@ -22,6 +22,8 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark
 
+    override fun shouldRequireInternet(): Boolean = false
+
     override fun inflateBinding(inflater: LayoutInflater): ActivitySetupBinding {
         return ActivitySetupBinding.inflate(inflater)
     }

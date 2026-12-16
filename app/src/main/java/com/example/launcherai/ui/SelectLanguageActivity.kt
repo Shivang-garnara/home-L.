@@ -30,6 +30,8 @@ import com.example.launcherai.databinding.ItemLanguageOptionBinding
 
 class SelectLanguageActivity : BaseActivity<ActivitySelectLanguageBinding>() {
 
+    override fun shouldRequireInternet(): Boolean = false
+
 
 
     private var hasLanguageSelectionBeenMade = false

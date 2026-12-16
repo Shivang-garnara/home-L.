@@ -17,6 +17,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.BounceInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -195,12 +197,29 @@ class WidgetPickerDialog(
         val layoutNoWidgets = findViewById<View>(R.id.layoutNoWidgetsEmpty)
 
         adapter = GroupedWidgetAdapter { widget ->
+            hideKeyboard(etSearch)
             dismiss()
             onProviderSelected(widget.providerInfo, widget.spanX, widget.spanY)
         }
 
         rv?.layoutManager = LinearLayoutManager(context)
         rv?.adapter = adapter
+        rv?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING && etSearch?.hasFocus() == true) {
+                    hideKeyboard(etSearch)
+                }
+            }
+        })
+
+        etSearch?.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard(v)
+                true
+            } else {
+                false
+            }
+        }
 
         etSearch?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -219,6 +238,13 @@ class WidgetPickerDialog(
         }
 
         loadWidgets(layoutLoading, layoutNoWidgets, rv, etSearch)
+    }
+
+    private fun hideKeyboard(view: View?) {
+        val target = view ?: currentFocus ?: return
+        target.clearFocus()
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(target.windowToken, 0)
     }
 
     /**

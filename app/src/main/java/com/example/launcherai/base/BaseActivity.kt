@@ -46,6 +46,67 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
      */
     open fun isLightThemeSystemBars(): Boolean = false
 
+    /**
+     * Control whether this activity requires an active internet connection.
+     * Default is true for all activities; Splash, Onboarding, and Setup override to false.
+     */
+    open fun shouldRequireInternet(): Boolean = true
+
+    private var noInternetDialog: android.app.Dialog? = null
+
+    override fun onResume() {
+        super.onResume()
+        if (shouldRequireInternet() && !isInternetAvailable()) {
+            showNoInternetDialog()
+        }
+    }
+
+    protected fun isInternetAvailable(): Boolean {
+        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    protected fun showNoInternetDialog(onRetry: (() -> Unit)? = null) {
+        if (isFinishing || isDestroyed) return
+        if (noInternetDialog?.isShowing == true) return
+
+        val dialog = android.app.Dialog(this)
+        val dialogBinding = com.example.launcherai.databinding.DialogNoInternetBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.setCancelable(false)
+        val density = resources.displayMetrics.density
+        val dialogWidth = resources.displayMetrics.widthPixels - (32 * density).toInt()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                dialogWidth,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.5f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                attributes = attributes.apply {
+                    blurBehindRadius = (8 * density).toInt()
+                }
+            }
+        }
+        dialogBinding.btnTryAgain.setOnClickListener {
+            if (isInternetAvailable()) {
+                dialog.dismiss()
+                noInternetDialog = null
+                onRetry?.invoke()
+            } else {
+                Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show()
+            }
+        }
+        noInternetDialog = dialog
+        dialog.show()
+    }
+
     override fun attachBaseContext(newBase: android.content.Context) {
         val config = android.content.res.Configuration(newBase.resources.configuration)
         config.setLayoutDirection(java.util.Locale.US)

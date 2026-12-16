@@ -32,6 +32,8 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     private var hasStartedSplash: Boolean = false
     var adsConsentManager: AdsConsentManager? = null
 
+    override fun shouldRequireInternet(): Boolean = false
+
     override fun inflateBinding(inflater: LayoutInflater): ActivitySplashBinding {
         return ActivitySplashBinding.inflate(inflater)
     }
@@ -82,7 +84,13 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
         lifecycleScope.launch {
             AdPresenter.showNativeSpalsh(this@SplashActivity, binding.layoutAdNative)
             delay(5000L)
-            loadAndShowSplashInterstitial()
+            if (isInternetAvailable()) {
+                loadAndShowSplashInterstitial()
+            } else {
+                showNoInternetDialog {
+                    loadAndShowSplashInterstitial()
+                }
+            }
         }
     }
 

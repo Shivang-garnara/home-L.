@@ -12,6 +12,8 @@ import com.example.launcherai.databinding.ActivityOnboardingBinding
 
 class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
 
+    override fun shouldRequireInternet(): Boolean = false
+
     override fun inflateBinding(inflater: LayoutInflater): ActivityOnboardingBinding {
         return ActivityOnboardingBinding.inflate(inflater)
     }

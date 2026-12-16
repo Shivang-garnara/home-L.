@@ -104,10 +104,11 @@ class AppItemPopupMenu(
         }
 
         // Header Actions
+        val isFolder = appInfo.isFolder
         binding.btnActionInfo.visibility = if ("App info" in activeActions) View.VISIBLE else View.GONE
         binding.btnActionEdit.visibility = if ("Edit" in activeActions) View.VISIBLE else View.GONE
-        binding.btnActionWidgets.visibility = if ("Widgets" in activeActions) View.VISIBLE else View.GONE
-        binding.btnActionShare.visibility = if ("Share" in activeActions) View.VISIBLE else View.GONE
+        binding.btnActionWidgets.visibility = if ("Widgets" in activeActions && !isFolder) View.VISIBLE else View.GONE
+        binding.btnActionShare.visibility = if ("Share" in activeActions && !isFolder) View.VISIBLE else View.GONE
 
         val hasAnyHeader = binding.btnActionInfo.visibility == View.VISIBLE ||
                 binding.btnActionEdit.visibility == View.VISIBLE ||
@@ -119,16 +120,20 @@ class AppItemPopupMenu(
 
         // Vertical Actions
         binding.rowActionRemove.visibility = if ("Remove" in activeActions && !isDrawer) View.VISIBLE else View.GONE
-        binding.rowActionUninstall.visibility = if ("Uninstall" in activeActions) View.VISIBLE else View.GONE
-        binding.rowActionPlayStore.visibility = if ("Play Store" in activeActions) View.VISIBLE else View.GONE
-        binding.rowActionForceStop.visibility = if ("Force stop" in activeActions) View.VISIBLE else View.GONE
-        binding.rowActionHide.visibility = if ("Hide" in activeActions && isDrawer) View.VISIBLE else View.GONE
+        binding.rowActionUninstall.visibility = if ("Uninstall" in activeActions && !isFolder) View.VISIBLE else View.GONE
+        binding.rowActionPlayStore.visibility = if ("Play Store" in activeActions && !isFolder) View.VISIBLE else View.GONE
+        binding.rowActionForceStop.visibility = if ("Force stop" in activeActions && !isFolder) View.VISIBLE else View.GONE
+        binding.rowActionHide.visibility = if ("Hide" in activeActions && isDrawer && !isFolder) View.VISIBLE else View.GONE
     }
 
     private fun setupActionListeners() {
         // App Info
         binding.btnActionInfo.setOnClickListener {
-            AppManager.openAppDetails(context, appInfo.packageName)
+            if (appInfo.isFolder || appInfo.packageName.isBlank()) {
+                context.startActivity(Intent(context, FolderSettingsActivity::class.java))
+            } else {
+                AppManager.openAppDetails(context, appInfo.packageName)
+            }
             dismiss()
         }
 

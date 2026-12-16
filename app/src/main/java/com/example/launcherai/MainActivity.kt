@@ -106,6 +106,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     override fun shouldLockPortrait(): Boolean = false
 
+    override fun shouldRequireInternet(): Boolean = false
+
     override fun isLightThemeSystemBars(): Boolean = false
 
     private val viewModel: WorkspaceViewModel by viewModels {
@@ -575,6 +577,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
         handleTestCommand(intent)
         handleShortcutNovaAction(intent)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::dragController.isInitialized && dragController.isDragging) {
+            dragController.cancelDrag()
+        }
     }
 
     private fun checkFirstRunWizard(): Boolean {

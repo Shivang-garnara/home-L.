@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:contentDescription="@string/onboarding_title_1"
-            android:paddingTop="@dimen/_10sdp"
+            android:paddingTop="@dimen/_15sdp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_onbord_1"
             app:layout_constraintBottom_toTopOf="@+id/llTextContainer"
