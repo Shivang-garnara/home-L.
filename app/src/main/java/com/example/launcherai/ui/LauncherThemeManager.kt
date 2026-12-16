@@ -9,11 +9,6 @@ import com.example.launcherai.data.appdata.LauncherThemePreset
 import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.data.enums.DockCornerShape
 
-/**
- * Nova Launcher-parity Theme & Style presets for the Style tab
- * (Bloom, Glass, Linen, Midnight, Mono, Paper).
- */
-
 
 object LauncherThemeManager {
 

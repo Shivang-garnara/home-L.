@@ -20,10 +20,7 @@ import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
 import com.example.launcherai.icons.IconShapeMasker
 
-/**
- * Pale lavender modal dialog matching Nova Launcher reference 07.
- * Displays a 4-column grid of icon shape choices.
- */
+
 class MoreShapesDialogFragment : DialogFragment() {
 
     var onShapeSelectedListener: ((String) -> Unit)? = null

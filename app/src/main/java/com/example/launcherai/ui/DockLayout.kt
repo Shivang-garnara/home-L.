@@ -17,10 +17,7 @@ import com.example.launcherai.gestures.IconSwipeDetector
 import com.example.launcherai.gestures.NovaAction
 import com.example.launcherai.util.AppManager
 
-/**
- * Data-driven, responsive Dock (Hotseat) layout view supporting dynamic capacities (3, 5, 7 slots),
- * App Drawer button reservation, icon pack rendering, and drag-and-drop cell target conversion.
- */
+
 class DockLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -403,10 +400,6 @@ class DockLayout @JvmOverloads constructor(
             }
         }
     }
-
-    /**
-     * Converts a local X pixel coordinate into grid dock slot index [0 until capacity].
-     */
     fun pointToSlot(x: Float): Int {
         val availableW = width - paddingLeft - paddingRight
         val slotWidth = maxOf(1, availableW / maxOf(1, capacity))
@@ -414,9 +407,6 @@ class DockLayout @JvmOverloads constructor(
         return (relX / slotWidth).toInt().coerceIn(0, capacity - 1)
     }
 
-    /**
-     * Returns the child View occupying dock slot index, if any.
-     */
     fun getChildAtSlot(slot: Int): View? {
         if (slot in 0 until childCount) {
             val child = getChildAt(slot)

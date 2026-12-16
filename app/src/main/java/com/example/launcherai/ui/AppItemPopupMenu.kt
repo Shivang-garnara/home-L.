@@ -17,13 +17,6 @@ import com.example.launcherai.data.model.AppInfo
 import com.example.launcherai.databinding.LayoutAppItemPopupBinding
 import com.example.launcherai.util.AppManager
 
-/**
- * Floating popup menu anchored to app icons on the Desktop and in the App Drawer.
- * 100% parity with Nova Launcher 8.9.9's PopupContainerWithArrow:
- * - Dynamically renders only the actions enabled in the Action Matrix (Home vs Drawer)
- * - Adheres to user-selected Corner Radius (0-28dp) and Card Background preferences
- * - Handles App Info, Edit, Widgets, Share, Remove (with Undo Bar), Uninstall, Play Store, Force Stop, and Hide
- */
 class AppItemPopupMenu(
     private val context: Context,
     private val anchorView: View,

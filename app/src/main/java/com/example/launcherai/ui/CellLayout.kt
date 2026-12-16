@@ -7,11 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 
-/**
- * Reusable two-dimensional CellLayout component for the home-screen workspace.
- * Manages item positioning, grid cell occupancy matrix, collision detection,
- * and cell dimensions calculation.
- */
+
 class CellLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

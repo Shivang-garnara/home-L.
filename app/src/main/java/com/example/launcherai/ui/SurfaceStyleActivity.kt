@@ -23,12 +23,6 @@ import com.example.launcherai.data.appdata.SearchBarConfig
 import com.example.launcherai.databinding.ActivitySurfaceStyleBinding
 import kotlin.math.roundToInt
 
-/**
- * Nova Launcher-parity unified Surface Style editor with 3 bottom tabs:
- * - Surface (System/Wallpaper/Custom palette 6x6 circles + Fixed colors 6x6 circles + Custom color)
- * - Text (Visibility notice + Minimum contrast (-/+) slider + 5 contrast swatches 99Δ..59Δ + Custom color)
- * - Accent (Minimum contrast (-/+) slider + Palette teardrop row with Δ + Fixed colors teardrop grid with Δ + Custom color)
- */
 class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
 
     override fun inflateBinding(inflater: LayoutInflater): ActivitySurfaceStyleBinding {
@@ -221,9 +215,6 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
         }
     }
 
-    /**
-     * Nova's Text tab: 5 rounded-square swatches (99Δ, 89Δ, 79Δ, 69Δ, 59Δ) with Δ label below each.
-     */
     private fun refreshTextContrastSwatches() {
         val style = SurfaceStyleConfig.loadSurfaceStyle(this, surfaceId)
         val container = binding.layoutContrastSwatches

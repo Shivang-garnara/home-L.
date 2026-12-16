@@ -9,14 +9,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
 
-/**
- * Animated page indicator component for the paged workspace.
- * Supports:
- * - DOTS: Circles for inactive pages and an animated gliding active dot.
- * - LINE: Modern track line with an animated sliding active indicator pill.
- * - NONE: Hidden indicator.
- * - Custom accent color tinting.
- */
+
 class PageIndicatorView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

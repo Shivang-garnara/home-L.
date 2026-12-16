@@ -19,15 +19,7 @@ import com.example.launcherai.gestures.GestureMath
 import com.example.launcherai.gestures.GestureSlot
 import kotlin.math.abs
 
-/**
- * Multi-page workspace container view wrapping ViewPager2 and PageIndicatorView.
- * Supports:
- * - Horizontal page swiping
- * - Custom page transitions (Simple, Cube, Card stack, Accordion, Flip)
- * - Infinite scroll loop
- * - Synchronized PageIndicator with style and tint customization
- * - Wallpaper parallax scroll callbacks
- */
+
 class Workspace @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

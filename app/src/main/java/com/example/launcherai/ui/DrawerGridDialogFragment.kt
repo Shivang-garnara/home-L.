@@ -25,10 +25,6 @@ import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.ResolvedStyle
 
-/**
- * Drawer Grid configuration dialog matching Home Screen's DesktopGridDialogFragment design.
- * Allows independent configuration of app drawer rows & columns with live block grid preview.
- */
 class DrawerGridDialogFragment : DialogFragment() {
 
     private var onGridSavedListener: ((cols: Int, rows: Int) -> Unit)? = null

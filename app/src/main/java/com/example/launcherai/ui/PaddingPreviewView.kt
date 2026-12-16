@@ -8,11 +8,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 
-/**
- * Interactive preview of workspace edge padding matching Nova Launcher's PaddingPreviewView.
- * Renders a phone screen with an inner workspace card whose margins dynamically contract/expand
- * as horizontal and vertical padding sliders are adjusted.
- */
+
 class PaddingPreviewView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

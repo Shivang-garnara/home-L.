@@ -9,11 +9,6 @@ import android.widget.FrameLayout
 import androidx.core.graphics.Insets
 import com.example.launcherai.dragndrop.DragController
 
-/**
- * Root workspace layout container. Handles touch intercept, event dispatching,
- * active drag operations, mandatory system gesture inset guards (mirroring Nova bb.k),
- * multi-touch unblocking, and 1:1 real-time finger tracking for App Drawer opening & closing.
- */
 class DragLayer @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

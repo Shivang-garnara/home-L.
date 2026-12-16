@@ -6,11 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 
-/**
- * Pure production logic for First-Run Setup routing, step persistence, resume functionality,
- * and default launcher role checks.
- * Called directly by SetupActivity, MainActivity & LauncherSettingsActivity and tested by unit tests.
- */
+
 object SetupFlowUtils {
 
     const val KEY_FIRST_RUN_COMPLETED = "key_first_run_completed"

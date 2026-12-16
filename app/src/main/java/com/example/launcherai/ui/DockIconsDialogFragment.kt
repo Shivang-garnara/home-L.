@@ -24,9 +24,6 @@ import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.ResolvedStyle
 
-/**
- * Dialog matching the Figma Dock Icons picker with live square preview and +/- stepper.
- */
 class DockIconsDialogFragment : DialogFragment() {
 
     private var currentCount: Int = 5

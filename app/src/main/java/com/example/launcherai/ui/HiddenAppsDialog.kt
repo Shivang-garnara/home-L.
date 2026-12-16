@@ -14,9 +14,6 @@ import com.example.launcherai.R
 import com.example.launcherai.data.model.AppInfo
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
-/**
- * BottomSheetDialog allowing users to hide or unhide specific applications from the App Drawer.
- */
 class HiddenAppsDialog(
     context: Context,
     private val installedApps: List<AppInfo>,

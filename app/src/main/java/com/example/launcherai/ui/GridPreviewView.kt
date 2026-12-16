@@ -9,10 +9,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 
-/**
- * Interactive preview of the desktop grid dimensions (rows x cols) matching Nova Launcher's GridPreviewView.
- * Renders a phone mockup frame with status bar, dock, and dynamic grid cells with app icon placeholders.
- */
 class GridPreviewView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

@@ -24,10 +24,7 @@ import androidx.fragment.app.DialogFragment
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.ResolvedStyle
 
-/**
- * Interactive visual Folder Grid Picker Dialog matching the dark Figma design
- * (live block grid preview with vertical Rows stepper on right and horizontal Columns stepper below).
- */
+
 class FolderGridDialogFragment : DialogFragment() {
 
     private var onGridSavedListener: ((cols: Int, rows: Int) -> Unit)? = null

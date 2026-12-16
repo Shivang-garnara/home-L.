@@ -20,9 +20,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import com.example.launcherai.R
 
-/**
- * Shared Figma-styled dropdown popup with blurred/dimmed scrim and anchor-relative positioning.
- */
+
 object SetupDropdownPopup {
 
     fun show(

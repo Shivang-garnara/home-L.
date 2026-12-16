@@ -13,10 +13,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import com.example.launcherai.R
 import com.example.launcherai.data.appdata.ResolvedStyle
 
-/**
- * Shared theme style resolver for LauncherSettingsActivity and HomeScreenSettingsActivity
- * so bg_ls_card containers, text, and accents render identically across both screens.
- */
+
 object SettingsCardStyleHelper {
 
 

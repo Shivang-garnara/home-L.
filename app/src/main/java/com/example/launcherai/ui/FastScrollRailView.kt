@@ -11,11 +11,6 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.launcherai.R
 
-/**
- * Fast Scroll A–Z Accent Bar matching Nova Launcher's AllAppsFastScroll rail.
- * Displays vertical section letters (#, A–Z) with touch tracking, letter highlighting,
- * and accent color indicator.
- */
 class FastScrollRailView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

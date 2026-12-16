@@ -584,7 +584,6 @@ class WorkspaceRepository(
             val cols = grid.cols.coerceAtLeast(1)
             val maxPageApps = cols * 2
 
-            // Page 0 Desktop Apps (up to maxPageApps items in cols x 2 grid)
             val page0Apps = installedApps.take(maxPageApps)
             page0Apps.forEachIndexed { index, app ->
                 val cellX = index % cols

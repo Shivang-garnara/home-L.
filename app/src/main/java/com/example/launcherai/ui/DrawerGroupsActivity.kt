@@ -28,11 +28,7 @@ import com.example.launcherai.databinding.ActivityDrawerGroupsBinding
 import com.example.launcherai.icons.FolderIconRenderer
 import kotlinx.coroutines.launch
 
-/**
- * Manage App Drawer Folders (Nova Launcher's DrawerTabSetupActivity / "Drawer groups" parity).
- * Allows creating folders in the app drawer, picking apps with checkboxes, toggling whether member apps
- * stay in the main drawer, renaming, sorting, and deleting drawer folders.
- */
+
 class DrawerGroupsActivity : BaseActivity<ActivityDrawerGroupsBinding>() {
 
     override fun getAppTheme(): Int = R.style.Theme_NovaDark

@@ -11,10 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.launcherai.data.model.AppInfo
 
-/**
- * FastScroller coordinator providing alphabetical section indexing, A–Z rail navigation,
- * and popup letter bubble positioning matching Nova Launcher's RecyclerViewFastScroller.
- */
 class FastScroller(
     private val recyclerView: RecyclerView,
     private val bubbleView: TextView,
