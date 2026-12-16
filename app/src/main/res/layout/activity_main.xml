@@ -60,7 +60,7 @@
             android:layout_marginBottom="2dp"
             android:src="@drawable/ic_chevron_up"
             app:tint="@color/nova_text_brown_secondary"
-            android:contentDescription="Swipe indicator"
+            android:contentDescription="@string/cd_swipe_indicator"
             android:visibility="gone" />
 
         <!-- BOTTOM DOCK (HOTSEAT) -->
@@ -95,7 +95,7 @@
                 android:padding="10dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:contentDescription="App Drawer"
+                android:contentDescription="@string/cd_app_drawer"
                 android:focusable="true"
                 android:src="@drawable/ic_apps_drawer"
                 app:tint="@color/nova_icon_tint_brown" />
@@ -112,7 +112,7 @@
                 android:padding="10dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:contentDescription="Voice Search"
+                android:contentDescription="@string/cd_voice_search"
                 android:focusable="true"
                 android:src="@drawable/ic_mic"
                 app:tint="@color/nova_icon_tint_brown" />
@@ -308,7 +308,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="28dp"
                 android:layout_marginTop="10dp"
-                android:background="#1A000000" />
+                android:background="@color/divider" />
         </LinearLayout>
 
         <!-- All Apps Grid & Fast Scroller -->

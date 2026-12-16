@@ -93,6 +93,11 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
             topInsetView = binding.headerContainer
         )
 
+        binding.ivDockPrev1.setImageResource(R.mipmap.ic_launcher)
+        binding.tvDockPrev1.text = getString(R.string.app_name)
+        binding.ivDrawerPrev1.setImageResource(R.mipmap.ic_launcher)
+        binding.tvDrawerPrev1.text = getString(R.string.app_name)
+
         loadBanner()
         target = ColorTarget.fromKey(intent.getStringExtra(EXTRA_TARGET))
         searchBarMode = intent.getStringExtra(EXTRA_SEARCH_BAR_MODE) ?: SearchBarConfig.MODE_DESKTOP
@@ -199,7 +204,7 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
                 accentMinContrast = style.accentMinContrast.coerceIn(20, 99)
                 feedTransparencyPercent = prefs.getInt("key_feed_bg_transparency", 0).coerceIn(0, 100)
                 adjustLowContrast = prefs.getBoolean("key_feed_low_contrast_adjust", true)
-                binding.tvHeaderTitle.text = "(App) Now"
+                binding.tvHeaderTitle.text = "LauncherAI Now"
                 binding.cardDockPreviewContainer.visibility = View.GONE
                 binding.tabAccent.visibility = View.VISIBLE
             }
@@ -212,7 +217,7 @@ class DockColorActivity : BaseActivity<ActivityDockColorBinding>() {
                 accentMinContrast = style.accentMinContrast.coerceIn(20, 99)
                 launcherSettingsTransparencyPercent = prefs.getInt("key_ls_bg_transparency", 0).coerceIn(0, 100)
                 adjustLowContrast = prefs.getBoolean("key_ls_low_contrast_adjust", true)
-                binding.tvHeaderTitle.text = "(App) Settings"
+                binding.tvHeaderTitle.text = "LauncherAI Settings"
                 binding.cardDockPreviewContainer.visibility = View.GONE
                 binding.tabAccent.visibility = View.VISIBLE
             }

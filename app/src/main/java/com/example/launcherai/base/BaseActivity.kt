@@ -8,48 +8,28 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.viewbinding.ViewBinding
+import com.example.launcherai.R
 import com.example.launcherai.ui.SystemBarHelper
 
-/**
- * Base Activity class providing standardized ViewBinding lifecycle, 
- * system bar configuration, theme initialization, and helper methods.
- */
+
 abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
     private var _binding: VB? = null
     val binding: VB
         get() = _binding ?: throw IllegalStateException("Binding accessed outside of valid activity lifecycle")
 
-    /**
-     * Inflates the ViewBinding for this activity.
-     */
+
     abstract fun inflateBinding(inflater: LayoutInflater): VB
 
-    /**
-     * Optional theme resource ID to apply before super.onCreate(). Return null to use default theme.
-     */
     open fun getAppTheme(): Int? = null
 
-    /**
-     * Control whether screen orientation is locked to portrait.
-     * Default is true for all activities (locked to portrait), except MainActivity which overrides this to false.
-     */
     open fun shouldLockPortrait(): Boolean = true
 
-    /**
-     * Control whether system bars (status & nav bar) are automatically configured in [onCreate].
-     */
     open fun isAutoSystemBarsEnabled(): Boolean = true
 
-    /**
-     * Control status bar light icons when [isAutoSystemBarsEnabled] is true.
-     */
     open fun isLightThemeSystemBars(): Boolean = false
 
-    /**
-     * Control whether this activity requires an active internet connection.
-     * Default is true for all activities; Splash, Onboarding, and Setup override to false.
-     */
+
     open fun shouldRequireInternet(): Boolean = true
 
     private var noInternetDialog: android.app.Dialog? = null
@@ -100,7 +80,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
                 noInternetDialog = null
                 onRetry?.invoke()
             } else {
-                Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_no_internet, Toast.LENGTH_SHORT).show()
             }
         }
         noInternetDialog = dialog

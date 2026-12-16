@@ -78,7 +78,7 @@
                     android:layout_width="@dimen/_40sdp"
                     android:layout_height="@dimen/_40sdp"
                     android:contentDescription="@null"
-                    android:src="@drawable/bg_preview_app_name_placeholder" />
+                    android:src="@mipmap/ic_launcher" />
 
                 <TextView
                     android:id="@+id/tvDockPrev1"
@@ -88,7 +88,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/inter_semibold"
                     android:maxLines="1"
-                    android:text="@string/drawer_preview_app_name_single"
+                    android:text="@string/app_name"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9ssp"
                     android:visibility="gone" />

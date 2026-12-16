@@ -50,7 +50,7 @@ class AdSDKPref(
     }
 
     companion object {
-        private const val PREF_NAME = "djMusic_pref"
+        private const val PREF_NAME = "launcher_pref"
         private const val MODE_PRIVATE = 0
 
         val remoteConfig = listOf(
@@ -77,7 +77,6 @@ class AdSDKPref(
 
 
         const val SESSION_COUNT = "session_count"
-        const val API_KEY = "api_key"
 
 
 

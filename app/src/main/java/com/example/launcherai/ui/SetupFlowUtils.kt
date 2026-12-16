@@ -16,25 +16,16 @@ object SetupFlowUtils {
     const val KEY_FIRST_RUN_COMPLETED = "key_first_run_completed"
     const val KEY_SETUP_CURRENT_STEP = "key_setup_current_step"
 
-    /**
-     * Determines whether MainActivity should launch SetupActivity on launch.
-     */
     fun shouldLaunchSetup(context: Context, skipWizardExtra: Boolean): Boolean {
         if (skipWizardExtra) return false
         return !isSetupCompleted(context)
     }
 
-    /**
-     * Returns true if setup was completed.
-     */
     fun isSetupCompleted(context: Context): Boolean {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         return prefs.getBoolean(KEY_FIRST_RUN_COMPLETED, false)
     }
 
-    /**
-     * Checks if LauncherAI is currently set as the default home app.
-     */
     fun isDefaultLauncher(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(RoleManager::class.java)
@@ -51,17 +42,11 @@ object SetupFlowUtils {
         return defaultPkg == context.packageName
     }
 
-    /**
-     * Saves the active setup step index.
-     */
     fun saveSetupCurrentStep(context: Context, step: Int) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         prefs.edit().putInt(KEY_SETUP_CURRENT_STEP, step.coerceIn(1, 5)).apply()
     }
 
-    /**
-     * Retrieves the saved setup step index (defaults to step 1).
-     */
     fun getSetupCurrentStep(context: Context): Int {
         return 1
     }
@@ -78,9 +63,6 @@ object SetupFlowUtils {
         return prefs.getInt(KEY_PENDING_STEP_AFTER_DEFAULT_LAUNCHER, -1)
     }
 
-    /**
-     * Marks setup as fully completed.
-     */
     fun markSetupCompleted(context: Context) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         prefs.edit()
@@ -89,9 +71,6 @@ object SetupFlowUtils {
             .apply()
     }
 
-    /**
-     * Resets setup state to uncompleted step 1 (for testing & re-running setup).
-     */
     fun resetSetup(context: Context) {
         val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
         prefs.edit()

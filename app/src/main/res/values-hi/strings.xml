@@ -4,8 +4,6 @@
     <string name="desktop_shortcuts">पसंदीदा</string>
     <string name="app_drawer_title">सभी ऐप्लिकेशन</string>
     <string name="search_apps_hint">इंस्टॉल किए गए ऐप्स खोजें…</string>
-    <string name="endpoints_inspector_title">REA टेलीमेट्री और एंडपॉइंट्स</string>
-    <string name="endpoints_inspector_desc">Nova Launcher से ट्रेस किए गए सर्वर-साइड डेटा स्रोत</string>
     <string name="suggestion_apps">मेरे ऐप्स खोजें</string>
     <string name="suggestion_news">नवीनतम टेक अपडेट</string>
     <string name="suggestion_prime">प्राइम लाइसेंस सत्यापित करें</string>
@@ -597,7 +595,7 @@
 
     <string name="server_data_sources_title">सर्वर डेटा स्रोत (REA)</string>
     <string name="decompiled_endpoints_count">10 डीकंपाइल्ड एंडपॉइंट ट्रेस किए गए</string>
-    <string name="official_nova_data_flow">आधिकारिक Nova Launcher और Instabridge डेटा फ्लो</string>
+    <string name="official_nova_data_flow">आधिकारिक LauncherAI और Instabridge डेटा फ्लो</string>
     <string name="discovered_via_rea">REA के साथ रिवर्स इंजीनियरिंग के माध्यम से खोजा गया: टेलीमेट्री इनजेशन, रिमोट कॉन्फ़िगरेशन और एंडपॉइंट्स।</string>
     <string name="copied_endpoint_url_toast">एंडपॉइंट URL क्लिपबोर्ड पर कॉपी किया गया</string>
 
@@ -741,13 +739,13 @@
     <string name="nova_action_toggle_dock">डॉक टॉगल करें</string>
     <string name="nova_action_show_previews">डेस्कटॉप प्रीव्यू</string>
     <string name="nova_action_recent_apps">हाल के ऐप्स</string>
-    <string name="nova_action_app_search">Nova खोज</string>
+    <string name="nova_action_app_search">LauncherAI खोज</string>
     <string name="nova_action_text_search">खोज</string>
     <string name="nova_action_voice_search">वॉयस सर्च</string>
     <string name="nova_action_assist">असिस्टेंट</string>
     <string name="nova_action_google_lens">गूगल लेंस</string>
     <string name="nova_action_google_now">गूगल डिस्कवर</string>
-    <string name="nova_action_settings">Nova सेटिंग्स</string>
+    <string name="nova_action_settings">LauncherAI सेटिंग्स</string>
     <string name="nova_action_screen_off">स्क्रीन लॉक</string>
     <string name="nova_action_first_item_in_folder">फ़ोल्डर में पहला आइटम</string>
     <string name="nova_action_open_folder">फ़ोल्डर खोलें</string>

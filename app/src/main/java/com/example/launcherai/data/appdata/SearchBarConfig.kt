@@ -159,7 +159,7 @@ data class SearchBarConfig(
             }
 
             val useGoogleDirect = if (mode == MODE_DESKTOP) {
-                val legacyInterface = prefs.getString(SearchSettingsActivity.KEY_HOME_BAR_INTERFACE, "Nova Search") ?: "Nova Search"
+                val legacyInterface = prefs.getString(SearchSettingsActivity.KEY_HOME_BAR_INTERFACE, "LauncherAI Search") ?: "LauncherAI Search"
                 prefs.getBoolean(key(mode, "use_google_direct"), legacyInterface.contains("Google App", ignoreCase = true))
             } else {
                 false
@@ -229,7 +229,7 @@ data class SearchBarConfig(
                     ed.putBoolean(SearchSettingsActivity.KEY_HOME_BAR_WIREFRAME, config.isWireframe)
                     ed.putString(
                         SearchSettingsActivity.KEY_HOME_BAR_INTERFACE,
-                        if (config.useGoogleAppDirectly) "Directly use Google App" else "Nova Search"
+                        if (config.useGoogleAppDirectly) "Directly use Google App" else "LauncherAI Search"
                     )
                 }
                 MODE_DRAWER -> {

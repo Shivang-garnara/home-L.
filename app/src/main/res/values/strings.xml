@@ -65,8 +65,6 @@
     <string name="desktop_shortcuts">Favorites</string>
     <string name="app_drawer_title">All Applications</string>
     <string name="search_apps_hint">Search installed apps…</string>
-    <string name="endpoints_inspector_title">REA Telemetry &amp; Endpoints</string>
-    <string name="endpoints_inspector_desc">Traced Server-Side Data Sources from Nova Launcher</string>
     <string name="suggestion_apps">Search my apps</string>
     <string name="suggestion_news">Latest tech updates</string>
     <string name="suggestion_prime">Verify Prime License</string>
@@ -659,7 +657,7 @@
 
     <string name="server_data_sources_title">Server Data Sources (REA)</string>
     <string name="decompiled_endpoints_count">10 Decompiled Endpoints Traced</string>
-    <string name="official_nova_data_flow">Official Nova Launcher &amp; Instabridge Data Flow</string>
+    <string name="official_nova_data_flow">Official LauncherAI &amp; Instabridge Data Flow</string>
     <string name="discovered_via_rea">Discovered via reverse engineering with REA: telemetry ingestion, remote configuration, and endpoints.</string>
     <string name="copied_endpoint_url_toast">Copied endpoint URL to clipboard</string>
 
@@ -803,13 +801,13 @@
     <string name="nova_action_toggle_dock">Toggle dock</string>
     <string name="nova_action_show_previews">Desktop previews</string>
     <string name="nova_action_recent_apps">Recent apps</string>
-    <string name="nova_action_app_search">Nova Search</string>
+    <string name="nova_action_app_search">LauncherAI Search</string>
     <string name="nova_action_text_search">Search</string>
     <string name="nova_action_voice_search">Voice search</string>
     <string name="nova_action_assist">Assistant</string>
     <string name="nova_action_google_lens">Google Lens</string>
     <string name="nova_action_google_now">Google Discover</string>
-    <string name="nova_action_settings">Nova Settings</string>
+    <string name="nova_action_settings">LauncherAI Settings</string>
     <string name="nova_action_screen_off">Screen lock</string>
     <string name="nova_action_first_item_in_folder">First item in folder</string>
     <string name="nova_action_open_folder">Open folder</string>
@@ -941,4 +939,82 @@
     <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">Use the Google App for searching. Search window customization won\'t be available, but app drawer search will still work.</string>
     <string name="hex">Hex</string>
     <string name="color_picker_invalid_hex">Enter valid hex color</string>
+
+    <!-- Extracted Strings -->
+    <string name="share">Share</string>
+    <string name="launcher_ai_actions">LauncherAI actions</string>
+    <string name="cd_swipe_indicator">Swipe indicator</string>
+    <string name="cd_app_drawer">App Drawer</string>
+    <string name="cd_voice_search">Voice Search</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_decrease_columns">Decrease columns</string>
+    <string name="cd_increase_columns">Increase columns</string>
+    <string name="cd_decrease_rows">Decrease rows</string>
+    <string name="cd_increase_rows">Increase rows</string>
+    <string name="cd_add_page">Add Page</string>
+    <string name="cd_reconfigure_widget">Reconfigure widget</string>
+    <string name="cd_done_resizing">Done resizing</string>
+    <string name="cd_search_bar_settings">Search bar settings</string>
+    <string name="cd_tab_bar_settings">Tab bar settings</string>
+    <string name="cd_action_settings">Action settings</string>
+    <string name="cd_set_default_home">Set Default Home</string>
+    <string name="cd_delete_page">Delete Page</string>
+    <string name="cd_configure_action">Configure action</string>
+    <string name="cd_reorder_action">Reorder action</string>
+    <string name="cd_folder_menu">Folder Menu</string>
+    <string name="cd_close_folder">Close Folder</string>
+    <string name="cd_feed_page_settings">Feed Page Settings</string>
+
+    <string name="desktop_search_bar_title">Desktop Search Bar</string>
+    <string name="dock_below_icons">Dock (Below icons)</string>
+    <string name="color_visibility_disclaimer">These colors may change to maintain visibility across different background colors</string>
+    <string name="rrggeeb_hint">RRGGBB</string>
+    <string name="set_as_default_btn">Set As Default</string>
+    <string name="something_went_wrong_short">Something went wrong. Please try again in a moment.</string>
+    <string name="workspace_pages">Workspace Pages</string>
+    <string name="reorder_pages_desc">Reorder, set default, or create pages</string>
+    <string name="add_page">Add Page</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunset">Sunset</string>
+    <string name="resize_widget">Resize Widget</string>
+    <string name="widget_settings">Widget settings</string>
+    <string name="move_widget">Move Widget</string>
+    <string name="remove_from_home_screen">Remove from Home Screen</string>
+    <string name="adjust_corner_rounding_desc">Adjust corner rounding for home screen widgets</string>
+    <string name="weather_and_clock">Weather &amp; Clock</string>
+    <string name="widget_title">Widget</string>
+    <string name="search_widgets">Search widgets</string>
+    <string name="no_matching_widgets_found">No matching widgets found</string>
+    <string name="discovering_installed_widgets">Discovering installed widgets...</string>
+    <string name="no_application_widgets_available">No application widgets available</string>
+    <string name="no_widgets_provided_desc">Installed apps do not provide home screen widgets</string>
+    <string name="force_stop">Force stop</string>
+    <string name="hide_app">Hide app</string>
+    <string name="frequently_used_apps">Frequently used apps</string>
+    <string name="suggested_shortcuts">Suggested shortcuts</string>
+    <string name="open_google_feed">Open Google Feed</string>
+    <string name="open_arrow">Open →</string>
+    <string name="feed_page_settings">Feed page settings</string>
+    <string name="empty_folder_tap_hint">Empty folder — tap ⋮ to select apps</string>
+
+    <string name="toast_google_feed_unavailable">Google Feed unavailable</string>
+    <string name="toast_cannot_create_shortcut">Cannot create shortcut</string>
+    <string name="toast_home_screen_layout_locked">Home screen layout is locked</string>
+    <string name="toast_removed_widget">Removed widget from home screen</string>
+    <string name="toast_failed_launch_widget_config">Failed to launch widget configuration</string>
+    <string name="toast_all_apps_already_added">All apps already added</string>
+    <string name="toast_restored">Restored %1$s</string>
+    <string name="toast_saved">Saved %1$s</string>
+    <string name="toast_no_internet">No internet connection</string>
+    <string name="toast_shortcut_no_action">Shortcut did not return an action</string>
+    <string name="toast_cannot_configure_shortcut">Cannot configure shortcut: %1$s</string>
+    <string name="toast_invalid_hex_color">Invalid Hex Color</string>
+    <string name="toast_select_default_launcher_instruction">Open Android Settings &gt; Apps &gt; Default Apps to select LauncherAI</string>
+    <string name="toast_setup_select_default_launcher">Please select LauncherAI as Home App in Android Settings &gt; Apps &gt; Default Apps</string>
+    <string name="toast_cannot_launch_app">Cannot launch %1$s</string>
+    <string name="toast_action_unavailable">Action unavailable on this device</string>
+    <string name="toast_app_info_unavailable">App Info unavailable</string>
+    <string name="toast_uninstall_unavailable">Uninstall unavailable</string>
 </resources>

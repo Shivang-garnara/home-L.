@@ -4,7 +4,7 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0D12"
+    android:background="@color/dark_bg_root"
     android:orientation="vertical">
 
     <!-- Top Header -->
@@ -12,34 +12,34 @@
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#0B0D12"
+        android:background="@color/dark_bg_root"
         android:gravity="center_vertical"
-        android:minHeight="52dp"
+        android:minHeight="@dimen/_44sdp"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="@dimen/_13sdp"
+        android:paddingVertical="@dimen/_6sdp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="@dimen/_28sdp"
+            android:layout_height="@dimen/_28sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
-            android:padding="6dp"
+            android:contentDescription="@string/cd_back"
+            android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_back"
-            app:tint="#FFFFFF" />
+            app:tint="@color/white" />
 
         <TextView
             android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/_10sdp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Activities"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:text="@string/activities"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16ssp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -47,48 +47,48 @@
     <LinearLayout
         android:id="@+id/cardSearchBar"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="@dimen/_38sdp"
+        android:layout_marginHorizontal="@dimen/_13sdp"
+        android:layout_marginTop="@dimen/_3sdp"
+        android:layout_marginBottom="@dimen/_10sdp"
         android:background="@drawable/bg_feed_search_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp">
+        android:paddingHorizontal="@dimen/_11sdp">
 
         <ImageView
             android:id="@+id/ivSearchIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:contentDescription="@null"
             android:src="@drawable/ic_search"
-            app:tint="#8A8F9E" />
+            app:tint="@color/text_subtle_gray" />
 
         <EditText
             android:id="@+id/etSearch"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="@dimen/_8sdp"
             android:layout_weight="1"
             android:background="@null"
-            android:hint="Search..."
+            android:hint="@string/search_apps_hint"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8A8F9E"
-            android:textSize="14sp" />
+            android:textColor="@color/white"
+            android:textColorHint="@color/text_subtle_gray"
+            android:textSize="@dimen/_12ssp" />
 
         <ImageView
             android:id="@+id/btnClearSearch"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Clear"
-            android:padding="2dp"
+            android:contentDescription="@string/cd_clear"
+            android:padding="@dimen/_2sdp"
             android:src="@drawable/ic_close"
             android:visibility="gone"
-            app:tint="#8A8F9E" />
+            app:tint="@color/text_subtle_gray" />
     </LinearLayout>
 
     <!-- Content List -->
@@ -102,16 +102,16 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="24dp" />
+            android:paddingHorizontal="@dimen/_13sdp"
+            android:paddingTop="@dimen/_3sdp"
+            android:paddingBottom="@dimen/_20sdp" />
 
         <ProgressBar
             android:id="@+id/progressLoading"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:indeterminateTint="#FFFFFF"
+            android:indeterminateTint="@color/white"
             android:visibility="gone" />
 
         <TextView
@@ -119,9 +119,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="No matching items"
-            android:textColor="#8A8F9E"
-            android:textSize="14sp"
+            android:text="@string/no_matching_items"
+            android:textColor="@color/text_subtle_gray"
+            android:textSize="@dimen/_12ssp"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

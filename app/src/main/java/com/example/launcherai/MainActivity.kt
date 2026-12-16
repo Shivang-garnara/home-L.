@@ -1581,7 +1581,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         workspace.setOnLongClickListener {
             val prefs = getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
             if (prefs.getBoolean("key_desktop_lock", false)) {
-                Toast.makeText(this, "Home screen layout is locked", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_home_screen_layout_locked, Toast.LENGTH_SHORT).show()
                 return@setOnLongClickListener true
             }
             showHomeScreenOptions()
@@ -1963,8 +1963,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 val searchMode = prefs.getString("key_search_mode", "Immersive") ?: "Immersive"
                 val searchInterface = prefs.getString(
                     com.example.launcherai.ui.SearchSettingsActivity.KEY_HOME_BAR_INTERFACE,
-                    "Nova Search"
-                ) ?: "Nova Search"
+                    "LauncherAI Search"
+                ) ?: "LauncherAI Search"
                 if (searchMode.equals(
                         "Standard", ignoreCase = true
                     ) || searchInterface.contains("Google App", ignoreCase = true)
@@ -2999,7 +2999,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             val checked = BooleanArray(available.size)
             withContext(kotlinx.coroutines.Dispatchers.Main) {
                 if (available.isEmpty()) {
-                    Toast.makeText(this@MainActivity, "All apps already added", Toast.LENGTH_SHORT)
+                    Toast.makeText(this@MainActivity, R.string.toast_all_apps_already_added, Toast.LENGTH_SHORT)
                         .show()
                     return@withContext
                 }

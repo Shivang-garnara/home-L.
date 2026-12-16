@@ -113,4 +113,11 @@
 
     <color name="white_75">#BFFFFFFF</color>
     <color name="white_50">#7FFFFFFF</color>
+
+    <color name="transparent">#00000000</color>
+    <color name="scrim_black_80">#80000000</color>
+    <color name="scrim_white_50">#55FFFFFF</color>
+    <color name="text_subtle_gray">#8A8F9E</color>
+    <color name="text_muted_gray">#AEAEAE</color>
+    <color name="dark_bg_root">#0B0D12</color>
 </resources>

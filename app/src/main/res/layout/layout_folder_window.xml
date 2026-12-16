@@ -4,20 +4,20 @@
     android:id="@+id/folderOverlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B0000000"
+    android:background="@color/scrim_black_80"
     android:clickable="true"
     android:focusable="true"
     android:visibility="gone">
 
     <LinearLayout
         android:id="@+id/folderCard"
-        android:layout_width="320dp"
+        android:layout_width="@dimen/_250sdp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="vertical"
         android:background="@drawable/bg_card_rounded"
-        android:padding="20dp"
-        android:elevation="16dp"
+        android:padding="@dimen/_16sdp"
+        android:elevation="@dimen/_12sdp"
         android:clickable="true"
         android:focusable="true">
 
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="@dimen/_13sdp">
 
             <EditText
                 android:id="@+id/etFolderTitle"
@@ -36,11 +36,11 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Folder Name"
+                android:hint="@string/folder_name_hint"
                 android:textColorHint="@color/text_tertiary"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
-                android:textSize="18sp"
+                android:textSize="@dimen/_15ssp"
                 android:inputType="textAutoCorrect|textCapWords"
                 android:imeOptions="actionDone"
                 android:singleLine="true"
@@ -48,25 +48,25 @@
 
             <TextView
                 android:id="@+id/btnFolderMenu"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="@dimen/_26sdp"
+                android:layout_height="@dimen/_26sdp"
                 android:gravity="center"
                 android:text="⋮"
-                android:textSize="20sp"
+                android:textSize="@dimen/_16ssp"
                 android:textStyle="bold"
                 android:textColor="@color/text_secondary"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Folder Menu" />
+                android:contentDescription="@string/cd_folder_menu" />
 
             <ImageView
                 android:id="@+id/btnCloseFolder"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:padding="6dp"
+                android:layout_width="@dimen/_26sdp"
+                android:layout_height="@dimen/_26sdp"
+                android:padding="@dimen/_5sdp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_clear"
                 app:tint="@color/text_secondary"
-                android:contentDescription="Close Folder" />
+                android:contentDescription="@string/cd_close_folder" />
         </LinearLayout>
 
         <!-- Default Category Quick Name Suggestions (shown for unnamed/"Folder" folders or when renaming) -->
@@ -74,7 +74,7 @@
             android:id="@+id/scrollFolderCategorySuggestions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="@dimen/_10sdp"
             android:scrollbars="none"
             android:visibility="gone">
 
@@ -90,7 +90,7 @@
             android:id="@+id/rvFolderApps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxHeight="420dp"
+            android:maxHeight="@dimen/_320sdp"
             android:overScrollMode="never" />
 
         <TextView
@@ -98,20 +98,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingTop="18dp"
-            android:paddingBottom="18dp"
-            android:text="Empty folder — tap ⋮ to select apps"
+            android:paddingTop="@dimen/_14sdp"
+            android:paddingBottom="@dimen/_14sdp"
+            android:text="@string/empty_folder_tap_hint"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="@dimen/_11ssp"
             android:visibility="gone" />
 
         <!-- Page Indicator for Horizontal Paged Scroll -->
         <com.example.launcherai.ui.PageIndicatorView
             android:id="@+id/folderPageIndicator"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="@dimen/_18sdp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/_10sdp"
             android:visibility="gone" />
 
     </LinearLayout>

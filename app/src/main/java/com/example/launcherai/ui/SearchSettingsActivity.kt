@@ -725,7 +725,7 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
             binding.cbContactSearch.isChecked = granted
             updateContactCardViewEnabled(granted)
             if (!granted) {
-                Toast.makeText(this, "Contacts permission denied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.contacts_permission_denied_toast, Toast.LENGTH_SHORT).show()
             }
         }
     }

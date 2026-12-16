@@ -831,7 +831,7 @@ class WidgetPickerDialog(
                     container.setOnClickListener {
                         activeToast?.cancel()
                         playNovaBounceAnimation(container)
-                        val t = Toast.makeText(container.context, "Touch & hold to move a widget.", Toast.LENGTH_SHORT)
+                        val t = Toast.makeText(container.context, R.string.touch_and_hold_move_widget_toast, Toast.LENGTH_SHORT)
                         t.show()
                         activeToast = t
                     }

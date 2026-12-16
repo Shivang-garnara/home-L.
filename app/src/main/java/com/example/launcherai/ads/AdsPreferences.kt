@@ -1,4 +1,4 @@
-package com.vividnex.ai.photo.editor.ads
+package com.example.launcherai.ads
 
 import android.content.Context
 import android.content.SharedPreferences

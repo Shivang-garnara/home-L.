@@ -72,9 +72,6 @@ object SystemBarHelper {
         }
     }
 
-    /**
-     * Applies Status Bar + Display Cutout top padding dynamically to a header view.
-     */
     fun applyStatusBarInsets(insetTargetView: View) {
         val initialTopPadding = insetTargetView.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(insetTargetView) { view, insets ->
@@ -92,9 +89,6 @@ object SystemBarHelper {
         ViewCompat.requestApplyInsets(insetTargetView)
     }
 
-    /**
-     * Applies Navigation Bar bottom padding dynamically to a dock/bottom nav view.
-     */
     fun applyNavigationBarInsets(insetTargetView: View) {
         val initialBottomPadding = insetTargetView.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(insetTargetView) { view, insets ->
@@ -110,9 +104,6 @@ object SystemBarHelper {
         ViewCompat.requestApplyInsets(insetTargetView)
     }
 
-    /**
-     * Applies status bar top padding to [topInsetView] and navigation bar bottom padding to [bottomInsetView].
-     */
     fun applyEdgeToEdgeInsets(
         insetsRootView: View,
         topInsetView: View? = null,

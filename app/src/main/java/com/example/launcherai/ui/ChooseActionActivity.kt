@@ -366,7 +366,7 @@ class ChooseActionActivity : BaseActivity<ActivityChooseActionBinding>() {
             }
             externalShortcutLauncher.launch(configIntent)
         } catch (e: Exception) {
-            Toast.makeText(this, "Cannot configure shortcut: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_cannot_configure_shortcut, e.message ?: ""), Toast.LENGTH_SHORT).show()
         }
     }
 

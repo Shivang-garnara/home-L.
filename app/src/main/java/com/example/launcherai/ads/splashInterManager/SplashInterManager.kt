@@ -11,7 +11,7 @@ import com.example.launcherai.ads.AdsConfig
 import com.example.launcherai.ads.core.AppLogger
 import com.example.launcherai.ads.core.EventTracker
 import com.google.android.gms.ads.LoadAdError
-import com.vividnex.ai.photo.editor.ads.splashInterManager.SplashInterIds
+import com.example.launcherai.ads.splashInterManager.SplashInterIds
 
 object SplashInterManager {
 

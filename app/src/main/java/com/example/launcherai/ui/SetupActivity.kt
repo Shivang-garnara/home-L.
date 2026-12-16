@@ -157,7 +157,7 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
                     defaultLauncherRoleLauncher.launch(intent)
                 } catch (e2: Exception) {
                     SetupFlowUtils.setPendingStepAfterDefaultLauncher(this, -1)
-                    Toast.makeText(this, "Please select LauncherAI as Home App in Android Settings > Apps > Default Apps", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.toast_setup_select_default_launcher, Toast.LENGTH_LONG).show()
                     if (action == PendingActionAfterChooser.ADVANCE_TO_STEP_2) {
                         goNextStep()
                     } else if (action == PendingActionAfterChooser.GO_HOME_FINAL) {

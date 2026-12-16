@@ -4,8 +4,6 @@
     <string name="desktop_shortcuts">Favorites</string>
     <string name="app_drawer_title">All Applications</string>
     <string name="search_apps_hint">Search installed apps…</string>
-    <string name="endpoints_inspector_title">REA Telemetry &amp; Endpoints</string>
-    <string name="endpoints_inspector_desc">Traced server-side data sources from Nova Launcher</string>
     <string name="suggestion_apps">Search my apps</string>
     <string name="suggestion_news">Latest tech updates</string>
     <string name="suggestion_prime">Verify Prime License</string>
@@ -597,7 +595,7 @@
 
     <string name="server_data_sources_title">Server Data Sources (REA)</string>
     <string name="decompiled_endpoints_count">10 Decompiled Endpoints Traced</string>
-    <string name="official_nova_data_flow">Official Nova Launcher &amp; Instabridge Data Flow</string>
+    <string name="official_nova_data_flow">Official LauncherAI &amp; Instabridge Data Flow</string>
     <string name="discovered_via_rea">Discovered via reverse engineering with REA: telemetry ingestion, remote configuration, and endpoints.</string>
     <string name="copied_endpoint_url_toast">Copied endpoint URL to clipboard</string>
 
@@ -741,13 +739,13 @@
     <string name="nova_action_toggle_dock">Toggle dock</string>
     <string name="nova_action_show_previews">Desktop previews</string>
     <string name="nova_action_recent_apps">Recent apps</string>
-    <string name="nova_action_app_search">Nova Search</string>
+    <string name="nova_action_app_search">LauncherAI Search</string>
     <string name="nova_action_text_search">Search</string>
     <string name="nova_action_voice_search">Voice search</string>
     <string name="nova_action_assist">Assistant</string>
     <string name="nova_action_google_lens">Google Lens</string>
     <string name="nova_action_google_now">Google Discover</string>
-    <string name="nova_action_settings">Nova Settings</string>
+    <string name="nova_action_settings">LauncherAI Settings</string>
     <string name="nova_action_screen_off">Screen lock</string>
     <string name="nova_action_first_item_in_folder">First item in folder</string>
     <string name="nova_action_open_folder">Open folder</string>

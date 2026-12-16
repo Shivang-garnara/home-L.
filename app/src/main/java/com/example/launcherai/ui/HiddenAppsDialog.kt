@@ -29,7 +29,7 @@ class HiddenAppsDialog(
         setContentView(R.layout.dialog_hidden_apps)
 
         val tvTitle = findViewById<TextView>(R.id.tvDialogTitle)
-        tvTitle?.text = "Hide Applications"
+        tvTitle?.setText(R.string.hide_applications)
 
         val rv = findViewById<RecyclerView>(R.id.rvWidgetProviders)
         val btnClose = findViewById<View>(R.id.btnCloseWidgetPicker)

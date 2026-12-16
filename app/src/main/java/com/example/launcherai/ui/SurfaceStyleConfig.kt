@@ -157,12 +157,6 @@ object SurfaceStyleConfig {
         }
     }
 
-    /**
-     * Returns a 36-color (6x6) tonal palette matching the active PaletteType:
-     * rows 0-1: Primary accent tones (light -> dark)
-     * rows 2-3: Neutral tones (light -> dark)
-     * rows 4-5: Secondary/Tertiary accent tones (light -> dark)
-     */
     fun getActivePaletteColors(context: Context): IntArray {
         return when (getPaletteType(context)) {
             PaletteType.SYSTEM -> buildSystemPalette(context)

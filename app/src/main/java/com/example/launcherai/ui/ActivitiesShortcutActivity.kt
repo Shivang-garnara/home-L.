@@ -55,10 +55,10 @@ class ActivitiesShortcutActivity : BaseActivity<ActivityShortcutPickerBinding>()
             bottomInsetView = binding.rvItems
         )
 
-        binding.tvHeaderTitle.text = "Activities"
+        binding.tvHeaderTitle.setText(R.string.activities)
         binding.btnBack.setOnClickListener { finish() }
 
-        binding.etSearch.hint = "Search activities..."
+        binding.etSearch.hint = getString(R.string.search_apps_hint)
         adapter = ActivityAdapter { item -> selectItem(item) }
         binding.rvItems.layoutManager = LinearLayoutManager(this)
         binding.rvItems.adapter = adapter

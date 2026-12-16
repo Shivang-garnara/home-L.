@@ -543,7 +543,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                 try {
                     startActivity(Intent(Settings.ACTION_SETTINGS))
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Open Android Settings > Apps > Default Apps to select LauncherAI", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.toast_select_default_launcher_instruction, Toast.LENGTH_LONG).show()
                 }
             }
         }

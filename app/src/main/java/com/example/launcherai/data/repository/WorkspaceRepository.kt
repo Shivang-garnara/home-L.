@@ -580,11 +580,15 @@ class WorkspaceRepository(
 
             val itemsToInsert = mutableListOf<WorkspaceItemEntity>()
 
-            // Page 0 Desktop Apps (up to 8 items in 4x2 grid)
-            val page0Apps = installedApps.take(8)
+            val grid = _gridConfigFlow.value
+            val cols = grid.cols.coerceAtLeast(1)
+            val maxPageApps = cols * 2
+
+            // Page 0 Desktop Apps (up to maxPageApps items in cols x 2 grid)
+            val page0Apps = installedApps.take(maxPageApps)
             page0Apps.forEachIndexed { index, app ->
-                val cellX = index % 4
-                val cellY = index / 4
+                val cellX = index % cols
+                val cellY = index / cols
                 itemsToInsert.add(
                     WorkspaceItemEntity(
                         itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
@@ -602,12 +606,12 @@ class WorkspaceRepository(
                 )
             }
 
-            // Page 1 Desktop Apps (up to 8 additional items in 4x2 grid if available)
-            if (installedApps.size > 8) {
-                val page1Apps = installedApps.drop(8).take(8)
+            // Page 1 Desktop Apps (up to maxPageApps additional items if available)
+            if (installedApps.size > maxPageApps) {
+                val page1Apps = installedApps.drop(maxPageApps).take(maxPageApps)
                 page1Apps.forEachIndexed { index, app ->
-                    val cellX = index % 4
-                    val cellY = index / 4
+                    val cellX = index % cols
+                    val cellY = index / cols
                     itemsToInsert.add(
                         WorkspaceItemEntity(
                             itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
@@ -627,8 +631,11 @@ class WorkspaceRepository(
             }
 
             // Default Dock Apps (Caller, Message, Browser, Camera)
+            // Dock capacity 5: slot 2 (center) is reserved for App Drawer button. Use slots [0, 1, 3, 4].
             val dockApps = resolveDefaultDockApps(installedApps)
+            val dockSlots = listOf(0, 1, 3, 4)
             dockApps.forEachIndexed { index, app ->
+                val slot = dockSlots.getOrElse(index) { if (index >= 2) index + 1 else index }
                 itemsToInsert.add(
                     WorkspaceItemEntity(
                         itemType = WorkspaceItemEntity.ITEM_TYPE_APP,
@@ -636,11 +643,11 @@ class WorkspaceRepository(
                         className = app.activityName,
                         container = WorkspaceItemEntity.CONTAINER_DOCK,
                         screenId = 0,
-                        cellX = index,
+                        cellX = slot,
                         cellY = 0,
                         spanX = 1,
                         spanY = 1,
-                        rank = index,
+                        rank = slot,
                         title = app.label
                     )
                 )
@@ -740,9 +747,45 @@ class WorkspaceRepository(
     suspend fun deduplicateOverlappingItems() = withContext(Dispatchers.IO) {
         seedMutex.withLock {
             val allItems = workspaceDao.getAllWorkspaceItemsSync()
-            val duplicateIds = findDuplicateWorkspaceItemIds(allItems)
-            for (dupId in duplicateIds) {
+            val duplicateIds = findDuplicateWorkspaceItemIds(allItems).toMutableList()
+
+            // Deduplicate dock items by package name & move any item off reserved drawer slot (slot 2)
+            val dockItems = allItems.filter { it.container == WorkspaceItemEntity.CONTAINER_DOCK }
+            val seenDockPackages = mutableSetOf<String>()
+            val capacity = _dockCapacityFlow.value
+            val drawerSlot = capacity / 2
+            val validSlots = (0 until capacity).filter { it != drawerSlot }
+            val occupied = BooleanArray(capacity)
+            occupied[drawerSlot] = true
+
+            val itemsToUpdate = mutableListOf<WorkspaceItemEntity>()
+
+            for (item in dockItems.sortedBy { it.id }) {
+                val pkg = item.packageName
+                if (pkg != null && !seenDockPackages.add(pkg)) {
+                    // Duplicate package in dock -> delete
+                    duplicateIds.add(item.id)
+                    continue
+                }
+                if (item.cellX == drawerSlot || item.cellX !in 0 until capacity || occupied[item.cellX]) {
+                    // Find next free valid slot
+                    val freeSlot = validSlots.firstOrNull { !occupied[it] }
+                    if (freeSlot != null) {
+                        occupied[freeSlot] = true
+                        itemsToUpdate.add(item.copy(cellX = freeSlot, rank = freeSlot))
+                    } else {
+                        duplicateIds.add(item.id)
+                    }
+                } else {
+                    occupied[item.cellX] = true
+                }
+            }
+
+            for (dupId in duplicateIds.distinct()) {
                 workspaceDao.deleteWorkspaceItemById(dupId)
+            }
+            if (itemsToUpdate.isNotEmpty()) {
+                workspaceDao.insertWorkspaceItems(itemsToUpdate)
             }
         }
     }

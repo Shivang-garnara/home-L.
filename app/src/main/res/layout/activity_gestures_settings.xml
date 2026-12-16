@@ -233,7 +233,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="Long-press Menu"
+                        android:text="@string/long_press_menu"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_13ssp" />
 
@@ -244,7 +244,7 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
-                        android:text="None"
+                        android:text="@string/none"
                         android:textColor="@color/setup_text_secondary"
                         android:textSize="@dimen/_10ssp" />
                 </LinearLayout>
@@ -283,7 +283,7 @@
                 android:fontFamily="@font/poppins_medium"
                 android:paddingHorizontal="@dimen/_13sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                android:text="Swipe left and Swipe right are disabled because Infinite scroll is enabled in Home Screen settings."
+                android:text="@string/infinite_scroll_disabled_swipe_msg"
                 android:textColor="@color/setup_text_secondary"
                 android:textSize="@dimen/_10ssp"
                 android:visibility="gone" />

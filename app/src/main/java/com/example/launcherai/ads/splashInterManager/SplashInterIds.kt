@@ -1,4 +1,4 @@
-package com.vividnex.ai.photo.editor.ads.splashInterManager
+package com.example.launcherai.ads.splashInterManager
 
 data class SplashInterIds(
     val highId: String,

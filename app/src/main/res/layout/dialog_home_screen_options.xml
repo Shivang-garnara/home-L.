@@ -6,18 +6,18 @@
     android:background="@drawable/bg_dock_glass"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingTop="20dp"
-    android:paddingBottom="28dp">
+    android:paddingTop="@dimen/_16sdp"
+    android:paddingBottom="@dimen/_22sdp">
 
     <!-- Title pill -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Home Screen Options"
+        android:text="@string/home_screen_options"
         android:textColor="@color/text_secondary"
-        android:textSize="13sp"
+        android:textSize="@dimen/_11ssp"
         android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="@dimen/_16sdp" />
 
     <!-- 3 Action Buttons (Wallpaper, Widgets, Settings) like Nova Launcher -->
     <LinearLayout
@@ -25,8 +25,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
+        android:paddingStart="@dimen/_18sdp"
+        android:paddingEnd="@dimen/_18sdp">
 
         <!-- 1. Wallpapers -->
         <LinearLayout
@@ -39,23 +39,23 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="@dimen/_10sdp">
 
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
                 android:background="@drawable/bg_circle_button"
-                android:padding="12dp"
+                android:padding="@dimen/_10sdp"
                 android:src="@drawable/ic_palette_tab"
                 app:tint="@color/accent_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Wallpapers"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:text="@string/wallpapers"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:textSize="@dimen/_11ssp" />
         </LinearLayout>
 
         <!-- 2. Widgets -->
@@ -69,23 +69,23 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="@dimen/_10sdp">
 
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
                 android:background="@drawable/bg_circle_button"
-                android:padding="12dp"
+                android:padding="@dimen/_10sdp"
                 android:src="@drawable/ic_plus"
                 app:tint="@color/accent_cyan" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Widgets"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:text="@string/widgets"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp"
+                android:textSize="@dimen/_11ssp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -100,23 +100,23 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="@dimen/_10sdp">
 
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
                 android:background="@drawable/bg_circle_button"
-                android:padding="12dp"
+                android:padding="@dimen/_10sdp"
                 android:src="@drawable/ic_settings"
                 app:tint="@color/accent_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Settings"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:text="@string/ls_tab_settings"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:textSize="@dimen/_11ssp" />
         </LinearLayout>
 
     </LinearLayout>

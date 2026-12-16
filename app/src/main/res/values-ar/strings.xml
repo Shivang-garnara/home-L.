@@ -4,8 +4,6 @@
     <string name="desktop_shortcuts">المفضلة</string>
     <string name="app_drawer_title">جميع التطبيقات</string>
     <string name="search_apps_hint">البحث في التطبيقات المثبتة…</string>
-    <string name="endpoints_inspector_title">بيانات القياس ونقاط النهاية (REA)</string>
-    <string name="endpoints_inspector_desc">مصادر البيانات من جانب الخادم التي تم تتبعها من Nova Launcher</string>
     <string name="suggestion_apps">البحث في تطبيقاتي</string>
     <string name="suggestion_news">أحدث تحديثات التقنية</string>
     <string name="suggestion_prime">التحقق من ترخيص برايم</string>
@@ -597,7 +595,7 @@
 
     <string name="server_data_sources_title">مصادر بيانات الخادم (REA)</string>
     <string name="decompiled_endpoints_count">تم تتبع 10 نقاط نهاية مفككة</string>
-    <string name="official_nova_data_flow">تدفق بيانات Nova Launcher وInstabridge الرسمي</string>
+    <string name="official_nova_data_flow">تدفق بيانات LauncherAI وInstabridge الرسمي</string>
     <string name="discovered_via_rea">اكتُشف عبر الهندسة العكسية باستخدام REA: استيعاب القياس عن بُعد والتكوين عن بُعد ونقاط النهاية.</string>
     <string name="copied_endpoint_url_toast">تم نسخ رابط نقطة النهاية إلى الحافظة</string>
 
@@ -741,13 +739,13 @@
     <string name="nova_action_toggle_dock">تبديل الرصيف</string>
     <string name="nova_action_show_previews">معاينات سطح المكتب</string>
     <string name="nova_action_recent_apps">التطبيقات الحديثة</string>
-    <string name="nova_action_app_search">بحث Nova</string>
+    <string name="nova_action_app_search">بحث LauncherAI</string>
     <string name="nova_action_text_search">بحث</string>
     <string name="nova_action_voice_search">بحث صوتي</string>
     <string name="nova_action_assist">المساعد</string>
     <string name="nova_action_google_lens">عدسة جوجل</string>
     <string name="nova_action_google_now">اكتشاف جوجل</string>
-    <string name="nova_action_settings">إعدادات Nova</string>
+    <string name="nova_action_settings">إعدادات LauncherAI</string>
     <string name="nova_action_screen_off">قفل الشاشة</string>
     <string name="nova_action_first_item_in_folder">العنصر الأول في المجلد</string>
     <string name="nova_action_open_folder">فتح المجلد</string>

@@ -41,10 +41,10 @@ class LauncherActionShortcutActivity : BaseActivity<ActivityShortcutPickerBindin
             bottomInsetView = binding.rvItems
         )
 
-        binding.tvHeaderTitle.text = "Nova actions"
+        binding.tvHeaderTitle.text = getString(R.string.launcher_ai_actions)
         binding.btnBack.setOnClickListener { finish() }
 
-        binding.etSearch.hint = "Search actions..."
+        binding.etSearch.hint = getString(R.string.search_apps_hint)
         adapter = ActionAdapter { item -> selectItem(item) }
         binding.rvItems.layoutManager = LinearLayoutManager(this)
         binding.rvItems.adapter = adapter

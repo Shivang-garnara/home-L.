@@ -126,10 +126,10 @@ class DrawerColorPickerDialogFragment : DialogFragment() {
                     selectedColor = parsed or 0xFF000000.toInt()
                     updateUI()
                 } else {
-                    Toast.makeText(context, "Invalid Hex Color", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.toast_invalid_hex_color, Toast.LENGTH_SHORT).show()
                 }
             } else {
-                Toast.makeText(context, "Invalid Hex Color", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.toast_invalid_hex_color, Toast.LENGTH_SHORT).show()
             }
         }
 

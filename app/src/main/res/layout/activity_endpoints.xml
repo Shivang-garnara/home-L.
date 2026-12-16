@@ -62,7 +62,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Official Nova Launcher &amp; Instabridge Data Flow"
+            android:text="Official LauncherAI &amp; Instabridge Data Flow"
             android:textColor="@color/accent_cyan"
             android:textStyle="bold"
             android:textSize="13sp" />

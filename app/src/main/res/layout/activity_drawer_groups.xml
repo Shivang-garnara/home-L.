@@ -156,7 +156,7 @@
                 android:fontFamily="@font/poppins_regular"
                 android:gravity="center"
                 android:text="@string/drawer_groups_empty_desc"
-                android:textColor="#AEAEAE"
+                android:textColor="@color/text_muted_gray"
                 android:textSize="@dimen/_11ssp" />
         </LinearLayout>
     </FrameLayout>

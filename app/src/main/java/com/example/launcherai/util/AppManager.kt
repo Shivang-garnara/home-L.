@@ -140,10 +140,10 @@ object AppManager {
                     context.startActivity(finalIntent)
                 }
             } else {
-                Toast.makeText(context, "Cannot launch ${app.label}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_cannot_launch_app, app.label), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Toast.makeText(context, "Cannot launch ${app.label}: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_cannot_launch_app, app.label), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -187,7 +187,7 @@ object AppManager {
                 context.startActivity(intent)
             }
         } catch (e: Exception) {
-            Toast.makeText(context, "Action unavailable on this device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_action_unavailable), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -199,7 +199,7 @@ object AppManager {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "App Info unavailable: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_app_info_unavailable), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -211,7 +211,7 @@ object AppManager {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "Uninstall unavailable: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_uninstall_unavailable), Toast.LENGTH_SHORT).show()
         }
     }
 }

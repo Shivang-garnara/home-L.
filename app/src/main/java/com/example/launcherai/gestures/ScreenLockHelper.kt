@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.example.launcherai.R
 
 /**
  * Nova-style 3-strategy Screen Lock engine (Accessibility, Device Admin, Timeout)
@@ -72,7 +73,7 @@ object ScreenLockHelper {
 
     private fun tryAccessibilityLock(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            Toast.makeText(context, "Accessibility Screen Lock requires Android 9+", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.accessibility_requires_android_9_toast), Toast.LENGTH_SHORT).show()
             showScreenLockMethodDialog(context)
             return
         }
@@ -305,7 +306,7 @@ object ScreenLockHelper {
                 if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (_: Exception) {
-                Toast.makeText(context, "Unable to open Device Admin prompt", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.unable_open_device_admin_toast), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -444,9 +445,9 @@ object ScreenLockHelper {
             val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-            Toast.makeText(context, "Select LauncherAI", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.select_launcher_ai_toast), Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
-            Toast.makeText(context, "Unable to open Accessibility settings", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.unable_open_accessibility_settings_toast), Toast.LENGTH_SHORT).show()
         }
     }
 }

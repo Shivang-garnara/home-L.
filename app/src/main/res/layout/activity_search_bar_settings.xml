@@ -35,7 +35,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/poppins_semi_bold"
             android:includeFontPadding="false"
-            android:text="Desktop Search Bar"
+            android:text="@string/desktop_search_bar_title"
             android:textColor="@color/white"
             android:textSize="@dimen/_16ssp" />
     </LinearLayout>
@@ -151,7 +151,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/poppins_regular"
                         android:includeFontPadding="false"
-                        android:text="Dock (Below icons)"
+                        android:text="@string/dock_below_icons"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_11ssp" />
 

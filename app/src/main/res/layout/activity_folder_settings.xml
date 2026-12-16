@@ -28,7 +28,6 @@
             android:clickable="true"
             android:contentDescription="@string/back"
             android:focusable="true"
-            android:padding="@dimen/_4sdp"
             android:src="@drawable/ic_back"
             app:tint="@color/white" />
 

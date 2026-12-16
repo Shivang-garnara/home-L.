@@ -174,11 +174,6 @@ class Workspace @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Mirrors Nova Workspace + PagedView + fz.i edge overscroll detection:
-     * Pulling past the outer boundary page (when Infinite Scroll is off and Swipe Left/Right is bound)
-     * captures the drag past touchSlop and fires onRelease when accumulated pull >= 0.30 of page width.
-     */
     private fun installEdgeOverscrollGestureTracker() {
         val rv = viewPager.getChildAt(0) as? RecyclerView ?: return
         val touchSlop = ViewConfiguration.get(context).scaledTouchSlop

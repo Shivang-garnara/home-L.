@@ -46,16 +46,16 @@ class WorkspacePageOverviewDialog(
             onSetDefault = { screenId ->
                 viewModel.setDefaultPage(screenId)
                 adapter.updateDefaultScreenId(screenId)
-                Toast.makeText(context, "Default home page updated", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.default_home_page_updated_toast, Toast.LENGTH_SHORT).show()
             },
             onDeletePage = { screenId ->
                 val currentPages = viewModel.pages.value
                 if (currentPages.size <= 1) {
-                    Toast.makeText(context, "Cannot delete the only page", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.cannot_delete_only_page_toast, Toast.LENGTH_SHORT).show()
                 } else {
                     viewModel.deletePage(screenId) { success ->
                         if (success) {
-                            Toast.makeText(context, "Page removed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, R.string.page_removed_toast, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -89,7 +89,7 @@ class WorkspacePageOverviewDialog(
 
         btnAddPage?.setOnClickListener {
             viewModel.addNewPage()
-            Toast.makeText(context, "New page added", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.new_page_added_toast, Toast.LENGTH_SHORT).show()
         }
     }
 

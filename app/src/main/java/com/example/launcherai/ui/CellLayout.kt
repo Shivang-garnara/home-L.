@@ -18,14 +18,14 @@ class CellLayout @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
-    var countX: Int = 4
+    var countX: Int = 5
         set(value) {
             field = value
             resetOccupancyMatrix()
             requestLayout()
         }
 
-    var countY: Int = 5
+    var countY: Int = 6
         set(value) {
             field = value
             resetOccupancyMatrix()
@@ -330,9 +330,6 @@ class CellLayout @JvmOverloads constructor(
         requestLayout()
     }
 
-    /**
-     * Converts a local pixel coordinate (x, y) into grid column and row indexes (cellX, cellY).
-     */
     fun pointToCellExact(x: Float, y: Float): IntArray {
         val usableW = maxOf(1, width - paddingLeft - paddingRight)
         val usableH = maxOf(1, height - paddingTop - paddingBottom)
@@ -346,9 +343,6 @@ class CellLayout @JvmOverloads constructor(
         return intArrayOf(cellX, cellY)
     }
 
-    /**
-     * Finds the child View occupying grid coordinate (cellX, cellY), if any.
-     */
     fun getChildAtCell(cellX: Int, cellY: Int): View? {
         for (i in 0 until childCount) {
             val child = getChildAt(i)
@@ -361,9 +355,6 @@ class CellLayout @JvmOverloads constructor(
         return null
     }
 
-    /**
-     * Adds a child view to a specific grid cell position with collision check.
-     */
     fun addViewToCell(
         child: View,
         cellX: Int,

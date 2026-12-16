@@ -101,7 +101,7 @@
             android:name=".ui.LauncherSettingsActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:label="Nova Launcher Settings" />
+            android:label="LauncherAI Settings" />
 
         <!-- Surface Style Editor Activity -->
         <activity
@@ -316,13 +316,6 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
-
-        <!-- Reverse Engineered Endpoints & Telemetry Inspector -->
-        <activity
-            android:name=".network.EndpointsActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:label="@string/endpoints_inspector_title" />
 
         <!-- Built-in LauncherAI Search Bar AppWidget -->
         <receiver

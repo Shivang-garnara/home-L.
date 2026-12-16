@@ -195,7 +195,7 @@ class IconStyleActivity : BaseActivity<ActivityIconStyleBinding>() {
             prefs.getBoolean(LookFeelSettingsActivity.KEY_ANDROID_71_ICONS, false)
         binding.cbAndroid71Icons.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(LookFeelSettingsActivity.KEY_ANDROID_71_ICONS, isChecked).apply()
-            Toast.makeText(this, "Icon style updated", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.icon_style_updated_toast, Toast.LENGTH_SHORT).show()
         }
         binding.rowAndroid71Icons.setOnClickListener { binding.cbAndroid71Icons.toggle() }
     }

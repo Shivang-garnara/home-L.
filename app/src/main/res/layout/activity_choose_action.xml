@@ -47,48 +47,48 @@
     <LinearLayout
         android:id="@+id/cardSearchBar"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="@dimen/_38sdp"
         android:layout_marginHorizontal="@dimen/_13sdp"
         android:layout_marginTop="@dimen/_6sdp"
         android:layout_marginBottom="@dimen/_4sdp"
         android:background="@drawable/bg_feed_search_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp">
+        android:paddingHorizontal="@dimen/_11sdp">
 
         <ImageView
             android:id="@+id/ivSearchIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:contentDescription="@null"
             android:src="@drawable/ic_search"
-            app:tint="#8A8F9E" />
+            app:tint="@color/text_subtle_gray" />
 
         <EditText
             android:id="@+id/etFilterActions"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="@dimen/_8sdp"
             android:layout_weight="1"
             android:background="@null"
             android:hint="@string/search_actions_or_apps_hint"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8A8F9E"
-            android:textSize="14sp" />
+            android:textColor="@color/white"
+            android:textColorHint="@color/text_subtle_gray"
+            android:textSize="@dimen/_12ssp" />
 
         <ImageView
             android:id="@+id/btnClearFilter"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/ls_clear_search"
-            android:padding="2dp"
+            android:padding="@dimen/_2sdp"
             android:src="@drawable/ic_close"
             android:visibility="gone"
-            app:tint="#8A8F9E" />
+            app:tint="@color/text_subtle_gray" />
     </LinearLayout>
 
     <!-- 3-Tab Segmented Bar Card -->

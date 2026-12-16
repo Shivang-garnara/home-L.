@@ -2,30 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widgetSearchRoot"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
+    android:layout_height="@dimen/_38sdp"
     android:background="@drawable/bg_nova_search_pill_settings"
     android:gravity="center_vertical"
+    android:layout_marginHorizontal="@dimen/_10sdp"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp">
+    android:paddingHorizontal="@dimen/_13sdp">
 
     <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="@dimen/_16sdp"
+        android:layout_height="@dimen/_16sdp"
         android:contentDescription="@null"
         android:src="@drawable/ic_search" />
 
     <TextView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="@dimen/_10sdp"
         android:layout_weight="1"
-        android:text="Search"
+        android:text="@string/search"
         android:textColor="@color/nova_text_brown_secondary"
-        android:textSize="15sp" />
+        android:textSize="@dimen/_12ssp" />
 
     <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:contentDescription="Voice search"
+        android:layout_width="@dimen/_16sdp"
+        android:layout_height="@dimen/_16sdp"
+        android:contentDescription="@string/cd_voice_search"
         android:src="@drawable/ic_mic" />
 </LinearLayout>
