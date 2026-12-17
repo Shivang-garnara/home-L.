@@ -916,23 +916,24 @@
             </LinearLayout>
 
             <!-- Card 5: Mode -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_11sdp"
                 android:background="@drawable/bg_ls_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@id/tvModeValue"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
                     android:text="@string/folder_settings_mode"
@@ -943,8 +944,6 @@
                     android:id="@+id/tvModeValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:background="@drawable/bg_setup_search_dropdown"
                     android:drawablePadding="@dimen/_5sdp"
                     android:fontFamily="@font/poppins_regular"
@@ -958,7 +957,7 @@
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Card 6: Shadow (Window mode) -->
             <RelativeLayout
@@ -1294,23 +1293,24 @@
             </RelativeLayout>
 
             <!-- Card 10: Scroll Direction -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowScrollDirection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_11sdp"
                 android:background="@drawable/bg_ls_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@id/tvScrollDirectionValue"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
                     android:text="@string/folder_settings_scroll_direction"
@@ -1321,8 +1321,6 @@
                     android:id="@+id/tvScrollDirectionValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:background="@drawable/bg_setup_search_dropdown"
                     android:drawablePadding="@dimen/_5sdp"
                     android:fontFamily="@font/poppins_regular"
@@ -1336,7 +1334,7 @@
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Card 11: Folder Icon Appearance -->
             <RelativeLayout

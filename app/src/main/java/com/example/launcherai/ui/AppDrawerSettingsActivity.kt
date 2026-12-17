@@ -1501,10 +1501,10 @@ class AppDrawerSettingsActivity : BaseActivity<ActivityAppDrawerSettingsBinding>
         tvSwipeTitle.setTextColor(resolved.textPrimary)
         tvSwipeSubtitle.setTextColor(resolved.textSecondary)
         cbHaptic.background = SettingsCardStyleHelper.createCheckboxDrawable(this, resolved)
-        if (!resolved.isDefaultDark || resolved.hasCustomAccent) {
-            swSwipeIndicator.trackDrawable =
-                SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
-        }
+        swSwipeIndicator.trackDrawable =
+            SettingsCardStyleHelper.createSwitchTrackDrawable(this, resolved.accent)
+        swSwipeIndicator.thumbTintList = null
+        swSwipeIndicator.trackTintList = null
 
         btnOk.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE

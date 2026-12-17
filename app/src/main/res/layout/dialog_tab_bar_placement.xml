@@ -18,7 +18,7 @@
         android:textSize="@dimen/_15ssp" />
 
     <!-- Tab type Card -->
-    <RelativeLayout
+    <LinearLayout
         android:id="@+id/rowTabType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -26,18 +26,18 @@
         android:background="@drawable/bg_ls_card"
         android:clickable="true"
         android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="@dimen/_13sdp"
         android:paddingTop="@dimen/_11sdp"
         android:paddingEnd="@dimen/_13sdp"
         android:paddingBottom="@dimen/_11sdp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
+            android:layout_weight="1"
             android:layout_marginEnd="@dimen/_12sdp"
-            android:layout_toStartOf="@id/tvTabTypeValue"
             android:fontFamily="@font/poppins_medium"
             android:includeFontPadding="false"
             android:text="@string/drawer_tab_type"
@@ -48,8 +48,6 @@
             android:id="@+id/tvTabTypeValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
             android:background="@drawable/bg_setup_search_dropdown"
             android:drawablePadding="@dimen/_5sdp"
             android:fontFamily="@font/poppins_regular"
@@ -63,10 +61,10 @@
             android:textColor="@color/white"
             android:textSize="@dimen/_11ssp"
             app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
-    </RelativeLayout>
+    </LinearLayout>
 
     <!-- Isolate tabs Card -->
-    <RelativeLayout
+    <LinearLayout
         android:id="@+id/rowIsolateTabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,18 +72,18 @@
         android:background="@drawable/bg_ls_card"
         android:clickable="true"
         android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="@dimen/_13sdp"
         android:paddingTop="@dimen/_11sdp"
         android:paddingEnd="@dimen/_13sdp"
         android:paddingBottom="@dimen/_11sdp">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
+            android:layout_weight="1"
             android:layout_marginEnd="@dimen/_12sdp"
-            android:layout_toStartOf="@id/cbIsolateTabs"
             android:orientation="vertical">
 
             <TextView
@@ -113,14 +111,12 @@
             android:id="@+id/cbIsolateTabs"
             android:layout_width="@dimen/_18sdp"
             android:layout_height="@dimen/_18sdp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
             android:background="@drawable/btn_checkbox_cyan"
             android:button="@null"
             android:checked="false"
             android:minWidth="0dp"
             android:minHeight="0dp" />
-    </RelativeLayout>
+    </LinearLayout>
 
     <!-- Menu action icons Section -->
     <TextView

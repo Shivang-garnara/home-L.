@@ -167,9 +167,9 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
                 binding.gridActivePalette.visibility = View.VISIBLE
                 binding.scrollAccentPalette.visibility = View.GONE
                 binding.tvActivePaletteLabel.text = when (paletteType) {
-                    SurfaceStyleConfig.PaletteType.SYSTEM -> "System palette"
-                    SurfaceStyleConfig.PaletteType.WALLPAPER -> "Local Wallpaper"
-                    SurfaceStyleConfig.PaletteType.CUSTOM -> "Custom palette"
+                    SurfaceStyleConfig.PaletteType.SYSTEM -> getString(R.string.color_system_palette)
+                    SurfaceStyleConfig.PaletteType.WALLPAPER -> getString(R.string.color_wallpaper_palette)
+                    SurfaceStyleConfig.PaletteType.CUSTOM -> getString(R.string.color_custom_palette)
                 }
                 populateCircleGrid(
                     grid = binding.gridActivePalette,

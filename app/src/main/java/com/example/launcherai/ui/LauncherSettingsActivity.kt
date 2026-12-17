@@ -384,8 +384,8 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         val labelTextColor = SettingsCardStyleHelper.resolve(this).textPrimary
         val resolved = SettingsCardStyleHelper.resolve(this)
         val nightMode = SurfaceStyleConfig.getNightMode(this)
-        binding.tvStylePaletteValue.text = SurfaceStyleConfig.getPaletteType(this).label
-        binding.tvStyleModeValue.text = nightMode.label
+        binding.tvStylePaletteValue.text = SurfaceStyleConfig.getPaletteType(this).getLabel(this)
+        binding.tvStyleModeValue.text = nightMode.getLabel(this)
         binding.cardStylePalette.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         binding.cardStyleMode.background = SettingsCardStyleHelper.createCardBackground(this, resolved)
         binding.tvStylePaletteLabel.setTextColor(resolved.textPrimary)
@@ -402,8 +402,8 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         binding.tvScheduleTitle.setTextColor(resolved.textPrimary)
         binding.tvScheduleDay.setTextColor(resolved.textSecondary)
         binding.tvScheduleNight.setTextColor(resolved.textSecondary)
-        binding.tvScheduleDay.text = "Day:  ${formatTime12h(scheduleTimes[2], scheduleTimes[3])}"
-        binding.tvScheduleNight.text = "Night:  ${formatTime12h(scheduleTimes[0], scheduleTimes[1])}"
+        binding.tvScheduleDay.text = getString(R.string.schedule_day_format, formatTime12h(scheduleTimes[2], scheduleTimes[3]))
+        binding.tvScheduleNight.text = getString(R.string.schedule_night_format, formatTime12h(scheduleTimes[0], scheduleTimes[1]))
         binding.rowScheduleSummary.setSafeOnClickListener { showSchedulePickerDialog() }
 
         val prefs = getSharedPreferences("workspace_prefs", android.content.Context.MODE_PRIVATE)

@@ -210,6 +210,15 @@ object SettingsCardStyleHelper {
         subtitleThresholdPx: Float
     ) {
         when (view) {
+            is androidx.appcompat.widget.SwitchCompat -> {
+                view.trackDrawable = createSwitchTrackDrawable(view.context, resolved.accent)
+                view.thumbTintList = null
+                view.trackTintList = null
+            }
+            is android.widget.Switch -> {
+                view.thumbTintList = null
+                view.trackTintList = null
+            }
             is android.widget.CompoundButton -> {
                 view.setTextColor(resolved.textPrimary)
                 view.buttonTintList = android.content.res.ColorStateList.valueOf(resolved.accent)

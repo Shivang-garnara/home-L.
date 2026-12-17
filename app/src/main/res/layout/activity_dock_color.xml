@@ -1327,18 +1327,20 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <RelativeLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingStart="@dimen/_12sdp"
                         android:paddingEnd="@dimen/_12sdp">
 
                         <TextView
                             android:id="@+id/tvLowContrastLabel"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_alignParentStart="true"
-                            android:layout_centerVertical="true"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="@dimen/_8sdp"
                             android:fontFamily="@font/poppins_medium"
                             android:includeFontPadding="false"
                             android:text="@string/color_when_low_contrast"
@@ -1349,13 +1351,14 @@
                             android:id="@+id/tvLowContrastMode"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
                             android:background="@drawable/bg_setup_search_dropdown"
                             android:drawablePadding="@dimen/_5sdp"
+                            android:ellipsize="end"
                             android:fontFamily="@font/poppins_regular"
                             android:gravity="center"
                             android:includeFontPadding="false"
+                            android:maxLines="2"
+                            android:maxWidth="@dimen/_135sdp"
                             android:paddingStart="@dimen/_10sdp"
                             android:paddingTop="@dimen/_6sdp"
                             android:paddingEnd="@dimen/_10sdp"
@@ -1364,7 +1367,7 @@
                             android:textColor="@color/white"
                             android:textSize="@dimen/_11ssp"
                             app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
-                    </RelativeLayout>
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/layoutLowContrastPreview"

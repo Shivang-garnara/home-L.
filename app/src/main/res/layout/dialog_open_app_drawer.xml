@@ -105,7 +105,9 @@
             android:switchMinWidth="@dimen/_36sdp"
             android:thumb="@drawable/bg_switch_thumb_cyan"
             android:thumbTextPadding="0dp"
-            android:track="@drawable/bg_switch_track_cyan" />
+            android:track="@drawable/bg_switch_track_cyan"
+            app:thumbTint="@null"
+            app:trackTint="@null" />
     </LinearLayout>
 
     <!-- Ok Button -->

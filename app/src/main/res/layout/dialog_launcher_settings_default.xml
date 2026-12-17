@@ -162,15 +162,19 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSetAsDefault"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:layout_marginTop="18dp"
             android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="Set As Default"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="14sp"
             app:backgroundTint="#06B6D4"
             app:cornerRadius="12dp" />
     </LinearLayout>

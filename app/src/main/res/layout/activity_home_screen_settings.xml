@@ -665,7 +665,7 @@
                 android:textSize="@dimen/_12ssp" />
 
             <!-- Search bar placement Card -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowSearchBarPlacement"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -673,18 +673,18 @@
                 android:background="@drawable/bg_ls_card"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
+                    android:layout_weight="1"
                     android:layout_marginEnd="@dimen/_10sdp"
-                    android:layout_toStartOf="@id/layoutSearchBarPlacementRight"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
                     android:text="@string/setup_search_bar_placement"
@@ -695,8 +695,6 @@
                     android:id="@+id/layoutSearchBarPlacementRight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -719,9 +717,12 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_setup_search_dropdown"
                         android:drawablePadding="@dimen/_5sdp"
+                        android:ellipsize="end"
                         android:fontFamily="@font/poppins_regular"
                         android:gravity="center"
                         android:includeFontPadding="false"
+                        android:maxLines="2"
+                        android:maxWidth="@dimen/_140sdp"
                         android:paddingStart="@dimen/_10sdp"
                         android:paddingTop="@dimen/_6sdp"
                         android:paddingEnd="@dimen/_10sdp"
@@ -731,7 +732,7 @@
                         android:textSize="@dimen/_11ssp"
                         app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
                 </LinearLayout>
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Section: Scroll -->
             <TextView
@@ -745,8 +746,8 @@
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12ssp" />
 
-            <!-- Wallpaper Scrolling Card -->
-            <RelativeLayout
+            <!-- Wallpaper scrolling Card -->
+            <LinearLayout
                 android:id="@+id/rowWallpaperScrolling"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -754,17 +755,18 @@
                 android:background="@drawable/bg_ls_card"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_toStartOf="@id/tvWallpaperScrollingValue"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:orientation="vertical">
 
                     <TextView
@@ -792,8 +794,6 @@
                     android:id="@+id/tvWallpaperScrollingValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:background="@drawable/bg_setup_search_dropdown"
                     android:drawablePadding="@dimen/_5sdp"
                     android:fontFamily="@font/poppins_regular"
@@ -807,7 +807,7 @@
                     android:textColor="@color/white"
                     android:textSize="@dimen/_11ssp"
                     app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Widget Corner Radius Card -->
             <LinearLayout
@@ -824,14 +824,17 @@
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/_8sdp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -857,14 +860,12 @@
                         android:id="@+id/tvWidgetCornerRadiusValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
                         android:fontFamily="@font/poppins_medium"
                         android:includeFontPadding="false"
                         android:text="@string/hs_default_corner_radius"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_12ssp" />
-                </RelativeLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -910,7 +911,7 @@
             </LinearLayout>
 
             <!-- Transition Effect Card -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowTransitionEffect"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -918,17 +919,18 @@
                 android:background="@drawable/bg_ls_card"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_toStartOf="@id/tvTransitionEffectValue"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:orientation="vertical">
 
                     <TextView
@@ -956,17 +958,15 @@
                     android:id="@+id/tvTransitionEffectValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:fontFamily="@font/poppins_medium"
                     android:includeFontPadding="false"
                     android:text="@string/hs_default_transition"
                     android:textColor="@color/accent_cyan"
                     android:textSize="@dimen/_11ssp" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Infinite Scroll Card -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowInfiniteScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -974,17 +974,18 @@
                 android:background="@drawable/bg_ls_card"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="@dimen/_13sdp"
-                    android:layout_toStartOf="@id/swInfiniteScroll"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:orientation="vertical">
 
                     <TextView
@@ -1012,17 +1013,15 @@
                     android:id="@+id/swInfiniteScroll"
                     android:layout_width="@dimen/_18sdp"
                     android:layout_height="@dimen/_18sdp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:background="@drawable/btn_checkbox_cyan"
                     android:button="@null"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:checked="false" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Page Indicator Card -->
-            <RelativeLayout
+            <LinearLayout
                 android:id="@+id/rowPageIndicator"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -1030,17 +1029,18 @@
                 android:background="@drawable/bg_ls_card"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="@dimen/_13sdp"
                 android:paddingTop="@dimen/_12sdp"
                 android:paddingEnd="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_12sdp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_toStartOf="@id/pillPageIndicator"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/_10sdp"
                     android:orientation="vertical">
 
                     <TextView
@@ -1068,8 +1068,6 @@
                     android:id="@+id/pillPageIndicator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:background="@drawable/bg_setup_search_dropdown"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -1102,7 +1100,7 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_setup_dropdown_chevron" />
                 </LinearLayout>
-            </RelativeLayout>
+            </LinearLayout>
 
             <!-- Section: New apps -->
             <TextView
