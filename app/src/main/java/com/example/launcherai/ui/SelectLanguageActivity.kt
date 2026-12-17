@@ -47,19 +47,23 @@ class SelectLanguageActivity : BaseActivity<ActivitySelectLanguageBinding>() {
         LanguageItem("Indonesian", "id", R.drawable.ic_flag_id),
         LanguageItem("French", "fr", R.drawable.ic_flag_fr),
         LanguageItem("Turkish", "tr", R.drawable.ic_flag_tr),
+        LanguageItem("Malay", "ms", R.drawable.ic_flag_malay),
         LanguageItem("Gujarati (IN)", "gu", R.drawable.ic_flag_in),
         LanguageItem("Italian", "it", R.drawable.ic_flag_it),
         LanguageItem("Vietnamese", "vi", R.drawable.ic_flag_vn),
         LanguageItem("Marathi (IN)", "mr", R.drawable.ic_flag_in),
         LanguageItem("Bengali (IN)", "bn", R.drawable.ic_flag_bd),
-        LanguageItem("Portuguese", "pt", R.drawable.ic_flag_pt),
-        LanguageItem("German", "de", R.drawable.ic_flag_de),
-        LanguageItem("Japanese", "ja", R.drawable.ic_flag_jp),
-        LanguageItem("Korean", "ko", R.drawable.ic_flag_kr),
-        LanguageItem("Chinese", "zh", R.drawable.ic_flag_cn),
-        LanguageItem("Russian", "ru", R.drawable.ic_flag_ru),
-        LanguageItem("Polish", "pl", R.drawable.ic_flag_pl),
-        LanguageItem("Dutch", "nl", R.drawable.ic_flag_nl)
+        LanguageItem("Persian", "fa", R.drawable.ic_flag_pe),
+        LanguageItem("Romanian", "ro", R.drawable.ic_flag_ro),
+        LanguageItem("Urdu", "ur", R.drawable.ic_flag_ur),
+//        LanguageItem("Portuguese", "pt", R.drawable.ic_flag_pt),
+//        LanguageItem("German", "de", R.drawable.ic_flag_de),
+//        LanguageItem("Japanese", "ja", R.drawable.ic_flag_jp),
+//        LanguageItem("Korean", "ko", R.drawable.ic_flag_kr),
+//        LanguageItem("Chinese", "zh", R.drawable.ic_flag_cn),
+//        LanguageItem("Russian", "ru", R.drawable.ic_flag_ru),
+//        LanguageItem("Polish", "pl", R.drawable.ic_flag_pl),
+//        LanguageItem("Dutch", "nl", R.drawable.ic_flag_nl)
     )
 
     override fun inflateBinding(inflater: LayoutInflater): ActivitySelectLanguageBinding {

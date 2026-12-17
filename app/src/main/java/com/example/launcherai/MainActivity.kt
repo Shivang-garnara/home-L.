@@ -395,7 +395,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        checkFirstRunWizard()
+        if (checkFirstRunWizard()) return
         if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN) {
             handleHomeButtonPressed()
         }
@@ -601,6 +601,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
         val skipWizard = intent.getBooleanExtra("skip_wizard", false)
         val forceSetup = intent.getBooleanExtra("force_setup", false)
+        if (!skipWizard && !forceSetup && com.example.launcherai.ui.SetupFlowUtils.isDefaultLauncher(this)) {
+            com.example.launcherai.ui.SetupFlowUtils.markSetupCompleted(this)
+            return false
+        }
         if (forceSetup || com.example.launcherai.ui.SetupFlowUtils.shouldLaunchSetup(
                 this, skipWizard
             )

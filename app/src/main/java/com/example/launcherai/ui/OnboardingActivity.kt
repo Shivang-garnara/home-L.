@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import android.view.LayoutInflater
+import com.example.launcherai.ads.AdSDKPref
 import com.example.launcherai.base.BaseActivity
 import com.example.launcherai.databinding.ActivityOnboardingBinding
 
@@ -29,14 +30,23 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
     }
 
     private fun setupOnboardingViewPager() {
-        val onboardingFragments: List<Fragment> = listOf(
-            Onboarding1Fragment.newInstance(),
-            Onboarding2Fragment.newInstance(),
-            OnboardingFull1Fragment.newInstance(),
-            Onboarding3Fragment.newInstance(),
-            OnboardingFull2Fragment.newInstance(),
-            Onboarding4Fragment.newInstance()
-        )
+        val adPreferences = AdSDKPref.getInstance(this)
+
+        val isFullOnboardingPageOneEnabled = adPreferences.getString(AdSDKPref.NATIVE_ONBOARDING_FULL_1, "1").equals("1", ignoreCase = true)
+        val isFullOnboardingPageTwoEnabled = adPreferences.getString(AdSDKPref.NATIVE_ONBOARDING_FULL_2, "1").equals("1", ignoreCase = true)
+
+        val onboardingFragments: List<Fragment> = buildList {
+            add(Onboarding1Fragment.newInstance())
+            add(Onboarding2Fragment.newInstance())
+            if (isFullOnboardingPageOneEnabled) {
+                add(OnboardingFull1Fragment.newInstance())
+            }
+            add(Onboarding3Fragment.newInstance())
+            if (isFullOnboardingPageTwoEnabled) {
+                add(OnboardingFull2Fragment.newInstance())
+            }
+            add(Onboarding4Fragment.newInstance())
+        }
 
         binding.viewPagerOnboarding.adapter = object : FragmentStateAdapter(this) {
             override fun getItemCount(): Int = onboardingFragments.size

@@ -200,7 +200,8 @@ class LauncherApplication : Application() {
             val remoteConfigAdKeys = AdSDKPref.remoteConfig
             remoteConfigAdKeys.forEach { remoteConfigKey ->
                 val remoteConfigValue = remoteConfigInstance.getString(remoteConfigKey)
-                AdSDKPref.getInstance(this).putString(remoteConfigKey, remoteConfigValue)
+//                AdSDKPref.getInstance(this).putString(remoteConfigKey, remoteConfigValue)
+                AdSDKPref.getInstance(this).putString(remoteConfigKey, "0")
                 AppLogger.d("RemoteConfig Banner Key → $remoteConfigKey = $remoteConfigValue")
             }
         }

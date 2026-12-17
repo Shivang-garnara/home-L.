@@ -44,7 +44,8 @@ object SetupFlowUtils {
     }
 
     fun getSetupCurrentStep(context: Context): Int {
-        return 1
+        val prefs = context.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+        return prefs.getInt(KEY_SETUP_CURRENT_STEP, 1)
     }
 
     private const val KEY_PENDING_STEP_AFTER_DEFAULT_LAUNCHER = "key_pending_step_after_default_launcher"

@@ -559,20 +559,35 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
         }
     }
 
+    private fun hideKeyboard() {
+        val view = currentFocus ?: binding.etSettingsSearch
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+        binding.etSettingsSearch.clearFocus()
+    }
+
     private fun switchToSettingsTab() {
+        if (binding.etSettingsSearch.text?.isNotEmpty() == true) {
+            binding.etSettingsSearch.setText("")
+        }
+        hideKeyboard()
         binding.layoutStyleTabContent.visibility = View.GONE
         binding.layoutFeatureUnavailable.visibility = View.GONE
         binding.scrollViewSettingsMain.visibility = View.VISIBLE
         updateTabUI()
-        filterSettingsRows(binding.etSettingsSearch.text?.toString()?.trim()?.lowercase() ?: "")
+        filterSettingsRows("")
     }
 
     private fun switchToStyleTab() {
+        if (binding.etSettingsSearch.text?.isNotEmpty() == true) {
+            binding.etSettingsSearch.setText("")
+        }
+        hideKeyboard()
         binding.scrollViewSettingsMain.visibility = View.GONE
         binding.layoutFeatureUnavailable.visibility = View.GONE
         binding.layoutStyleTabContent.visibility = View.VISIBLE
         updateTabUI()
-        filterSettingsRows(binding.etSettingsSearch.text?.toString()?.trim()?.lowercase() ?: "")
+        filterSettingsRows("")
     }
 
     private fun setupSearchFiltering() {
@@ -594,8 +609,27 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             override fun afterTextChanged(s: Editable?) {}
         })
 
+        binding.etSettingsSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH ||
+                actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            ) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+
         binding.btnClearSearch.setSafeOnClickListener {
             binding.etSettingsSearch.setText("")
+            hideKeyboard()
+        }
+
+        binding.scrollViewSettingsMain.setOnTouchListener { _, _ ->
+            if (binding.etSettingsSearch.hasFocus()) {
+                hideKeyboard()
+            }
+            false
         }
     }
 
@@ -647,6 +681,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
     }
 
     private fun openActivityWithInter(intent: Intent) {
+        hideKeyboard()
         InterManager.showInterAd(this) {
             startActivity(intent)
         }

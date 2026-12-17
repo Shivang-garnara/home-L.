@@ -183,9 +183,6 @@ class SetupActivity : BaseActivity<ActivitySetupBinding>() {
 
     override fun onStop() {
         super.onStop()
-        if (SetupFlowUtils.isSetupCompleted(this)) {
-            finish()
-        }
     }
 
     private fun setupBackHandler() {

@@ -2,13 +2,17 @@ package com.example.launcherai.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.launcherai.R
@@ -24,7 +28,10 @@ class SetupSearchFragment : Fragment() {
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         val prefs = requireContext().getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("key_contact_search", isGranted).apply()
+        prefs.edit()
+            .putBoolean("key_contact_permission_requested", true)
+            .putBoolean("key_contact_search", isGranted)
+            .apply()
         if (_binding != null) {
             binding.tglContactSearch.isChecked = isGranted
             if (!isGranted) {
@@ -50,6 +57,9 @@ class SetupSearchFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         initSearchStep()
+        view?.postDelayed({
+            com.example.launcherai.LauncherApplication.instance.shouldShowResumeAd = true
+        }, 1000L)
     }
 
     private fun initSearchStep() {
@@ -79,11 +89,16 @@ class SetupSearchFragment : Fragment() {
 
         // Contact Search Toggle
         val hasContactPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+        if (hasContactPerm && !prefs.getBoolean("key_contact_search", false)) {
+            prefs.edit().putBoolean("key_contact_search", true).apply()
+        }
         val contactSearch = prefs.getBoolean("key_contact_search", false) && hasContactPerm
+        binding.tglContactSearch.setOnCheckedChangeListener(null)
         binding.tglContactSearch.isChecked = contactSearch
         binding.tglContactSearch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                    binding.tglContactSearch.isChecked = false
                     showContactPermissionDialog()
                 } else {
                     prefs.edit().putBoolean("key_contact_search", true).apply()
@@ -208,7 +223,27 @@ class SetupSearchFragment : Fragment() {
 
         btnAllow.setOnClickListener {
             dialog.dismiss()
-            requestContactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            val activity = activity ?: return@setOnClickListener
+            val prefs = ctx.getSharedPreferences("workspace_prefs", Context.MODE_PRIVATE)
+            val wasRequested = prefs.getBoolean("key_contact_permission_requested", false)
+            val shouldShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+                activity, Manifest.permission.READ_CONTACTS
+            )
+            if (wasRequested && !shouldShowRationale) {
+                try {
+                    com.example.launcherai.LauncherApplication.instance.shouldShowResumeAd = false
+                    com.ads.qtonz.admob.AppOpenManager.getInstance().disableAppResume()
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", activity.packageName, null)
+                    }
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            } else {
+                prefs.edit().putBoolean("key_contact_permission_requested", true).apply()
+                requestContactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            }
         }
 
         btnDeny.setOnClickListener {

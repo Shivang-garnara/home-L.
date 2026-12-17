@@ -4,186 +4,193 @@
     android:id="@+id/layoutFeedPageOverlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:clickable="true"
-    android:focusable="true"
-    android:visibility="gone"
-    android:fitsSystemWindows="true"
     android:background="@color/dark_bg_root"
+    android:clickable="true"
+    android:fitsSystemWindows="true"
+    android:focusable="true"
+    android:orientation="vertical"
     android:paddingHorizontal="@dimen/_13sdp"
     android:paddingTop="@dimen/_10sdp"
-    android:paddingBottom="@dimen/_13sdp">
+    android:paddingBottom="@dimen/_13sdp"
+    android:visibility="gone">
 
-    <!-- Top Header: Pill Search Bar + Settings Gear Icon -->
     <LinearLayout
-        android:id="@+id/layoutFeedHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="@dimen/_16sdp">
-
-        <!-- Feed Search Bar (styled with SearchBarConfig / Figma pill) -->
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:layout_marginHorizontal="@dimen/_12sdp">
+        <!-- Top Header: Pill Search Bar + Settings Gear Icon -->
         <LinearLayout
-            android:id="@+id/barFeedSearch"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/_38sdp"
-            android:layout_weight="1"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_feed_search_pill"
-            android:paddingHorizontal="@dimen/_11sdp">
-
-            <ImageView
-                android:id="@+id/ivFeedSearchLogo"
-                android:layout_width="@dimen/_16sdp"
-                android:layout_height="@dimen/_16sdp"
-                android:src="@drawable/ic_search"
-                app:tint="@color/white"
-                android:contentDescription="@null" />
-
-            <EditText
-                android:id="@+id/etFeedSearch"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="@dimen/_8sdp"
-                android:background="@null"
-                android:hint="@string/search_apps_hint"
-                android:textColorHint="@color/text_subtle_gray"
-                android:textColor="@color/white"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:singleLine="true"
-                android:textSize="@dimen/_13ssp" />
-
-            <LinearLayout
-                android:id="@+id/containerFeedBarActions"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical" />
-        </LinearLayout>
-
-        <!-- Settings Gear Button -->
-        <ImageView
-            android:id="@+id/btnFeedSettingsGear"
-            android:layout_width="@dimen/_38sdp"
-            android:layout_height="@dimen/_38sdp"
-            android:layout_marginStart="@dimen/_8sdp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_feed_page_settings"
-            android:padding="@dimen/_8sdp"
-            android:src="@drawable/ic_settings"
-            app:tint="@color/white" />
-    </LinearLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scrollbars="none">
-
-        <LinearLayout
+            android:id="@+id/layoutFeedHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginBottom="@dimen/_16sdp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Frequently Used Apps Section -->
+            <!-- Feed Search Bar (styled with SearchBarConfig / Figma pill) -->
             <LinearLayout
-                android:id="@+id/layoutFeedFrequentApps"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="@dimen/_16sdp">
-
-                <TextView
-                    android:id="@+id/tvFeedFrequentAppsHeader"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/frequently_used_apps"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_11ssp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="@dimen/_10sdp" />
-
-                <GridLayout
-                    android:id="@+id/gridFeedFrequentApps"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="5" />
-            </LinearLayout>
-
-            <!-- Suggested Shortcuts Section -->
-            <LinearLayout
-                android:id="@+id/layoutFeedShortcuts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="@dimen/_16sdp">
-
-                <TextView
-                    android:id="@+id/tvFeedShortcutsHeader"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/suggested_shortcuts"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_11ssp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="@dimen/_10sdp" />
-
-                <GridLayout
-                    android:id="@+id/gridFeedShortcuts"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="2" />
-            </LinearLayout>
-
-            <!-- Additional Feed / Google Card -->
-            <LinearLayout
-                android:id="@+id/cardFeedGoogle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:id="@+id/barFeedSearch"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_feed_search_pill"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_feed_card"
-                android:padding="@dimen/_11sdp"
-                android:layout_marginBottom="@dimen/_13sdp"
-                android:clickable="true"
-                android:focusable="true">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_11sdp">
 
-                <TextView
-                    android:id="@+id/tvFeedGoogleTitle"
+                <ImageView
+                    android:id="@+id/ivFeedSearchLogo"
+                    android:layout_width="@dimen/_16sdp"
+                    android:layout_height="@dimen/_16sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/white" />
+
+                <EditText
+                    android:id="@+id/etFeedSearch"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_8sdp"
                     android:layout_weight="1"
-                    android:text="@string/open_google_feed"
+                    android:background="@null"
+                    android:hint="@string/search_apps_hint"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:singleLine="true"
                     android:textColor="@color/white"
-                    android:textSize="@dimen/_13ssp"
-                    android:textStyle="bold" />
+                    android:textColorHint="@color/text_subtle_gray"
+                    android:textSize="@dimen/_13ssp" />
 
-                <TextView
-                    android:id="@+id/tvFeedGoogleAction"
+                <LinearLayout
+                    android:id="@+id/containerFeedBarActions"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/open_arrow"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_11ssp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
             </LinearLayout>
 
-            <!-- Feed Settings Shortcut -->
-            <TextView
-                android:id="@+id/btnOpenFeedSettings"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/_30sdp"
-                android:gravity="center"
-                android:text="@string/feed_page_settings"
-                android:textColor="@color/text_subtle_gray"
-                android:textSize="@dimen/_11ssp"
-                android:textStyle="bold"
-                android:paddingHorizontal="@dimen/_3sdp" />
-
+            <!-- Settings Gear Button -->
+            <ImageView
+                android:id="@+id/btnFeedSettingsGear"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_feed_page_settings"
+                android:padding="@dimen/_8sdp"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/white" />
         </LinearLayout>
-    </ScrollView>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Frequently Used Apps Section -->
+                <LinearLayout
+                    android:id="@+id/layoutFeedFrequentApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_16sdp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvFeedFrequentAppsHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:text="@string/frequently_used_apps"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11ssp"
+                        android:textStyle="bold" />
+
+                    <GridLayout
+                        android:id="@+id/gridFeedFrequentApps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="5" />
+                </LinearLayout>
+
+                <!-- Suggested Shortcuts Section -->
+                <LinearLayout
+                    android:id="@+id/layoutFeedShortcuts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_16sdp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvFeedShortcutsHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:text="@string/suggested_shortcuts"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11ssp"
+                        android:textStyle="bold" />
+
+                    <GridLayout
+                        android:id="@+id/gridFeedShortcuts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="2" />
+                </LinearLayout>
+
+                <!-- Additional Feed / Google Card -->
+                <LinearLayout
+                    android:id="@+id/cardFeedGoogle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_13sdp"
+                    android:background="@drawable/bg_feed_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/_11sdp">
+
+                    <TextView
+                        android:id="@+id/tvFeedGoogleTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/open_google_feed"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_13ssp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvFeedGoogleAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/open_arrow"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11ssp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Feed Settings Shortcut -->
+                <TextView
+                    android:id="@+id/btnOpenFeedSettings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/_30sdp"
+                    android:gravity="center"
+                    android:paddingHorizontal="@dimen/_3sdp"
+                    android:text="@string/feed_page_settings"
+                    android:textColor="@color/text_subtle_gray"
+                    android:textSize="@dimen/_11ssp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
 </LinearLayout>

@@ -13,6 +13,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
@@ -59,6 +60,7 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         const val KEY_SHORTCUT_SEARCH = "key_shortcut_search"
         const val KEY_CONTACT_SEARCH = "key_contact_search"
         const val KEY_CONTACT_CARD_VIEW = "key_contact_card_view"
+        const val KEY_CONTACT_PERMISSION_REQUESTED = "key_contact_permission_requested"
         const val KEY_WEB_SUGGESTIONS = "key_web_suggestions"
         const val KEY_SEARCH_PROVIDERS = "key_search_providers"
         const val KEY_SEARCH_PROVIDERS_ORDER = "key_search_providers_order"
@@ -127,6 +129,9 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         super.onResume()
         applyTheme()
         refreshUi()
+        binding.root.postDelayed({
+            com.example.launcherai.LauncherApplication.instance.shouldShowResumeAd = true
+        }, 1000L)
     }
 
     override fun onDestroy() {
@@ -329,8 +334,13 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         binding.rowShortcutSearch.setOnClickListener { binding.swShortcutSearch.toggle() }
 
         val hasContactPerm = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-        binding.cbContactSearch.isChecked = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
-        updateContactCardViewEnabled(binding.cbContactSearch.isChecked)
+        if (hasContactPerm && !prefs.getBoolean(KEY_CONTACT_SEARCH, false)) {
+            prefs.edit().putBoolean(KEY_CONTACT_SEARCH, true).apply()
+        }
+        val contactSearchEnabled = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
+        binding.cbContactSearch.setOnCheckedChangeListener(null)
+        binding.cbContactSearch.isChecked = contactSearchEnabled
+        updateContactCardViewEnabled(contactSearchEnabled)
 
         binding.cbContactSearch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
@@ -495,7 +505,16 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
 
         btnAllow.setOnClickListener {
             permDialog.dismiss()
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CONTACTS), 201)
+            val wasRequested = prefs.getBoolean(KEY_CONTACT_PERMISSION_REQUESTED, false)
+            val shouldShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+                this, Manifest.permission.READ_CONTACTS
+            )
+            if (wasRequested && !shouldShowRationale) {
+                openAppSettings()
+            } else {
+                prefs.edit().putBoolean(KEY_CONTACT_PERMISSION_REQUESTED, true).apply()
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CONTACTS), 201)
+            }
         }
         btnDeny.setOnClickListener {
             permDialog.dismiss()
@@ -507,6 +526,19 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
             (resources.displayMetrics.widthPixels * 0.86).toInt(),
             WindowManager.LayoutParams.WRAP_CONTENT
         )
+    }
+
+    private fun openAppSettings() {
+        try {
+            com.example.launcherai.LauncherApplication.instance.shouldShowResumeAd = false
+            com.ads.qtonz.admob.AppOpenManager.getInstance().disableAppResume()
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = android.net.Uri.fromParts("package", packageName, null)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun createOpaqueDialogBackground(
@@ -631,8 +663,23 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
             this,
             Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
+        if (hasContactPerm && !prefs.getBoolean(KEY_CONTACT_SEARCH, false)) {
+            prefs.edit().putBoolean(KEY_CONTACT_SEARCH, true).apply()
+        }
         val contactEnabled = prefs.getBoolean(KEY_CONTACT_SEARCH, false) && hasContactPerm
+        binding.cbContactSearch.setOnCheckedChangeListener(null)
+        binding.cbContactSearch.isChecked = contactEnabled
+        binding.cbContactSearch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                binding.cbContactSearch.isChecked = false
+                showContactPermissionDialog()
+            } else {
+                prefs.edit().putBoolean(KEY_CONTACT_SEARCH, isChecked).apply()
+                updateContactCardViewEnabled(isChecked)
+            }
+        }
         val contactCardEnabled = prefs.getBoolean(KEY_CONTACT_CARD_VIEW, true)
+        updateContactCardViewEnabled(contactEnabled)
         updateContactPreviewVisibility(contactEnabled, contactCardEnabled)
 
         val placementMap = mapOf(
@@ -721,7 +768,10 @@ class SearchSettingsActivity : BaseActivity<ActivitySearchSettingsBinding>() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 201) {
             val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            prefs.edit().putBoolean(KEY_CONTACT_SEARCH, granted).apply()
+            prefs.edit()
+                .putBoolean(KEY_CONTACT_SEARCH, granted)
+                .putBoolean(KEY_CONTACT_PERMISSION_REQUESTED, true)
+                .apply()
             binding.cbContactSearch.isChecked = granted
             updateContactCardViewEnabled(granted)
             if (!granted) {

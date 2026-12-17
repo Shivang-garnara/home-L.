@@ -19,7 +19,7 @@
     <string name="please_select_language">Please select a language</string>
     <string name="ad_placeholder">AD</string>
     <string name="set_as_default_launcher_title">Set as Default Launcher?</string>
-    <string name="set_as_default">Set as Default</string>
+    <string name="set_as_default">Set As Default</string>
     <string name="search">Search</string>
 
     <!-- Onboarding & Splash -->
@@ -29,10 +29,10 @@
     <string name="onboarding_desc_2">Give your app drawer a fresh look with custom colors and styles.</string>
     <string name="onboarding_title_3">Unique Folders, Unique Icons</string>
     <string name="onboarding_desc_3">Organize your apps with stylish folders and custom icon shapes.</string>
-    <string name="onboarding_title_4">Welcome to LauncherAI</string>
-    <string name="onboarding_desc_4">Transform your smartphone experience with high-performance and intelligent launcher features.</string>
-    <string name="onboarding_welcome_to">Welcome to</string>
-    <string name="onboarding_privacy_disclaimer">By clicking the \"Get Started\" button, you agree to our &lt;font color=\"#00B2E3\"&gt;Privacy Policy&lt;/font&gt;</string>
+    <string name="onboarding_title_4">Welcome To LauncherAI</string>
+    <string name="onboarding_desc_4">Transform your smartphone experience with high performance and intelligent launcher features.</string>
+    <string name="onboarding_welcome_to">Welcome To</string>
+    <string name="onboarding_privacy_disclaimer">By clicking the \"Get Started\" button you agree with our &lt;font color=\"#00B2E3\"&gt;Privacy Policy&lt;/font&gt;</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get Started</string>
@@ -50,7 +50,7 @@
     <string name="setup_shortcut_search_desc">Quickly find apps, contacts, and shortcuts with fast and private on-device search.</string>
     <string name="setup_contact_search_title">Contact Search</string>
     <string name="setup_contact_search_desc">Allow contact permission to find contacts instantly in LauncherAI Search. Your contact information stays private and never leaves your device.</string>
-    <string name="setup_contact_permission_denied">Permission denied. Contact search is disabled until granted in System Settings.</string>
+    <string name="setup_contact_permission_denied">Permission denied. Contact search disabled until granted in System Settings.</string>
     <string name="setup_home_screen">Home Screen</string>
     <string name="setup_app_drawer">App drawer</string>
     <string name="setup_search_bar_placement">Search bar placement</string>
@@ -92,7 +92,7 @@
 
     <!-- Setup All Done Screen -->
     <string name="setup_all_done_title">All Done!</string>
-    <string name="setup_all_done_subtitle">Setup is finished</string>
+    <string name="setup_all_done_subtitle">Setup Is Finished</string>
     <string name="setup_go_home">Go Home</string>
 
     <!-- Launcher Settings Screen -->
@@ -163,7 +163,7 @@
     <string name="hs_increase_rows">Increase rows</string>
     <string name="hs_decrease_rows">Decrease rows</string>
     <string name="hs_cancel">Cancel</string>
-    <string name="hs_ok">OK</string>
+    <string name="hs_ok">Ok</string>
     <string name="dock_enable">Enable</string>
     <string name="dock_icon_size">Icon Size</string>
     <string name="dock_icon_size_desc">Increase icon size by using fewer grid columns or disabling labels.</string>
@@ -225,7 +225,7 @@
     <string name="drawer_isolate_tabs_desc">Disable automatic tab switching during page swipes.</string>
     <string name="drawer_menu_action_icons">Menu action icons</string>
     <string name="drawer_action_search">Search</string>
-    <string name="drawer_action_play_store">Play Store</string>
+    <string name="drawer_action_play_store">Play store</string>
     <string name="drawer_action_menu">Menu</string>
     <string name="drawer_open_dialog_title">Open App Drawer</string>
     <string name="drawer_haptic_feedback">Haptic feedback</string>
@@ -247,7 +247,7 @@
     <string name="drawer_frequent_shortcuts_desc">Display your most-used items at the top for quick access.</string>
     <string name="drawer_smart_folders">Smart folders</string>
     <string name="drawer_smart_folders_desc">Keep your app drawer neat with automatic app folders.</string>
-    <string name="drawer_help_improve_folder">Help improve folders</string>
+    <string name="drawer_help_improve_folder">Help improve folder</string>
     <string name="drawer_help_improve_folder_desc">Share app categorization data to make the product better.</string>
     <string name="drawer_help_improve_dont_send">Don’t send</string>
     <string name="drawer_help_improve_send">Send</string>
@@ -278,12 +278,12 @@
     <string name="drawer_remember_position">Remember position</string>
     <string name="drawer_remember_position_desc">Keep your current drawer position after screen lock or app launch.</string>
     <string name="drawer_default_icon_size">125%</string>
-    <string name="drawer_default_grid">6 × 5</string>
+    <string name="drawer_default_grid">6 x 5</string>
     <string name="color_palette">Palette</string>
     <string name="color_tab_accent">Accent</string>
     <string name="hs_default_icon_size">100%</string>
     <string name="hs_default_font">Normal</string>
-    <string name="hs_default_padding">None × None</string>
+    <string name="hs_default_padding">None ✕ None</string>
     <string name="hs_default_on">On</string>
     <string name="hs_default_corner_radius">16dp</string>
     <string name="hs_default_transition">Simple</string>
@@ -436,7 +436,7 @@
     <string name="search_limit_one_row_desc">For a better visual experience, only show the first row of app results</string>
     <string name="search_microresults_title">LauncherAI Microresults</string>
     <string name="search_microresults_desc">Get quick calculations, unit conversions, and package tracking links instantly.</string>
-    <string name="search_microresults_info_message">Try instant unit conversions like 70°F or ½ pound to grams, or paste a package tracking number or URL to get started.</string>
+    <string name="search_microresults_info_message">Try Instant Unit Conversions Like 70°F Or ½ Pound To Grams, Or Paste A Package Tracking Number Or URL To Get Started.</string>
     <string name="search_shortcut_title">Shortcut search</string>
     <string name="search_shortcut_desc">Access on-device calculations, smart conversions, package tracking, and more.</string>
     <string name="search_contact_title">Contact search</string>
@@ -455,12 +455,12 @@
     <string name="search_provider_name_hint">Name</string>
     <string name="search_provider_url_hint">Https:// URL</string>
     <string name="search_provider_url_helper">Include \'%s\' where you want the search query to appear.</string>
-    <string name="search_provider_duckduckgo_info">Choose DuckDuckGo Search to support the continued development of this launcher.</string>
+    <string name="search_provider_duckduckgo_info">Choose DuckDuckGo Search To Support The Continued Development Of This Launcher.</string>
     <string name="search_provider_add">Add</string>
     <string name="search_recent_shortcuts_title">Make shortcuts from my recent searches</string>
     <string name="search_recent_shortcuts_desc">Convert previous searches into shortcuts automatically.</string>
     <string name="search_private_keyboard_title">Private keyboard</string>
-    <string name="search_private_keyboard_desc">Request that the keyboard not track what is typed. Not all keyboard apps respect this.</string>
+    <string name="search_private_keyboard_desc">Request keyboard not track what is typed. Not all keyboard apps respect this.</string>
     <string name="search_desktop_bar_title">Desktop search bar</string>
     <string name="search_drawer_bar_title">Drawer search bar</string>
     <string name="search_nova_bar_title">LauncherAI search bar</string>
@@ -476,8 +476,8 @@
     <string name="search_web_none">None</string>
     <string name="search_default_corner_radius">16dp</string>
 
-    <!-- Look & Feel Settings -->
-    <string name="look_feel_title">Look &amp; Feel</string>
+    <!-- Look & feel Settings -->
+    <string name="look_feel_title">Look &amp; feel</string>
     <string name="popup_menu_title">Popup Menu</string>
     <string name="popup_menu_color">Color</string>
     <string name="popup_menu_disable_animations">Disable animations</string>
@@ -486,15 +486,15 @@
     <string name="popup_menu_home">Home</string>
     <string name="popup_menu_drawer">Drawer</string>
     <string name="popup_menu_action_uninstall">Uninstall</string>
-    <string name="popup_menu_action_play_store">Play Store</string>
+    <string name="popup_menu_action_play_store">Play store</string>
     <string name="popup_menu_action_close_app">Close app</string>
     <string name="popup_menu_action_relaunch">Relaunch</string>
     <string name="popup_menu_action_save_apk">Save APK</string>
     <string name="popup_menu_action_hide">Hide</string>
     <string name="look_feel_icon_style_title">Icon style</string>
     <string name="look_feel_icon_style_desc">Theme and shape</string>
-    <string name="look_feel_rotation_title">Allow home screen rotation</string>
-    <string name="look_feel_rotation_desc">When the phone is rotated</string>
+    <string name="look_feel_rotation_title">Allow Home screen rotation</string>
+    <string name="look_feel_rotation_desc">When phone is rotated</string>
     <string name="look_feel_screen_orientation_title">Screen orientation</string>
     <string name="look_feel_orientation_default">Default</string>
     <string name="look_feel_orientation_auto_rotate">Auto-rotate</string>
@@ -581,7 +581,7 @@
     <string name="screen_lock_method">Screen lock method</string>
     <string name="accessibility">Accessibility</string>
     <string name="always_show_long_press_menu_option">Always show Long-press menu option</string>
-    <string name="expose_long_press_menu_input_even_on_devices_without_hardware_menu_key">Expose long-press menu input even on devices without a hardware menu key</string>
+    <string name="expose_long_press_menu_input_even_on_devices_without_hardware_menu_key">Expose long-press menu input even on devices without hardware menu key</string>
 
     <!-- Additional missing UI strings -->
     <string name="choose_action">Choose action</string>
@@ -816,6 +816,28 @@
     <string name="set">Set</string>
     <string name="try_again">Try Again</string>
     <string name="oops_try_again">Oops! Try Again</string>
+
+    <!-- Weather Gear Dialog -->
+    <string name="weather_dialog_title">Weather</string>
+    <string name="weather_units_title">Units</string>
+    <string name="weather_unit_fahrenheit">Fahrenheit</string>
+    <string name="weather_unit_celsius">Celsius</string>
+    <string name="weather_open_custom_tab">Open in Custom Tab</string>
+    <string name="weather_location_title">Location</string>
+    <string name="weather_location_auto">Auto</string>
+    <string name="weather_location_manual">Manual</string>
+    <string name="weather_accuweather_notice">AccuWeather\nLauncherAI and AccuWeather\'s partnership provides weather information that clicks through to https://accuweather.com.</string>
+    <string name="powered_by_accuweather">Powered by AccuWeather</string>
+    <string name="assistant_icon_title">Assistant icon</string>
+    <string name="play_store_title">Play Store</string>
+    <string name="google_app_title">Google App</string>
+    <string name="launcher_search_title">Launcher Search</string>
+    <string name="app_installed">Installed</string>
+    <string name="custom_shortcut">Custom shortcut</string>
+    <string name="nova_action_goto_screen_page">Page %1$d</string>
+    <string name="screen_lock_accessibility_active">Accessibility Active</string>
+    <string name="screen_lock_device_admin_active">Device Admin Active</string>
+    <string name="swipe_down_legacy_mode">Legacy fling mode (wait for swipe release)</string>
     <string name="something_went_wrong_msg">Something went wrong. Please try again in a moment.</string>
 
     <string name="widgets_cannot_be_in_dock_toast">Widgets cannot be placed in the dock</string>
@@ -854,26 +876,83 @@
     <string name="directly_use_google_app">Directly use Google App</string>
     <string name="use_the_google_app_for_searching_search_window_customization_won_t_be_available_but_app_drawer_search_will_still_work">Use the Google App for searching. Search window customization won’t be available, but app drawer search will still work.</string>
     <string name="hex">Hex</string>
+    <string name="color_picker_invalid_hex">Enter valid hex color</string>
 
-    <!-- Weather Gear Dialog -->
-    <string name="weather_dialog_title">Weather</string>
-    <string name="weather_units_title">Units</string>
-    <string name="weather_unit_fahrenheit">Fahrenheit</string>
-    <string name="weather_unit_celsius">Celsius</string>
-    <string name="weather_open_custom_tab">Open in Custom Tab</string>
-    <string name="weather_location_title">Location</string>
-    <string name="weather_location_auto">Auto</string>
-    <string name="weather_location_manual">Manual</string>
-    <string name="weather_accuweather_notice">AccuWeather\nLauncherAI and AccuWeather\'s partnership provides weather information that clicks through to https://accuweather.com.</string>
-    <string name="powered_by_accuweather">Powered by AccuWeather</string>
-    <string name="assistant_icon_title">Assistant icon</string>
-    <string name="play_store_title">Play Store</string>
-    <string name="google_app_title">Google App</string>
-    <string name="launcher_search_title">Launcher Search</string>
-    <string name="app_installed">Installed</string>
-    <string name="custom_shortcut">Custom shortcut</string>
-    <string name="nova_action_goto_screen_page">Page %1$d</string>
-    <string name="screen_lock_accessibility_active">Accessibility Active</string>
-    <string name="screen_lock_device_admin_active">Device Admin Active</string>
-    <string name="swipe_down_legacy_mode">Legacy fling mode (wait for swipe release)</string>
+    <!-- Extracted Strings -->
+    <string name="share">Share</string>
+    <string name="launcher_ai_actions">LauncherAI actions</string>
+    <string name="cd_swipe_indicator">Swipe indicator</string>
+    <string name="cd_app_drawer">App Drawer</string>
+    <string name="cd_voice_search">Voice Search</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_decrease_columns">Decrease columns</string>
+    <string name="cd_increase_columns">Increase columns</string>
+    <string name="cd_decrease_rows">Decrease rows</string>
+    <string name="cd_increase_rows">Increase rows</string>
+    <string name="cd_add_page">Add Page</string>
+    <string name="cd_reconfigure_widget">Reconfigure widget</string>
+    <string name="cd_done_resizing">Done resizing</string>
+    <string name="cd_search_bar_settings">Search bar settings</string>
+    <string name="cd_tab_bar_settings">Tab bar settings</string>
+    <string name="cd_action_settings">Action settings</string>
+    <string name="cd_set_default_home">Set Default Home</string>
+    <string name="cd_delete_page">Delete Page</string>
+    <string name="cd_configure_action">Configure action</string>
+    <string name="cd_reorder_action">Reorder action</string>
+    <string name="cd_folder_menu">Folder Menu</string>
+    <string name="cd_close_folder">Close Folder</string>
+    <string name="cd_feed_page_settings">Feed Page Settings</string>
+
+    <string name="desktop_search_bar_title">Desktop Search Bar</string>
+    <string name="dock_below_icons">Dock (Below icons)</string>
+    <string name="color_visibility_disclaimer">These colors may change to maintain visibility across different background colors</string>
+    <string name="rrggeeb_hint">RRGGBB</string>
+    <string name="set_as_default_btn">Set As Default</string>
+    <string name="something_went_wrong_short">Something went wrong. Please try again in a moment.</string>
+    <string name="workspace_pages">Workspace Pages</string>
+    <string name="reorder_pages_desc">Reorder, set default, or create pages</string>
+    <string name="add_page">Add Page</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunset">Sunset</string>
+    <string name="resize_widget">Resize Widget</string>
+    <string name="widget_settings">Widget settings</string>
+    <string name="move_widget">Move Widget</string>
+    <string name="remove_from_home_screen">Remove from Home Screen</string>
+    <string name="adjust_corner_rounding_desc">Adjust corner rounding for home screen widgets</string>
+    <string name="weather_and_clock">Weather &amp; Clock</string>
+    <string name="widget_title">Widget</string>
+    <string name="search_widgets">Search widgets</string>
+    <string name="no_matching_widgets_found">No matching widgets found</string>
+    <string name="discovering_installed_widgets">Discovering installed widgets…</string>
+    <string name="no_application_widgets_available">No application widgets available</string>
+    <string name="no_widgets_provided_desc">Installed apps do not provide home screen widgets</string>
+    <string name="force_stop">Force stop</string>
+    <string name="hide_app">Hide app</string>
+    <string name="frequently_used_apps">Frequently used apps</string>
+    <string name="suggested_shortcuts">Suggested shortcuts</string>
+    <string name="open_google_feed">Open Google Feed</string>
+    <string name="open_arrow">Open →</string>
+    <string name="feed_page_settings">Feed page settings</string>
+    <string name="empty_folder_tap_hint">Empty folder — tap ⋮ to select apps</string>
+
+    <string name="toast_google_feed_unavailable">Google Feed unavailable</string>
+    <string name="toast_cannot_create_shortcut">Cannot create shortcut</string>
+    <string name="toast_home_screen_layout_locked">Home screen layout is locked</string>
+    <string name="toast_removed_widget">Removed widget from home screen</string>
+    <string name="toast_failed_launch_widget_config">Failed to launch widget configuration</string>
+    <string name="toast_all_apps_already_added">All apps already added</string>
+    <string name="toast_restored">Restored %1$s</string>
+    <string name="toast_saved">Saved %1$s</string>
+    <string name="toast_no_internet">No internet connection</string>
+    <string name="toast_shortcut_no_action">Shortcut did not return an action</string>
+    <string name="toast_cannot_configure_shortcut">Cannot configure shortcut: %1$s</string>
+    <string name="toast_invalid_hex_color">Invalid Hex Color</string>
+    <string name="toast_select_default_launcher_instruction">Open Android Settings &gt; Apps &gt; Default Apps to select LauncherAI</string>
+    <string name="toast_setup_select_default_launcher">Please select LauncherAI as Home App in Android Settings &gt; Apps &gt; Default Apps</string>
+    <string name="toast_cannot_launch_app">Cannot launch %1$s</string>
+    <string name="toast_action_unavailable">Action unavailable on this device</string>
+    <string name="toast_app_info_unavailable">App Info unavailable</string>
+    <string name="toast_uninstall_unavailable">Uninstall unavailable</string>
 </resources>

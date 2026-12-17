@@ -129,7 +129,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
     open fun setupSystemBars() {
         SystemBarHelper.setTransparentStatusBarAndHideNavBar(this)
-        WindowInsetsControllerCompat(window, binding.root).isAppearanceLightStatusBars = isLightThemeSystemBars()
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = isLightThemeSystemBars()
     }
 
     fun forceLtrViewHierarchy(view: android.view.View?) {
