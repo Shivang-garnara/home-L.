@@ -436,6 +436,8 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             val row = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                textDirection = android.view.View.TEXT_DIRECTION_LTR
                 setPadding(padH, 0, padH, 0)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -476,6 +478,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             val ivIcon = android.widget.ImageView(this).apply {
                 setImageResource(R.drawable.ic_style_color)
                 setColorFilter(resolved.textPrimary)
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize).apply {
                     marginEnd = iconGap
                 }
@@ -485,6 +488,9 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
                 text = surfaceId.getTitle(this@LauncherSettingsActivity)
                 textSize = 16f
                 typeface = ResourcesCompat.getFont(this@LauncherSettingsActivity, R.font.poppins_medium)
+                gravity = android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                textDirection = android.view.View.TEXT_DIRECTION_LTR
                 setTextColor(resolved.textPrimary)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     0,
@@ -496,6 +502,7 @@ class LauncherSettingsActivity : BaseActivity<ActivityLauncherSettingsBinding>()
             val ivChevron = android.widget.ImageView(this).apply {
                 setImageResource(R.drawable.ic_chevron_right)
                 setColorFilter(resolved.textPrimary)
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 layoutParams = android.widget.LinearLayout.LayoutParams(chevronSize, chevronSize)
             }
 

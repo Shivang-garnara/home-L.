@@ -999,20 +999,26 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
                 }
             }
 
+            val radio = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(radioSize, radioSize).apply {
+                    marginEnd = (10f * density).toInt()
+                }
+            }
+
             val label = TextView(this).apply {
                 text = effect.getDisplayName(this@HomeScreenSettingsActivity)
                 textSize = 15f
                 typeface = poppinsMedium
+                gravity = android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                textDirection = View.TEXT_DIRECTION_LTR
                 setTextColor(resolved.textPrimary)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
 
-            val radio = View(this).apply {
-                layoutParams = LinearLayout.LayoutParams(radioSize, radioSize)
-            }
             radioIndicators.add(radio)
-            row.addView(label)
             row.addView(radio)
+            row.addView(label)
             optionsContainer.addView(row)
         }
         refreshRadioSelection()
@@ -1020,6 +1026,8 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
             .create()
+
+        forceLtrViewHierarchy(dialogView)
 
         dialog.setOnDismissListener { previewAnimator.cancel() }
 
@@ -1034,6 +1042,9 @@ class HomeScreenSettingsActivity : BaseActivity<ActivityHomeScreenSettingsBindin
 
         dialog.show()
         dialog.window?.let { w ->
+            w.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
+            w.decorView.textDirection = View.TEXT_DIRECTION_LTR
+            forceLtrViewHierarchy(w.decorView)
             w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             w.setDimAmount(0.5f)

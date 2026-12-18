@@ -141,7 +141,7 @@ object ScreenLockHelper {
         val poppinsMedium = androidx.core.content.res.ResourcesCompat.getFont(context, com.example.launcherai.R.font.poppins_medium)
 
         val tvTitle = android.widget.TextView(context).apply {
-            text = "Screen lock method"
+            text = context.getString(com.example.launcherai.R.string.screen_lock_method)
             textSize = 18f
             typeface = poppinsSemiBold
             gravity = android.view.Gravity.CENTER
@@ -175,12 +175,7 @@ object ScreenLockHelper {
         val textGap = (14 * density).toInt()
         available.forEach { method ->
             val isSelected = method == current
-            val desc = when (method) {
-                ScreenLockMethod.ACCESSIBILITY -> "Device Admin permission may also be required to enable screen locking."
-                ScreenLockMethod.DEVICE_ADMIN -> "Enable screen locking through Device Admin. Unlock requirements may vary by device."
-                ScreenLockMethod.TIMEOUT -> "Set the shortest screen timeout and dim the display before sleep."
-                ScreenLockMethod.AUTO -> method.summary
-            }
+            val desc = method.getSummary(context)
             val row = android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL

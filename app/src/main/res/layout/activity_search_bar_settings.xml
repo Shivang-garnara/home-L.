@@ -10,7 +10,10 @@
     <LinearLayout
         android:id="@+id/layoutHeader"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_42sdp"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/_42sdp"
+        android:paddingTop="@dimen/_6sdp"
+        android:paddingBottom="@dimen/_6sdp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/_12sdp"
@@ -37,7 +40,7 @@
             android:includeFontPadding="false"
             android:text="@string/desktop_search_bar_title"
             android:textColor="@color/white"
-            android:textSize="@dimen/_16ssp" />
+            android:textSize="@dimen/_15ssp" />
     </LinearLayout>
 
     <!-- Top Wallpaper Live Preview Banner -->
@@ -131,42 +134,28 @@
                     android:textColor="@color/white"
                     android:textSize="@dimen/_13ssp" />
 
-                <LinearLayout
+                <TextView
                     android:id="@+id/btnPlacementDropdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_setup_search_dropdown"
                     android:clickable="true"
+                    android:drawablePadding="@dimen/_5sdp"
+                    android:ellipsize="end"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
+                    android:fontFamily="@font/poppins_regular"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:maxWidth="@dimen/_140sdp"
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingTop="@dimen/_6sdp"
                     android:paddingEnd="@dimen/_10sdp"
-                    android:paddingBottom="@dimen/_6sdp">
-
-                    <TextView
-                        android:id="@+id/tvPlacementValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:drawablePadding="@dimen/_5sdp"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/poppins_regular"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:maxLines="2"
-                        android:maxWidth="@dimen/_140sdp"
-                        android:text="@string/dock_below_icons"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_11ssp" />
-
-                    <ImageView
-                        android:layout_width="@dimen/_10sdp"
-                        android:layout_height="@dimen/_10sdp"
-                        android:layout_marginStart="@dimen/_5sdp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_setup_dropdown_chevron" />
-                </LinearLayout>
+                    android:paddingBottom="@dimen/_6sdp"
+                    android:text="@string/dock_below_icons"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_11ssp"
+                    app:drawableEndCompat="@drawable/ic_setup_dropdown_chevron" />
             </LinearLayout>
 
             <!-- Enable Switch (NovaNow Settings Search Bar only) -->

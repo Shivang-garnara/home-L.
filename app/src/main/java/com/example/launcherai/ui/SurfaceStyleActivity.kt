@@ -199,7 +199,7 @@ class SurfaceStyleActivity : BaseActivity<ActivitySurfaceStyleBinding>() {
                 binding.ivPaletteIcon.visibility = View.GONE
                 binding.gridActivePalette.visibility = View.GONE
                 binding.scrollAccentPalette.visibility = View.VISIBLE
-                binding.tvActivePaletteLabel.text = "Palette"
+                binding.tvActivePaletteLabel.text = getString(R.string.palette)
                 binding.tvContrastValue.text = "${style.accentMinContrast}Δ"
                 binding.seekMinContrast.progress = (style.accentMinContrast - 20).coerceIn(0, 79)
                 refreshAccentGrids()

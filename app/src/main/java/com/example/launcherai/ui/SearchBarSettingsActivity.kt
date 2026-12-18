@@ -178,7 +178,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
 
         binding.btnPlacementDropdown.background =
             SettingsCardStyleHelper.createDropdownPillBackground(this, resolved)
-        binding.tvPlacementValue.setTextColor(resolved.textPrimary)
+        binding.btnPlacementDropdown.setTextColor(resolved.textPrimary)
         binding.ivColorRowIcon.setColorFilter(resolved.accent)
         binding.ivColorsChevron.setColorFilter(resolved.accent)
 
@@ -975,6 +975,8 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_LTR
             setPadding(pad, pad, pad, pad)
             background = createOpaqueDialogBackground(resolved)
         }
@@ -982,6 +984,9 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
         val tvTitle = TextView(this).apply {
             text = title
             textSize = 17f
+            gravity = Gravity.LEFT
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_LTR
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(resolved.textPrimary)
             setPadding(0, 0, 0, gap)
@@ -994,6 +999,8 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                textDirection = View.TEXT_DIRECTION_LTR
                 setPadding(rowPadH, rowPadV, rowPadH, rowPadV)
                 background = SettingsCardStyleHelper.createCardBackground(
                     this@SearchBarSettingsActivity,
@@ -1007,9 +1014,14 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
             val tvOption = TextView(this).apply {
                 text = option
                 textSize = 14f
+                gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                textDirection = View.TEXT_DIRECTION_LTR
                 setTextColor(if (isSelected) resolved.accent else resolved.textPrimary)
                 layoutParams =
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = (10 * density).toInt()
+                    }
             }
             val ivCheck = ImageView(this).apply {
                 val size = (18 * density).toInt()
@@ -1067,6 +1079,10 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     }
 
     private fun buildThemedDialog(contentView: View): Dialog {
+        contentView.layoutDirection = View.LAYOUT_DIRECTION_LTR
+        contentView.textDirection = View.TEXT_DIRECTION_LTR
+        forceLtrViewHierarchy(contentView)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             binding.root.setRenderEffect(
                 RenderEffect.createBlurEffect(10f, 10f, Shader.TileMode.CLAMP)
@@ -1078,6 +1094,8 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
                 setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
                 addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 setDimAmount(0.5f)
+                decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
+                decorView.textDirection = View.TEXT_DIRECTION_LTR
             }
             setContentView(contentView)
             setOnDismissListener {
@@ -1136,7 +1154,7 @@ class SearchBarSettingsActivity : BaseActivity<ActivitySearchBarSettingsBinding>
     }
 
     private fun refreshPlacementLabel() {
-        binding.tvPlacementValue.text = if (mode == SearchBarConfig.MODE_DESKTOP) {
+        binding.btnPlacementDropdown.text = if (mode == SearchBarConfig.MODE_DESKTOP) {
             when (config.placement) {
                 "NONE" -> getString(R.string.hs_placement_none)
                 "WIDGET" -> getString(R.string.hs_placement_widget)
